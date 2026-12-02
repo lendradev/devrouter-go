@@ -72,9 +72,9 @@ func TestFeedContents(t *testing.T) {
 	dist := buildOnce(t)
 
 	for _, tc := range []struct{ arch, binary string }{
-		{"x86_64", "9router-go_1.9.14_x86_64.ipk"},
-		{"aarch64_generic", "9router-go_1.9.14_aarch64_generic.ipk"},
-		{"aarch64_cortex-a53", "9router-go_1.9.14_aarch64_cortex-a53.ipk"},
+		{"x86_64", "devrouter-go_1.9.14_x86_64.ipk"},
+		{"aarch64_generic", "devrouter-go_1.9.14_aarch64_generic.ipk"},
+		{"aarch64_cortex-a53", "devrouter-go_1.9.14_aarch64_cortex-a53.ipk"},
 	} {
 		archDir := filepath.Join(dist, tc.arch)
 		entries, err := os.ReadDir(archDir)
@@ -83,7 +83,7 @@ func TestFeedContents(t *testing.T) {
 		}
 		want := map[string]bool{
 			tc.binary:                            false,
-			"luci-app-9router-go_1.9.14_all.ipk": false,
+			"luci-app-devrouter-go_1.9.14_all.ipk": false,
 			"Packages":                           false,
 			"Packages.gz":                        false,
 		}
@@ -153,8 +153,8 @@ func TestPackagesIndexMatchesFiles(t *testing.T) {
 		}
 		// opkg compares this field to DISTRIB_ARCH and nothing else, so it has
 		// to be the directory's architecture, not a generic name.
-		if s["Package"] == "9router-go" && s["Architecture"] != "aarch64_cortex-a53" {
-			t.Errorf("9router-go Architecture = %q, want aarch64_cortex-a53", s["Architecture"])
+		if s["Package"] == "devrouter-go" && s["Architecture"] != "aarch64_cortex-a53" {
+			t.Errorf("devrouter-go Architecture = %q, want aarch64_cortex-a53", s["Architecture"])
 		}
 	}
 }
@@ -167,7 +167,7 @@ func TestOneBinaryManyArchNames(t *testing.T) {
 
 	var first []byte
 	for _, arch := range []string{"aarch64_generic", "aarch64_cortex-a53"} {
-		path := filepath.Join(dist, arch, "9router-go_1.9.14_"+arch+".ipk")
+		path := filepath.Join(dist, arch, "devrouter-go_1.9.14_"+arch+".ipk")
 		blob, err := os.ReadFile(path)
 		if err != nil {
 			t.Fatalf("read %s: %v", arch, err)
@@ -177,7 +177,7 @@ func TestOneBinaryManyArchNames(t *testing.T) {
 			t.Fatalf("parse %s: %v", arch, err)
 		}
 		data := untarGz(t, members[2]["data.tar.gz"])
-		bin := data["usr/libexec/9router-go/9router-go"]
+		bin := data["usr/libexec/devrouter-go/devrouter-go"]
 		if !bytes.Equal(bin, fakeArmBinary) {
 			t.Fatalf("%s: packed binary differs from the arm64 input", arch)
 		}
@@ -189,7 +189,7 @@ func TestOneBinaryManyArchNames(t *testing.T) {
 	}
 
 	// The amd64 package must carry its own binary, not the arm one.
-	blob, err := os.ReadFile(filepath.Join(dist, "x86_64", "9router-go_1.9.14_x86_64.ipk"))
+	blob, err := os.ReadFile(filepath.Join(dist, "x86_64", "devrouter-go_1.9.14_x86_64.ipk"))
 	if err != nil {
 		t.Fatalf("read x86_64 package: %v", err)
 	}
@@ -197,7 +197,7 @@ func TestOneBinaryManyArchNames(t *testing.T) {
 	if err != nil {
 		t.Fatalf("parse ipk: %v", err)
 	}
-	bin := untarGz(t, members[2]["data.tar.gz"])["usr/libexec/9router-go/9router-go"]
+	bin := untarGz(t, members[2]["data.tar.gz"])["usr/libexec/devrouter-go/devrouter-go"]
 	if !bytes.Equal(bin, fakeBinary) {
 		t.Error("x86_64 package carries the wrong binary")
 	}
@@ -205,7 +205,7 @@ func TestOneBinaryManyArchNames(t *testing.T) {
 
 func TestIpkArchiveLayout(t *testing.T) {
 	dist := buildOnce(t)
-	path := filepath.Join(dist, "aarch64_generic", "9router-go_1.9.14_aarch64_generic.ipk")
+	path := filepath.Join(dist, "aarch64_generic", "devrouter-go_1.9.14_aarch64_generic.ipk")
 
 	blob, err := os.ReadFile(path)
 	if err != nil {
@@ -236,7 +236,7 @@ func TestIpkArchiveLayout(t *testing.T) {
 		}
 	}
 	ctl := string(control["control"])
-	for _, field := range []string{"Package: 9router-go", "Version: 1.9.14", "Architecture: aarch64_generic", "Installed-Size: "} {
+	for _, field := range []string{"Package: devrouter-go", "Version: 1.9.14", "Architecture: aarch64_generic", "Installed-Size: "} {
 		if !strings.Contains(ctl, field) {
 			t.Errorf("control lacks %q", field)
 		}
@@ -264,7 +264,7 @@ func TestIpkArchiveLayout(t *testing.T) {
 	}
 
 	data := untarGz(t, members[2]["data.tar.gz"])
-	bin, ok := data["usr/libexec/9router-go/9router-go"]
+	bin, ok := data["usr/libexec/devrouter-go/devrouter-go"]
 	if !ok {
 		t.Fatalf("data.tar.gz missing the package binary; has %v", keys(data))
 	}
@@ -272,12 +272,12 @@ func TestIpkArchiveLayout(t *testing.T) {
 		t.Error("packaged binary differs from the input")
 	}
 	for _, name := range []string{
-		"usr/bin/9router-go",
-		"usr/bin/9router-go-feed",
-		"usr/bin/9router-go-backup",
-		"usr/bin/9router-go-healthcheck",
-		"etc/init.d/9router-go",
-		"etc/config/9router-go",
+		"usr/bin/devrouter-go",
+		"usr/bin/devrouter-go-feed",
+		"usr/bin/devrouter-go-backup",
+		"usr/bin/devrouter-go-healthcheck",
+		"etc/init.d/devrouter-go",
+		"etc/config/devrouter-go",
 	} {
 		if _, ok := data[name]; !ok {
 			t.Errorf("data.tar.gz missing %s", name)
@@ -304,7 +304,7 @@ func TestIpkArchiveLayout(t *testing.T) {
 // promised otherwise.
 func TestSysupgradeKeepsDatabase(t *testing.T) {
 	dist := buildOnce(t)
-	blob, err := os.ReadFile(filepath.Join(dist, "x86_64", "9router-go_1.9.14_x86_64.ipk"))
+	blob, err := os.ReadFile(filepath.Join(dist, "x86_64", "devrouter-go_1.9.14_x86_64.ipk"))
 	if err != nil {
 		t.Fatalf("read ipk: %v", err)
 	}
@@ -313,9 +313,9 @@ func TestSysupgradeKeepsDatabase(t *testing.T) {
 		t.Fatalf("parse ipk: %v", err)
 	}
 	data := untarGz(t, members[2]["data.tar.gz"])
-	raw, ok := data["lib/upgrade/keep.d/9router-go"]
+	raw, ok := data["lib/upgrade/keep.d/devrouter-go"]
 	if !ok {
-		t.Fatalf("package ships no /lib/upgrade/keep.d/9router-go; sysupgrade would discard the database")
+		t.Fatalf("package ships no /lib/upgrade/keep.d/devrouter-go; sysupgrade would discard the database")
 	}
 	// Comments and blank lines are stripped by sysupgrade's own reader
 	// (`sed -ne '/^[[:space:]]*$/d; /^#/d; p'`), so only the paths are compared.
@@ -327,7 +327,7 @@ func TestSysupgradeKeepsDatabase(t *testing.T) {
 		}
 		kept = append(kept, line)
 	}
-	for _, want := range []string{"/etc/9router-go", "/opt/9router/db", "/opt/9router/uploads"} {
+	for _, want := range []string{"/etc/devrouter-go", "/opt/9router/db", "/opt/9router/uploads"} {
 		found := false
 		for _, got := range kept {
 			if got == want {
@@ -354,20 +354,20 @@ func TestSysupgradeKeepsDatabase(t *testing.T) {
 	if !strings.Contains(postinst, "/etc/sysupgrade.conf") {
 		t.Error("postinst never records a custom data_dir in /etc/sysupgrade.conf")
 	}
-	// /etc/config/9router-go must be a conffile. That stanza is what stops opkg
+	// /etc/config/devrouter-go must be a conffile. That stanza is what stops opkg
 	// from overwriting the operator's settings on upgrade, and it is the same
 	// mechanism that keeps them across a flash — so its absence is a silent
 	// reset of port, data_dir and password on the next `opkg upgrade`, with no
 	// error anywhere. Pinned here because nothing else reads that file.
 	conffiles := string(untarGz(t, members[1]["control.tar.gz"])["conffiles"])
-	if !strings.Contains(conffiles, "/etc/config/9router-go") {
-		t.Errorf("conffiles does not list /etc/config/9router-go; an upgrade would overwrite the operator's settings (got %q)", conffiles)
+	if !strings.Contains(conffiles, "/etc/config/devrouter-go") {
+		t.Errorf("conffiles does not list /etc/config/devrouter-go; an upgrade would overwrite the operator's settings (got %q)", conffiles)
 	}
 }
 
 func TestLuciPackageIsArchAllWithLuaTree(t *testing.T) {
 	dist := buildOnce(t)
-	path := filepath.Join(dist, "x86_64", "luci-app-9router-go_1.9.14_all.ipk")
+	path := filepath.Join(dist, "x86_64", "luci-app-devrouter-go_1.9.14_all.ipk")
 	blob, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatalf("read ipk: %v", err)
@@ -394,10 +394,10 @@ func TestLuciPackageIsArchAllWithLuaTree(t *testing.T) {
 	// The Lua tree is what 18.06 runs. A JS-only tree (entry/ view/ menu.d/)
 	// would render nothing there, so its absence is part of the contract.
 	for _, name := range []string{
-		"usr/lib/lua/luci/controller/9router-go.lua",
-		"usr/lib/lua/luci/model/cbi/9router-go/main.lua",
-		"usr/lib/lua/luci/view/9router-go/overview.htm",
-		"usr/share/rpcd/acl.d/luci-app-9router-go.json",
+		"usr/lib/lua/luci/controller/devrouter-go.lua",
+		"usr/lib/lua/luci/model/cbi/devrouter-go/main.lua",
+		"usr/lib/lua/luci/view/devrouter-go/overview.htm",
+		"usr/share/rpcd/acl.d/luci-app-devrouter-go.json",
 	} {
 		if _, ok := data[name]; !ok {
 			t.Errorf("luci package missing %s; has %v", name, keys(data))
@@ -406,7 +406,7 @@ func TestLuciPackageIsArchAllWithLuaTree(t *testing.T) {
 	if _, err := json.Marshal(data); err != nil {
 		t.Errorf("luci payload not serialisable: %v", err)
 	}
-	acl, ok := data["usr/share/rpcd/acl.d/luci-app-9router-go.json"]
+	acl, ok := data["usr/share/rpcd/acl.d/luci-app-devrouter-go.json"]
 	if !ok {
 		t.Fatal("missing acl")
 	}
@@ -417,10 +417,10 @@ func TestLuciPackageIsArchAllWithLuaTree(t *testing.T) {
 	// The controller uses module() and the CBI uses Map/SimpleSection: both are
 	// Lua LuCI 5.1 constructs. Spot-check that the files are non-empty and
 	// carry the construct they are chosen for.
-	if !bytes.Contains(data["usr/lib/lua/luci/controller/9router-go.lua"], []byte("module(")) {
+	if !bytes.Contains(data["usr/lib/lua/luci/controller/devrouter-go.lua"], []byte("module(")) {
 		t.Error("controller is not a Lua LuCI controller")
 	}
-	if !bytes.Contains(data["usr/lib/lua/luci/model/cbi/9router-go/main.lua"], []byte("Map(")) {
+	if !bytes.Contains(data["usr/lib/lua/luci/model/cbi/devrouter-go/main.lua"], []byte("Map(")) {
 		t.Error("CBI model does not build a Map")
 	}
 }
@@ -430,20 +430,20 @@ func TestLuciPackageIsArchAllWithLuaTree(t *testing.T) {
 // looks for the package next to the index and 404s.
 func TestAbsoluteBaseURL(t *testing.T) {
 	pkgs := []builtPkg{{
-		meta: pkgMeta{Name: "9router-go", Version: "1.9.14", Arch: "x86_64", Section: "net", Description: "x"},
-		file: "9router-go_1.9.14_x86_64.ipk",
+		meta: pkgMeta{Name: "devrouter-go", Version: "1.9.14", Arch: "x86_64", Section: "net", Description: "x"},
+		file: "devrouter-go_1.9.14_x86_64.ipk",
 		size: 42,
 		sum:  strings.Repeat("a", 64),
 	}}
 	dir := t.TempDir()
-	if err := writeIndex(dir, pkgs, "https://github.com/luqman-v1/9router-go/releases/latest/download/"); err != nil {
+	if err := writeIndex(dir, pkgs, "https://github.com/luqman-v1/devrouter-go/releases/latest/download/"); err != nil {
 		t.Fatalf("writeIndex: %v", err)
 	}
 	raw, err := os.ReadFile(filepath.Join(dir, "Packages"))
 	if err != nil {
 		t.Fatalf("read Packages: %v", err)
 	}
-	want := "Filename: https://github.com/luqman-v1/9router-go/releases/latest/download/9router-go_1.9.14_x86_64.ipk"
+	want := "Filename: https://github.com/luqman-v1/devrouter-go/releases/latest/download/devrouter-go_1.9.14_x86_64.ipk"
 	if !strings.Contains(string(raw), want) {
 		t.Errorf("Packages lacks %q:\n%s", want, raw)
 	}
@@ -454,12 +454,12 @@ func TestAbsoluteBaseURL(t *testing.T) {
 // "#!/bin/sh\r", which the kernel reports as "not found".
 func TestNoCarriageReturnsInScripts(t *testing.T) {
 	dist := buildOnce(t)
-	path := filepath.Join(dist, "x86_64", "9router-go_1.9.14_x86_64.ipk")
+	path := filepath.Join(dist, "x86_64", "devrouter-go_1.9.14_x86_64.ipk")
 	blob, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatalf("read ipk: %v", err)
 	}
-	luciPath := filepath.Join(dist, "x86_64", "luci-app-9router-go_1.9.14_all.ipk")
+	luciPath := filepath.Join(dist, "x86_64", "luci-app-devrouter-go_1.9.14_all.ipk")
 	luciBlob, err := os.ReadFile(luciPath)
 	if err != nil {
 		t.Fatalf("read luci ipk: %v", err)
@@ -501,7 +501,7 @@ func TestNoCarriageReturnsInScripts(t *testing.T) {
 // still archives data_dir/uploads and restores it beside the database.
 func TestBackupCoversUploads(t *testing.T) {
 	dist := buildOnce(t)
-	blob, err := os.ReadFile(filepath.Join(dist, "x86_64", "9router-go_1.9.14_x86_64.ipk"))
+	blob, err := os.ReadFile(filepath.Join(dist, "x86_64", "devrouter-go_1.9.14_x86_64.ipk"))
 	if err != nil {
 		t.Fatalf("read ipk: %v", err)
 	}
@@ -509,7 +509,7 @@ func TestBackupCoversUploads(t *testing.T) {
 	if err != nil {
 		t.Fatalf("parse ipk: %v", err)
 	}
-	script, ok := untarGz(t, members[2]["data.tar.gz"])["usr/bin/9router-go-backup"]
+	script, ok := untarGz(t, members[2]["data.tar.gz"])["usr/bin/devrouter-go-backup"]
 	if !ok {
 		t.Fatal("backup helper missing from the package")
 	}
@@ -533,7 +533,7 @@ func TestBackupCoversUploads(t *testing.T) {
 // copy.
 func TestPrermKeepsUserData(t *testing.T) {
 	dist := buildOnce(t)
-	blob, err := os.ReadFile(filepath.Join(dist, "x86_64", "9router-go_1.9.14_x86_64.ipk"))
+	blob, err := os.ReadFile(filepath.Join(dist, "x86_64", "devrouter-go_1.9.14_x86_64.ipk"))
 	if err != nil {
 		t.Fatalf("read ipk: %v", err)
 	}
@@ -545,7 +545,7 @@ func TestPrermKeepsUserData(t *testing.T) {
 	if !ok {
 		t.Fatal("prerm missing from the control archive")
 	}
-	if !bytes.Contains(script, []byte(`rm -f "$data_dir/bin/9router-go"`)) {
+	if !bytes.Contains(script, []byte(`rm -f "$data_dir/bin/devrouter-go"`)) {
 		t.Error("prerm no longer removes the runtime binary copy")
 	}
 	for _, forbidden := range []string{

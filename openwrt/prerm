@@ -11,19 +11,19 @@
 
 [ "$1" = "upgrade" ] && exit 0
 
-/etc/init.d/9router-go stop 2>/dev/null
-/etc/init.d/9router-go disable 2>/dev/null
+/etc/init.d/devrouter-go stop 2>/dev/null
+/etc/init.d/devrouter-go disable 2>/dev/null
 
 # Remove the health probe's cron entry through the init script, which owns the
 # entry: it rewrites the line rather than the file, so jobs the operator added
 # for other purposes survive.
-/etc/init.d/9router-go sync_cron 0 >/dev/null 2>&1 || true
+/etc/init.d/devrouter-go sync_cron 0 >/dev/null 2>&1 || true
 
 # Remove the LAN firewall rule the init script installed. All matches are
 # deleted, not just the first: a config carrying duplicates from an older
 # package must not be left reachable from the LAN after removal.
 if command -v uci >/dev/null 2>&1 && [ -f /etc/config/firewall ]; then
-	rule="9router-go-allow-lan"
+	rule="devrouter-go-allow-lan"
 	ids=$(uci -q show firewall | sed -n "s/^firewall\.\([^.=]*\)\.name='$rule'$/\1/p")
 	if [ -n "$ids" ]; then
 		for id in $ids; do
@@ -31,7 +31,7 @@ if command -v uci >/dev/null 2>&1 && [ -f /etc/config/firewall ]; then
 		done
 		uci -q commit firewall
 		/etc/init.d/firewall reload >/dev/null 2>&1 || true
-		logger -t 9router-go "removed the LAN firewall rule"
+		logger -t devrouter-go "removed the LAN firewall rule"
 	fi
 fi
 
@@ -40,9 +40,9 @@ fi
 # database, its uploads and the JWT secret stay put so a reinstall picks up
 # where the old install left off, and an operator who uninstalled by mistake
 # does not lose every provider connection and API key.
-data_dir=$(uci -q get 9router-go.main.data_dir 2>/dev/null)
+data_dir=$(uci -q get devrouter-go.main.data_dir 2>/dev/null)
 data_dir=${data_dir:-/opt/9router}
-rm -f "$data_dir/bin/9router-go" 2>/dev/null
+rm -f "$data_dir/bin/devrouter-go" 2>/dev/null
 rm -f "$data_dir/bin/cloudflared" 2>/dev/null
 rmdir "$data_dir/bin" 2>/dev/null || true
 

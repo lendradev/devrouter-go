@@ -1,7 +1,7 @@
 // Package bench drives a fixed-size load profile against one URL and reports
 // throughput, latency percentiles and failures.
 //
-// It is what `9router-go bench` wraps. 9router-rust ships the same one-command
+// It is what `devrouter-go bench` wraps. 9router-rust ships the same one-command
 // benchmark (`9router bench --concurrency 50 --requests 1000`), and this
 // gateway's performance claims (32k RPS, 42MB RSS) deserve an
 // operator-reproducible proof rather than a script in benchmark/. The script

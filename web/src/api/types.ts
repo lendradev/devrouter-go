@@ -15,7 +15,7 @@ export interface PruneUsageResult {
   carriedTokens?: number
   cutoff: string
 }
-// Typed API client for 9router-go Native Dashboard
+// Typed API client for devrouter-go Native Dashboard
 
 export interface ProviderConnection {
   id: string

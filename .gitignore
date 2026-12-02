@@ -113,3 +113,6 @@ deploy/docker-compose.override.yml
 # Python bytecode from the OpenWrt shell harness
 __pycache__/
 *.pyc
+
+# Agent step checkpoint (local state, not source)
+.tasks/

@@ -1,7 +1,7 @@
 services:
-  9router-go:
+  devrouter-go:
     build: .
-    container_name: 9router-go
+    container_name: devrouter-go
     ports:
       - "20130:20130"
     volumes:

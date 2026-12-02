@@ -1,8 +1,8 @@
-// Package tray is the logic behind the 9router-tray companion: what state the
+// Package tray is the logic behind the devrouter-tray companion: what state the
 // gateway is in, and which stop paths are permitted from an unprivileged
 // desktop process.
 //
-// It holds no GUI code. The binary in cmd/9router-tray owns the systray event
+// It holds no GUI code. The binary in cmd/devrouter-tray owns the systray event
 // loop and calls in here, so every decision below is testable without a
 // display.
 //

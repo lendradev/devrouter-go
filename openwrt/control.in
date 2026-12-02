@@ -5,5 +5,5 @@
 ## Installed-Size, Description) from what it actually packs. Keeping the two
 ## identity fields here means a release cannot ship with a placeholder
 ## maintainer, and the package metadata cannot drift from the file layout.
-Maintainer: luqman-v1 <https://github.com/luqman-v1/9router-go/issues>
+Maintainer: luqman-v1 <https://github.com/luqman-v1/devrouter-go/issues>
 License: MIT

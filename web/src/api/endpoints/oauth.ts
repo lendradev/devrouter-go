@@ -322,7 +322,7 @@ const oauthEndpoints = {
       }
     } catch {}
     try {
-      const res = await fetch('https://raw.githubusercontent.com/luqman-v1/9router-go/main/CHANGELOG.md')
+      const res = await fetch('https://raw.githubusercontent.com/lendradev/devrouter-go/main/CHANGELOG.md')
       if (res.ok) {
         const text = await res.text()
         if (text && text.trim().length > 0) return text

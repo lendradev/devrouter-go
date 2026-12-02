@@ -1025,7 +1025,7 @@ func (imp *jailbreakImporter) fetchText(ctx context.Context, u string, limit int
 	if err != nil {
 		return "", err
 	}
-	req.Header.Set("User-Agent", "9router-go")
+	req.Header.Set("User-Agent", "devrouter-go")
 	// The token rides every request that goes to the configured API base —
 	// api.github.com, or the mirror an operator pointed apiBase at, because a
 	// mirror serves the same API and needs the same credential. It is never sent
@@ -1075,7 +1075,7 @@ func (imp *jailbreakImporter) fetchBytes(ctx context.Context, u string, limit in
 	if err != nil {
 		return nil, "", err
 	}
-	req.Header.Set("User-Agent", "9router-go")
+	req.Header.Set("User-Agent", "devrouter-go")
 	resp, err := imp.client.Do(req)
 	if err != nil {
 		return nil, "", err

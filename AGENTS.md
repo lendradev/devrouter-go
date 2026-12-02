@@ -1,6 +1,6 @@
-# 9router-go — Team Engineering & AI Collaboration Guidelines
+# devrouter-go — Team Engineering & AI Collaboration Guidelines
 
-This repository (`9router-go`) is the high-performance, native Golang implementation and companion of [**decolua/9router**](https://github.com/decolua/9router).
+This repository (`devrouter-go`) is the high-performance, native Golang implementation and companion of [**decolua/9router**](https://github.com/decolua/9router).
 
 ---
 

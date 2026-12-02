@@ -49,9 +49,9 @@
   // The white-label branding card in Settings writes these two; an empty value
   // falls back to the project's own name and favicon, so an operator who never
   // opens that card sees exactly what the sidebar showed before.
-  const displayBrandName = $derived(brandName || '9router-go')
+  const displayBrandName = $derived(brandName || 'devrouter-go')
   const displayBrandLogo = $derived(brandLogo || '/favicon.svg')
-  const INSTALL_CMD = '9router-go update'
+  const INSTALL_CMD = 'devrouter-go update'
   let copied = $state(false)
 
   // Which accordions are open, by id, and which labelled groups are collapsed.
@@ -215,18 +215,7 @@
     ? 'w-[56px]'
     : 'w-72'} flex-col overflow-hidden border-r border-border-subtle bg-sidebar backdrop-blur-xl transition-all duration-300 flex-shrink-0 select-none z-30"
 >
-  <!-- Window control / traffic lights. Decoration lifted from the macOS
-       desktop frame; on a phone the drawer has no window around it, so the
-       three dots read as broken UI. Mobile hides them. -->
-  {#if !iconRail}
-    <div class="hidden lg:flex items-center gap-2 px-6 pt-5 pb-2 shrink-0">
-      <div class="w-3 h-3 rounded-full bg-[#FF5F56]"></div>
-      <div class="w-3 h-3 rounded-full bg-[#FFBD2E]"></div>
-      <div class="w-3 h-3 rounded-full bg-[#27C93F]"></div>
-    </div>
-  {/if}
-
-  <!-- Brand header: 9router-go with official favicon.svg logo -->
+  <!-- Brand header: devrouter-go with official favicon.svg logo -->
   <div class="{iconRail ? 'px-2 py-4' : 'px-6 py-4'} flex flex-col gap-2 shrink-0">
     <a
       href={TAB_ROUTES.endpoint}

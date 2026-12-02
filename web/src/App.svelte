@@ -19,7 +19,6 @@
   import { parseProviderShareHash, type ProviderShareLink } from './lib/providerShare'
   import OAuthCallbackView from './components/connections/OAuthCallbackView.svelte'
   import EndpointView from './components/EndpointView.svelte'
-  import PlaygroundView from './components/PlaygroundView.svelte'
   import LoginView from './components/LoginView.svelte'
   import ModelBreakerView from './components/ModelBreakerView.svelte'
   import MediaKindView from './components/media/MediaKindView.svelte'
@@ -358,9 +357,8 @@
     }
   })
   const pageMeta: Record<ActiveTab, { title: string; description: string }> = {
-    login: { title: 'Login', description: 'Authenticate to access 9router-go' },
+    login: { title: 'Login', description: 'Authenticate to access devrouter-go' },
     endpoint: { title: 'Endpoint & Key', description: 'API endpoint and key configuration' },
-    playground: { title: 'Playground', description: 'One chat turn through the gateway, no key needed' },
     connections: { title: 'Providers & Endpoints', description: 'Manage your AI provider connections' },
     combos: { title: 'Combo & Routing', description: 'Model combos and failover strategies' },
     // The two moved tabs are sections of the Usage page, so the TopBar keeps
@@ -380,7 +378,7 @@
     'media-web': { title: 'Web Fetch & Search', description: 'Configure web search and scrape tools' },
     'proxy-pools': { title: 'Proxy Pools', description: 'Manage your proxy pool configurations' },
     'model-breakers': { title: 'Model Breakers', description: 'Per-model circuit breakers — see which model is being held back and lift it' },
-    skills: { title: 'Agent Skills', description: 'Copy a link and paste to your AI to use 9router-go — no install needed' },
+    skills: { title: 'Agent Skills', description: 'Copy a link and paste to your AI to use devrouter-go — no install needed' },
     'console-log': { title: 'Console Log', description: 'Live server console output' },
     terminal: { title: 'Console Log', description: 'Live server console output' },
     settings: { title: 'Settings', description: 'Manage your preferences and configuration' },
@@ -550,13 +548,11 @@
           {#if isLoading}
             <div class="flex flex-col items-center justify-center h-[70vh] gap-3 text-text-muted">
               <Loader2 class="w-7 h-7 animate-spin text-brand-500" />
-              <span class="font-code text-xs">Connecting to 9router-go Localhost Gateway (:20130)...</span>
+              <span class="font-code text-xs">Connecting to devrouter-go Localhost Gateway (:20130)...</span>
             </div>
           {:else}
             {#if activeTab === 'endpoint'}
               <EndpointView {apiKeys} {settings} onRefresh={loadData} navigate={(tab) => navigate(tab)} />
-            {:else if activeTab === 'playground'}
-              <PlaygroundView />
             {:else if activeTab === 'connections'}
               <ConnectionsView
                 {connections}

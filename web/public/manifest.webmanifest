@@ -1,6 +1,6 @@
 {
-  "name": "9router-go - High-Throughput AI Gateway",
-  "short_name": "9router-go",
+  "name": "devrouter-go - High-Throughput AI Gateway",
+  "short_name": "devrouter-go",
   "description": "High-throughput AI gateway & infrastructure router in Go",
   "start_url": "/",
   "scope": "/",

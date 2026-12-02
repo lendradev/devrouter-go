@@ -55,7 +55,7 @@ func groupBySection(pages []*page) []pageGroup {
 // stylesheet the project page uses, a sidebar built from every page, the article
 // itself, and the client-side search box.
 //
-// Paths are relative because the site is served from the /9router-go/ project
+// Paths are relative because the site is served from the /devrouter-go/ project
 // subpath, where a root-absolute /style.css would 404. The README is one level
 // up at index.html, so the wordmark points there.
 //
@@ -68,8 +68,8 @@ const wikiTemplate = `<!doctype html>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{{ .Page.Title }} — 9router-go Wiki</title>
-    <meta name="description" content="9router-go documentation: {{ .Page.Title }}" />
+    <title>{{ .Page.Title }} — devrouter-go Wiki</title>
+    <meta name="description" content="devrouter-go documentation: {{ .Page.Title }}" />
     <link rel="stylesheet" href="style.css" />
     <!-- The product's own icon, not a stand-in: the same SVG the dashboard
          serves from web/public/favicon.svg. The dark plate, the orange core and
@@ -988,7 +988,7 @@ const wikiTemplate = `<!doctype html>
               <image width="512" height="512" href="` + brandMarkPNG + `"/>
             </svg>
           </span>
-          <span>9router-go</span>
+          <span>devrouter-go</span>
         </a>
         <!-- The theme switcher, in the bar's far right. It sits beside the
              wordmark because it acts on this page, not on the wiki's contents,
@@ -1055,7 +1055,7 @@ const wikiTemplate = `<!doctype html>
                 <image width="512" height="512" href="` + brandMarkPNG + `"/>
               </svg>
             </span>
-            9router-go
+            devrouter-go
           </strong>
           <!-- The phone copy of search. Desktop has its own in the masthead,
                after the theme switcher; below 60rem the bar has no room for a

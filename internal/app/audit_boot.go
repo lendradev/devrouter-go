@@ -85,7 +85,7 @@ func auditInstanceID() string {
 	if h, err := os.Hostname(); err == nil && h != "" {
 		return h
 	}
-	return "9router-go"
+	return "devrouter-go"
 }
 
 // resolveAuditChainKey returns the chain-signing key and a short name of its

@@ -1,4 +1,4 @@
-// Command ipkbuild assembles the OpenWrt .ipk packages for 9router-go and the
+// Command ipkbuild assembles the OpenWrt .ipk packages for devrouter-go and the
 // opkg feed index that describes them.
 //
 // It exists because an ipk is a gzip-compressed tar wrapping two gzipped
@@ -9,8 +9,8 @@
 // Output, one directory per OpenWrt architecture so the same tree can be
 // published as an opkg feed:
 //
-//	dist/ipk/<openwrt-arch>/9router-go_<version>_<openwrt-arch>.ipk
-//	dist/ipk/<openwrt-arch>/luci-app-9router-go_<version>_all.ipk
+//	dist/ipk/<openwrt-arch>/devrouter-go_<version>_<openwrt-arch>.ipk
+//	dist/ipk/<openwrt-arch>/luci-app-devrouter-go_<version>_all.ipk
 //	dist/ipk/<openwrt-arch>/Packages
 //	dist/ipk/<openwrt-arch>/Packages.gz
 //
@@ -23,16 +23,16 @@
 //
 // Package layout:
 //
-//	/usr/libexec/9router-go/9router-go   package-owned binary (squashfs, read-only)
-//	/usr/bin/9router-go                  wrapper that execs the runtime copy
-//	/usr/bin/9router-go-{feed,backup,healthcheck}
-//	/etc/init.d/9router-go               procd service
-//	/etc/config/9router-go               UCI config (conffile)
+//	/usr/libexec/devrouter-go/devrouter-go   package-owned binary (squashfs, read-only)
+//	/usr/bin/devrouter-go                  wrapper that execs the runtime copy
+//	/usr/bin/devrouter-go-{feed,backup,healthcheck}
+//	/etc/init.d/devrouter-go               procd service
+//	/etc/config/devrouter-go               UCI config (conffile)
 //	/usr/lib/lua/luci/...                LuCI page (Lua CBI, in the luci-app package)
 //
 // Keeping the package binary separate from the runtime copy is what lets
 // self-update work on a read-only squashfs: postinst copies the package binary
-// to /opt/9router-go/bin, and the updater rewrites that copy in place.
+// to /opt/devrouter-go/bin, and the updater rewrites that copy in place.
 package main
 
 import (
@@ -231,7 +231,7 @@ func (m pkgMeta) stanza(file string, size int64, sum string) string {
 // readMetadata takes the two fields the build must not invent: a placeholder
 // maintainer is a review failure, so both come from the hand-written template.
 func readMetadata(template string) (maintainer, license string) {
-	maintainer = "https://github.com/luqman-v1/9router-go"
+	maintainer = "https://github.com/luqman-v1/devrouter-go"
 	license = "MIT"
 	for _, line := range strings.Split(template, "\n") {
 		switch {
@@ -267,7 +267,7 @@ type assets struct {
 func loadAssets(srcDir string) (assets, error) {
 	// CRLF is normalised away rather than trusted to .gitattributes: a
 	// checkout on Windows with core.autocrlf=true rewrites these files, and a
-	// shipped "/etc/init.d/9router-go" whose shebang is "#!/bin/sh\r" fails
+	// shipped "/etc/init.d/devrouter-go" whose shebang is "#!/bin/sh\r" fails
 	// with "not found" on the router, after install, with no useful message.
 	read := func(rel string) ([]byte, error) {
 		b, err := os.ReadFile(filepath.Join(srcDir, filepath.FromSlash(rel)))
@@ -289,24 +289,24 @@ func loadAssets(srcDir string) (assets, error) {
 	// means a file added to openwrt/ reaches the package by adding one line,
 	// rather than by remembering to edit a tar entry as well.
 	files := []assetFile{
-		{src: "9router-go.init", dest: "/etc/init.d/9router-go", mode: 0o755},
-		{src: "9router-go.config", dest: "/etc/config/9router-go", mode: 0o644},
+		{src: "devrouter-go.init", dest: "/etc/init.d/devrouter-go", mode: 0o755},
+		{src: "devrouter-go.config", dest: "/etc/config/devrouter-go", mode: 0o644},
 		// Without this drop-in sysupgrade discards the database on every flash:
 		// OpenWrt's default keep set (/lib/upgrade/keep.d/base-files-essential
 		// plus a commented-out /etc/sysupgrade.conf) names nothing this package
 		// owns. See the file for what is deliberately excluded.
-		{src: "9router-go.keep.d", dest: "/lib/upgrade/keep.d/9router-go", mode: 0o644},
+		{src: "devrouter-go.keep.d", dest: "/lib/upgrade/keep.d/devrouter-go", mode: 0o644},
 		{src: "postinst", dest: "/control/postinst", mode: 0o755},
 		{src: "prerm", dest: "/control/prerm", mode: 0o755},
-		{src: "9router-go.wrapper", dest: "/usr/bin/9router-go", mode: 0o755},
-		{src: "9router-go-feed", dest: "/usr/bin/9router-go-feed", mode: 0o755},
-		{src: "9router-go-backup", dest: "/usr/bin/9router-go-backup", mode: 0o755},
-		{src: "9router-go-healthcheck", dest: "/usr/bin/9router-go-healthcheck", mode: 0o755},
-		{src: "luci-app-9router-go/luasrc/controller/9router-go.lua", dest: "/usr/lib/lua/luci/controller/9router-go.lua", mode: 0o644},
-		{src: "luci-app-9router-go/luasrc/model/cbi/9router-go/main.lua", dest: "/usr/lib/lua/luci/model/cbi/9router-go/main.lua", mode: 0o644},
-		{src: "luci-app-9router-go/luasrc/view/9router-go/overview.htm", dest: "/usr/lib/lua/luci/view/9router-go/overview.htm", mode: 0o644},
-		{src: "luci-app-9router-go/acl.json", dest: "/usr/share/rpcd/acl.d/luci-app-9router-go.json", mode: 0o644},
-		{src: "luci-app-9router-go/postinst", dest: "/control/luci-postinst", mode: 0o755},
+		{src: "devrouter-go.wrapper", dest: "/usr/bin/devrouter-go", mode: 0o755},
+		{src: "devrouter-go-feed", dest: "/usr/bin/devrouter-go-feed", mode: 0o755},
+		{src: "devrouter-go-backup", dest: "/usr/bin/devrouter-go-backup", mode: 0o755},
+		{src: "devrouter-go-healthcheck", dest: "/usr/bin/devrouter-go-healthcheck", mode: 0o755},
+		{src: "luci-app-devrouter-go/luasrc/controller/devrouter-go.lua", dest: "/usr/lib/lua/luci/controller/devrouter-go.lua", mode: 0o644},
+		{src: "luci-app-devrouter-go/luasrc/model/cbi/devrouter-go/main.lua", dest: "/usr/lib/lua/luci/model/cbi/devrouter-go/main.lua", mode: 0o644},
+		{src: "luci-app-devrouter-go/luasrc/view/devrouter-go/overview.htm", dest: "/usr/lib/lua/luci/view/devrouter-go/overview.htm", mode: 0o644},
+		{src: "luci-app-devrouter-go/acl.json", dest: "/usr/share/rpcd/acl.d/luci-app-devrouter-go.json", mode: 0o644},
+		{src: "luci-app-devrouter-go/postinst", dest: "/control/luci-postinst", mode: 0o755},
 	}
 	for _, f := range files {
 		b, err := read(f.src)
@@ -323,7 +323,7 @@ func loadAssets(srcDir string) (assets, error) {
 
 func buildMainPackage(version, ipkArch string, bin []byte, a assets, maintainer, license string) (pkg, error) {
 	var entries []tarEntry
-	entries = append(entries, tarEntry{name: "./usr/libexec/9router-go/9router-go", mode: 0o755, data: bin})
+	entries = append(entries, tarEntry{name: "./usr/libexec/devrouter-go/devrouter-go", mode: 0o755, data: bin})
 	for _, f := range a.scripts {
 		if ownerOf(f.dest) != ownsMain {
 			continue
@@ -335,7 +335,7 @@ func buildMainPackage(version, ipkArch string, bin []byte, a assets, maintainer,
 		return pkg{}, err
 	}
 	meta := pkgMeta{
-		Name:       "9router-go",
+		Name:       "devrouter-go",
 		Version:    version,
 		Arch:       ipkArch,
 		Section:    "net",
@@ -357,7 +357,7 @@ func buildMainPackage(version, ipkArch string, bin []byte, a assets, maintainer,
 		{name: "./control", mode: 0o644, data: []byte(meta.control())},
 		{name: "./postinst", mode: 0o755, data: withVersion(a.content["/control/postinst"], version)},
 		{name: "./prerm", mode: 0o755, data: a.content["/control/prerm"]},
-		{name: "./conffiles", mode: 0o644, data: []byte("/etc/config/9router-go\n")},
+		{name: "./conffiles", mode: 0o644, data: []byte("/etc/config/devrouter-go\n")},
 	})
 	if err != nil {
 		return pkg{}, err
@@ -378,7 +378,7 @@ func buildLuciPackage(version string, a assets, maintainer, license string) (pkg
 		return pkg{}, err
 	}
 	meta := pkgMeta{
-		Name:       "luci-app-9router-go",
+		Name:       "luci-app-devrouter-go",
 		Version:    version,
 		Arch:       "all",
 		Section:    "luci",
@@ -393,8 +393,8 @@ func buildLuciPackage(version string, a assets, maintainer, license string) (pkg
 		// the missing package on a stock 21.02+ image instead.
 		Depends:       "luci-base",
 		InstalledSize: size,
-		Description: "LuCI support for 9router-go.\n" +
-			"Status, start/stop/restart and the UCI settings for the 9router-go\n" +
+		Description: "LuCI support for devrouter-go.\n" +
+			"Status, start/stop/restart and the UCI settings for the devrouter-go\n" +
 			"gateway, without opening the gateway's own dashboard on another port.",
 	}
 	controlTar, _, err := tarGz([]tarEntry{

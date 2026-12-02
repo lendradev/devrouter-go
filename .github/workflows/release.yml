@@ -11,7 +11,7 @@ permissions:
   packages: write
 
 env:
-  REGISTRY_IMAGE: luqmenul/9router-go
+  REGISTRY_IMAGE: luqmenul/devrouter-go
 
 jobs:
   # The release channel is derived from the tag and nothing else — not the
@@ -72,7 +72,7 @@ jobs:
             *-*)
               CHANNEL=experimental
               PRERELEASE=true
-              # version.json is the manifest `9router-go update` polls from the
+              # version.json is the manifest `devrouter-go update` polls from the
               # main branch, and checkManifest offers whatever it names. An
               # experimental version sitting in it is pushed to every install,
               # so this has to fail the release rather than warn.
@@ -277,7 +277,7 @@ jobs:
             # the whole script. The heredoc terminator only looks unindented
             # after GitHub removes the common prefix.
             cat > /tmp/notes.md <<BANNER
-          > **Experimental build.** Not published to \`latest\`, and \`9router-go update\`
+          > **Experimental build.** Not published to \`latest\`, and \`devrouter-go update\`
           > will not offer it to an install running a stable release. Track it
           > explicitly:
           >
@@ -318,14 +318,14 @@ jobs:
           # string output of the channel job.
           prerelease: ${{ needs.channel.outputs.prerelease == 'true' }}
           files: |
-            9router-go-linux-amd64
-            9router-go-linux-amd64-noavx
-            9router-go-linux-arm64
-            9router-go-darwin-amd64
-            9router-go-darwin-arm64
-            9router-go-windows-amd64.exe
-            9router-go-tray-windows-amd64.exe
-            9router-go-android-arm64
+            devrouter-go-linux-amd64
+            devrouter-go-linux-amd64-noavx
+            devrouter-go-linux-arm64
+            devrouter-go-darwin-amd64
+            devrouter-go-darwin-arm64
+            devrouter-go-windows-amd64.exe
+            devrouter-go-tray-windows-amd64.exe
+            devrouter-go-android-arm64
             SHA256SUMS.txt
             ipk-assets/*
           body_path: /tmp/notes.md

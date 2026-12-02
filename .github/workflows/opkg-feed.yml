@@ -122,7 +122,7 @@ jobs:
             }
             pkg_count=$(grep -c '^Package: ' "$f")
             [ "$pkg_count" -ge 2 ] || {
-              echo "::error::$f lists $pkg_count packages; expected 9router-go and luci-app-9router-go"
+              echo "::error::$f lists $pkg_count packages; expected devrouter-go and luci-app-devrouter-go"
               exit 1
             }
             # The Architecture field has to match the directory, or opkg sees a
@@ -130,9 +130,9 @@ jobs:
             arch=$(basename "$(dirname "$f")")
             awk -F': ' -v want="$arch" '
               $1 == "Package" { pkg = $2 }
-              $1 == "Architecture" && pkg == "9router-go" && $2 != want { exit 1 }
+              $1 == "Architecture" && pkg == "devrouter-go" && $2 != want { exit 1 }
             ' "$f" || {
-              echo "::error::$f: 9router-go Architecture does not match directory $arch"
+              echo "::error::$f: devrouter-go Architecture does not match directory $arch"
               exit 1
             }
             echo "ok: $f ($pkg_count packages)"

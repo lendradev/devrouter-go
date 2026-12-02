@@ -137,7 +137,7 @@ func (c *maxPriceCeiling) summary() string {
 }
 
 // providerPreferencesKey is the body field the object arrives under. It is
-// a 9router-go client-side routing hint, not an upstream request field, so
+// a devrouter-go client-side routing hint, not an upstream request field, so
 // it is stripped from the body before forwarding.
 const providerPreferencesKey = "provider"
 

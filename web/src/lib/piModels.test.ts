@@ -17,7 +17,7 @@ import {
 
 // Regression: the Pi card on /dashboard/cli-tools/pi only configured contextWindow
 // and maxTokens per model, so every model reached Pi as text-only with no thinking
-// support even when 9Router's catalog already knows it takes images or reasons. The
+// support even when DevRouter's catalog already knows it takes images or reasons. The
 // card now seeds each added model from /api/models caps and writes Pi's `input`,
 // `reasoning` and `thinkingLevelMap` fields.
 describe("capsFromModelInfo seeds a model from catalog capabilities", () => {
@@ -234,11 +234,11 @@ describe("no generated entry can be null where Pi requires an object", () => {
   });
 });
 
-// 9Router resolves the levels a model really serves (thinkingLevels.js) and
+// DevRouter resolves the levels a model really serves (thinkingLevels.js) and
 // /api/models now publishes them, so the card can map a Pi level to the value
-// 9Router expects instead of leaving xhigh/max unreachable.
+// DevRouter expects instead of leaving xhigh/max unreachable.
 describe("levelsFromServer speaks Pi's level vocabulary", () => {
-  it("maps 9Router's none to off and keeps the rest", () => {
+  it("maps DevRouter's none to off and keeps the rest", () => {
     expect(levelsFromServer(["none", "low", "medium", "high"])).toEqual(["off", "low", "medium", "high"]);
   });
 

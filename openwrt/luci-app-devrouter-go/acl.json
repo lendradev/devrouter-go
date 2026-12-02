@@ -1,0 +1,17 @@
+{
+	"luci-app-devrouter-go": {
+		"description": "Grant access to the devrouter-go service and its UCI settings",
+		"read": {
+			"uci": [ "devrouter-go" ],
+			"file": {
+				"/var/run/devrouter-go.pid": [ "read" ]
+			}
+		},
+		"write": {
+			"uci": [ "devrouter-go" ],
+			"file": {
+				"/etc/init.d/devrouter-go": [ "exec" ]
+			}
+		}
+	}
+}

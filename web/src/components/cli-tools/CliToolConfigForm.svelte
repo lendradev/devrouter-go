@@ -249,7 +249,7 @@
   }
 
   async function handleReset() {
-    if (!confirm(`Are you sure you want to disconnect 9Router and reset ${toolName} settings?`)) {
+    if (!confirm(`Are you sure you want to disconnect DevRouter and reset ${toolName} settings?`)) {
       return
     }
 
@@ -407,7 +407,7 @@
 
         <div class="space-y-1">
           <div class="text-xs font-bold text-text-main flex items-center justify-between">
-            <span>9Router API Key</span>
+            <span>DevRouter API Key</span>
           </div>
           {#if apiKeys.length > 0}
             <div class="flex gap-1.5">
@@ -593,7 +593,7 @@
             class="w-full px-3 py-1.5 rounded-lg bg-surface border border-border text-xs text-text-main font-mono focus:outline-none focus:border-brand-500"
           />
           <p class="text-[11px] text-text-muted">
-            Select a combo or model ID configured in 9Router. Writes to the client's official config file.
+            Select a combo or model ID configured in DevRouter. Writes to the client's official config file.
           </p>
         </div>
 

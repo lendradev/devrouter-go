@@ -2,7 +2,7 @@ name: OpenWrt package test
 
 # Boots a real OpenWrt image in QEMU and installs the built .ipk inside it, so
 # the test exercises the parts a unit test cannot: procd as PID 1 running
-# /etc/init.d/9router-go, uci config created by postinst, the gateway binding its
+# /etc/init.d/devrouter-go, uci config created by postinst, the gateway binding its
 # port, and the helper scripts on a 18.06 userspace.
 #
 # Why a VM and not a chroot or docker rootfs: opkg install works in all three,

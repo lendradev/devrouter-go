@@ -25,7 +25,7 @@ func TestControlDispatchesToTheInstalledBackend(t *testing.T) {
 		setHome(t)
 		redirectInitPaths(t)
 		stubHost(t, hostStub{goos: "linux", euid: 1000})
-		stubCrontab(t, renderCronLine("/usr/local/bin/9router-go", nil)+"\n")
+		stubCrontab(t, renderCronLine("/usr/local/bin/devrouter-go", nil)+"\n")
 		stubRun(t)
 
 		if _, err := Start(); !errors.Is(err, ErrNoSupervisor) {
@@ -87,7 +87,7 @@ func TestControlDispatchesToTheInstalledBackend(t *testing.T) {
 		stubHost(t, hostStub{goos: "linux", euid: 1000})
 		stubCrontab(t, "")
 		calls := stubRun(t)
-		writeFile(t, filepath.Join(home, "service", "9router-go", "run"), "#!/bin/sh\n")
+		writeFile(t, filepath.Join(home, "service", "devrouter-go", "run"), "#!/bin/sh\n")
 
 		if _, err := Start(); err != nil {
 			t.Fatalf("Start() error = %v", err)
@@ -134,9 +134,9 @@ func TestCommandLineQuotesEveryPart(t *testing.T) {
 		args []string
 		want string
 	}{
-		{"plain", "/usr/local/bin/9router-go", []string{"--rtk=true"}, "/usr/local/bin/9router-go --rtk=true"},
-		{"spaced executable", "/opt/my apps/9router-go", nil, `"/opt/my apps/9router-go"`},
-		{"empty arg", "/bin/9router-go", []string{""}, "/bin/9router-go ''"},
+		{"plain", "/usr/local/bin/devrouter-go", []string{"--rtk=true"}, "/usr/local/bin/devrouter-go --rtk=true"},
+		{"spaced executable", "/opt/my apps/devrouter-go", nil, `"/opt/my apps/devrouter-go"`},
+		{"empty arg", "/bin/devrouter-go", []string{""}, "/bin/devrouter-go ''"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

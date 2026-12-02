@@ -25,7 +25,7 @@ import (
 // table, so a runnable integration test must own one.
 const testAPIKey = "sk-integration-test-key"
 
-// Env is a fully wired 9router-go instance: the production chi router from
+// Env is a fully wired devrouter-go instance: the production chi router from
 // app.ProvideRouter (same middleware stack, same route table), a private
 // on-disk SQLite database built by the real schema bootstrap, and a real HTTP
 // listener on a random port.
