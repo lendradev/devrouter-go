@@ -1,8 +1,8 @@
 <div align="center">
 
-![9router-go](docs/logo.svg)
+![devrouter-go](docs/logo.svg)
 
-# 9router-go
+# devrouter-go
 
 ### FREE AI Router & Token Saver with Single Binary
 
@@ -10,12 +10,12 @@
 
 **Connect Claude Code, Cursor, Antigravity, Codex, Gemini, OpenCode, Cline, OpenClaw... to 150+ AI providers & 1000+ models — no Node.js needed at runtime.**
 
-[![CI](https://github.com/luqman-v1/9router-go/actions/workflows/ci.yml/badge.svg)](https://github.com/luqman-v1/9router-go/actions/workflows/ci.yml)
-[![Release](https://github.com/luqman-v1/9router-go/actions/workflows/release.yml/badge.svg)](https://github.com/luqman-v1/9router-go/actions/workflows/release.yml)
-[![GitHub release](https://img.shields.io/github/v/release/luqman-v1/9router-go)](https://github.com/luqman-v1/9router-go/releases/latest)
-[![License](https://img.shields.io/github/license/luqman-v1/9router-go)](https://github.com/luqman-v1/9router-go/blob/main/LICENSE)
-[![GitHub All Releases](https://img.shields.io/github/downloads/luqman-v1/9router-go/total.svg)](https://github.com/luqman-v1/9router-go/releases)
-[![Telegram](https://img.shields.io/badge/Telegram-Join%20Group-26A5E1?logo=telegram&logoColor=white)](https://luqman-v1.github.io/9router-go/tg)
+[![CI](https://github.com/lendradev/devrouter-go/actions/workflows/ci.yml/badge.svg)](https://github.com/lendradev/devrouter-go/actions/workflows/ci.yml)
+[![Release](https://github.com/lendradev/devrouter-go/actions/workflows/release.yml/badge.svg)](https://github.com/lendradev/devrouter-go/actions/workflows/release.yml)
+[![GitHub release](https://img.shields.io/github/v/release/lendradev/devrouter-go)](https://github.com/lendradev/devrouter-go/releases/latest)
+[![License](https://img.shields.io/github/license/lendradev/devrouter-go)](https://github.com/lendradev/devrouter-go/blob/main/LICENSE)
+[![GitHub All Releases](https://img.shields.io/github/downloads/lendradev/devrouter-go/total.svg)](https://github.com/lendradev/devrouter-go/releases)
+[![Telegram](https://img.shields.io/badge/Telegram-Join%20Group-26A5E1?logo=telegram&logoColor=white)](https://lendradev.github.io/devrouter-go/tg)
 
 [🚀 Quick Start](#-quick-start) • [💡 Features](#-key-features) • [⚙️ Setup](#-setup-guide) • [🔄 Share DB with 9Router](#-sharing-a-database-with-9router) • [🌐 Upstream](https://github.com/decolua/9router)
 
@@ -23,9 +23,11 @@
 
 ---
 
-## 🤔 Why 9router-go?
+## 🤔 Why devrouter-go?
 
 Same idea as [9Router](https://github.com/decolua/9router), minus the Node.js runtime: **one Go binary** serves the proxy APIs + an embedded Svelte dashboard.
+
+devrouter-go is a fork of [`luqman-v1/9router-go`](https://github.com/luqman-v1/9router-go), which is itself a Go port of the original Next.js [9Router](https://github.com/decolua/9router). The upstream lineage, the shared database format and the compatibility contract are unchanged — see [Credits](#credits).
 
 **Stop wasting money, tokens and hitting limits:**
 
@@ -34,7 +36,7 @@ Same idea as [9Router](https://github.com/decolua/9router), minus the Node.js ru
 - ❌ Tool outputs (git diff, grep, ls...) burn tokens fast
 - ❌ Manual switching between providers
 
-**9router-go solves this:**
+**devrouter-go solves this:**
 
 - ✅ **RTK Token Saver** — auto-compress tool_result content, save 20-40% tokens
 - ✅ **Auto fallback** — Subscription → Cheap → Free, zero downtime
@@ -59,7 +61,7 @@ Same idea as [9Router](https://github.com/decolua/9router), minus the Node.js ru
        │ http://localhost:20130/v1
        ↓
 ┌─────────────────────────────────────────────┐
-│         9router-go (Smart Router)           │
+│       devrouter-go (Smart Router)           │
 │  • RTK Token Saver (cut tool_result tokens) │
 │  • Format translation (OpenAI ↔ Claude)     │
 │  • Quota tracking                           │
@@ -83,39 +85,39 @@ Result: Never stop coding, minimal cost + 20-40% token savings via RTK
 
 ```bash
 # macOS / Linux
-curl -fsSL https://raw.githubusercontent.com/luqman-v1/9router-go/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/lendradev/devrouter-go/main/install.sh | bash
 ```
 
 ```powershell
 # Windows (PowerShell — installer writes to %LOCALAPPDATA% + user PATH, no admin needed)
-irm https://raw.githubusercontent.com/luqman-v1/9router-go/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/lendradev/devrouter-go/main/install.ps1 | iex
 ```
 
 > **CPU without AVX?** Celeron/Pentium N-series, older Atom and some VMs max out at SSE4.2, and an x86-64 binary built for a newer microarchitecture dies with `Illegal instruction` before it starts. Use the no-AVX asset (linux/amd64) instead of the default one:
 >
 > ```bash
-> curl -fsSL https://raw.githubusercontent.com/luqman-v1/9router-go/main/install-noavx.sh | bash
+> curl -fsSL https://raw.githubusercontent.com/lendradev/devrouter-go/main/install-noavx.sh | bash
 > ```
 >
-> It installs the same binary from the `9router-go-linux-amd64-noavx` release asset, which is built with `CGO_ENABLED=0` and `GOAMD64=v1`. `VARIANT=noavx` on `install.sh` does the same thing.
+> It installs the same binary from the `devrouter-go-linux-amd64-noavx` release asset, which is built with `CGO_ENABLED=0` and `GOAMD64=v1`. `VARIANT=noavx` on `install.sh` does the same thing.
 
 🎉 Then start it (defaults: port `20130`, data `~/.9router` — no flags needed):
 
 ```bash
-9router-go
+devrouter-go
 # Dashboard: http://localhost:20130 (Default password: 123456)
 ```
-> **Already using upstream [9Router](https://github.com/decolua/9router)?** Point 9router-go at the same data dir — it opens the **same `DATA_DIR/db/data.sqlite`**. Your providers, connections, combos, API keys, and usage history carry over as-is. No import step, no migration. See [Sharing a database with 9Router](#-sharing-a-database-with-9router) for the caveats.
+> **Already using upstream [9Router](https://github.com/decolua/9router)?** Point devrouter-go at the same data dir — it opens the **same `DATA_DIR/db/data.sqlite`**. Your providers, connections, combos, API keys, and usage history carry over as-is. No import step, no migration. See [Sharing a database with 9Router](#-sharing-a-database-with-9router) for the caveats.
 
 **Keep the terminal free (background mode):**
 
 ```bash
-9router-go start          # same as: 9router-go --background   (or -d)
-9router-go status         # is it running? (pid, dashboard, log)
-9router-go restart        # replace the running daemon
-9router-go logs -n 100    # tail the background log
-9router-go doctor         # why is it not reachable? port, pid, data dir, db
-9router-go stop           # stop it
+devrouter-go start          # same as: devrouter-go --background   (or -d)
+devrouter-go status         # is it running? (pid, dashboard, log)
+devrouter-go restart        # replace the running daemon
+devrouter-go logs -n 100    # tail the background log
+devrouter-go doctor         # why is it not reachable? port, pid, data dir, db
+devrouter-go stop           # stop it
 ```
 
 `doctor` is the diagnostic for a gateway that will not answer. `status` tells
@@ -132,17 +134,17 @@ refuses instead of fighting over the port, and a daemon killed from Task Manager
 leaves nothing behind: the stale pid file is cleaned on the next command.
 > Windows stops the process with `TerminateProcess` instead of `SIGTERM`, so
 > stopping skips the graceful drain; use the dashboard's Shutdown button or
-> `9router-go restart` when you want in-flight streams to finish first.
+> `devrouter-go restart` when you want in-flight streams to finish first.
 
 **Start on boot (autostart):**
 
 ```bash
-9router-go service install     # systemd user unit, launchd agent, OpenRC/runit service, cron @reboot, or a Windows logon task
-9router-go service status      # which backend owns the entry, and whether it is enabled/active
-9router-go service start       # start the supervised service now (falls back to the background daemon)
-9router-go service restart     # restart it
-9router-go service stop        # stop it now but keep it enabled for boot
-9router-go service uninstall   # remove the autostart entry
+devrouter-go service install     # systemd user unit, launchd agent, OpenRC/runit service, cron @reboot, or a Windows logon task
+devrouter-go service status      # which backend owns the entry, and whether it is enabled/active
+devrouter-go service start       # start the supervised service now (falls back to the background daemon)
+devrouter-go service restart     # restart it
+devrouter-go service stop        # stop it now but keep it enabled for boot
+devrouter-go service uninstall   # remove the autostart entry
 ```
 
 `install` picks the native backend for the host. systemd, launchd, and cron all
@@ -177,18 +179,18 @@ Claude Code / Codex / OpenClaw / Cursor / Cline Settings:
 
 ```bash
 # Docker — no build needed
-docker run -d --name 9router-go --restart unless-stopped \
+docker run -d --name devrouter-go --restart unless-stopped \
   -p 20130:20130 -v "$HOME/.9router:/data" \
   -e PORT=20130 -e DATA_DIR=/data \
   -e INITIAL_PASSWORD=your-secure-password \
-  luqmenul/9router-go:latest
+  luqmenul/devrouter-go:latest
 
 # Manual download — pick your file, no command line guesswork:
 # Windows → .exe | Mac M1+ → darwin-arm64 | Mac Intel → darwin-amd64
 # Linux VPS → linux-amd64 | Raspberry Pi → linux-arm64
 ```
 
-📦 [All release binaries](https://github.com/luqman-v1/9router-go/releases/latest) • 🔨 [Build from source](#-setup-guide)
+📦 [All release binaries](https://github.com/lendradev/devrouter-go/releases/latest) • 🔨 [Build from source](#-setup-guide)
 
 ---
 
@@ -233,7 +235,7 @@ milliseconds as `comboStrategies[comboName].firstTokenTimeoutMs`.
 
 ## 🔄 Sharing a database with 9Router
 
-**Already running [9Router](https://github.com/decolua/9router) (the Next.js version)? 9router-go reads that exact database. There is no import, no export, and no migration step.**
+**Already running [9Router](https://github.com/decolua/9router) (the Next.js version)? devrouter-go reads that exact database. There is no import, no export, and no migration step.**
 
 Both projects default to the same file and speak the same schema:
 
@@ -243,20 +245,20 @@ Both projects default to the same file and speak the same schema:
 | Windows | `%APPDATA%\9router\db\data.sqlite` |
 | Docker | `/data/db/data.sqlite` inside the container |
 
-Stop 9Router, start 9router-go, and log in with your existing password. Your provider connections, proxy pools, combos, API keys, model aliases, and usage history are all there — 9router-go's own dashboard renders them, because it *is* the same data.
+Stop 9Router, start devrouter-go, and log in with your existing password. Your provider connections, proxy pools, combos, API keys, model aliases, and usage history are all there — devrouter-go's own dashboard renders them, because it *is* the same data.
 
-**You don't even have to stop 9Router** if you want to keep the Node.js dashboard around. Run 9router-go on a different port against the same `DATA_DIR`:
+**You don't even have to stop 9Router** if you want to keep the Node.js dashboard around. Run devrouter-go on a different port against the same `DATA_DIR`:
 
 ```bash
-# 9Router on :20128 (Next.js)  ·  9router-go on :20130 (Go, same DB)
-PORT=20130 DATA_DIR=/home/you/.9router ./9router-go
+# 9Router on :20128 (Next.js)  ·  devrouter-go on :20130 (Go, same DB)
+PORT=20130 DATA_DIR=/home/you/.9router ./devrouter-go
 ```
 
 Both read the same tables, so a connection you add in either dashboard shows up in the other. SQLite serialises the writes; the supported setup is one active writer, so avoid editing the same combo or settings entry in both at the same moment.
 
-**Running it the other way round** (9router-go first, then pointing 9Router at the same directory) works the same way. 9router-go will have added two columns to `providerConnections` (`lastUsedAt`, `consecutiveUseCount`) and one extra table (`upstream_leases`). Upstream ignores both — its schema sync is additive and doesn't drop unknown columns — so nothing breaks.
+**Running it the other way round** (devrouter-go first, then pointing 9Router at the same directory) works the same way. devrouter-go will have added two columns to `providerConnections` (`lastUsedAt`, `consecutiveUseCount`) and one extra table (`upstream_leases`). Upstream ignores both — its schema sync is additive and doesn't drop unknown columns — so nothing breaks.
 
-What 9router-go will **not** do:
+What devrouter-go will **not** do:
 
 - **Import a legacy JSON export.** If your 9Router data still lives in old JSON files, start upstream once to convert them, then switch.
 - **Run destructive migrations or pre-migration backups.** Its bootstrap only ever *adds* — create missing tables, add missing columns, seed missing rows. It never drops or retypes.
@@ -274,9 +276,9 @@ Full schema, operator contract, and multi-process limits: [`DATABASE.md`](DATABA
 
 ## 📸 Screenshots
 
-![9router-go dashboard — Providers view](docs/screenshots/providers.png)
+![devrouter-go dashboard — Providers view](docs/screenshots/providers.png)
 
-![9router-go dashboard — Endpoint & API key setup](docs/screenshots/endpoint.png)
+![devrouter-go dashboard — Endpoint & API key setup](docs/screenshots/endpoint.png)
 
 ---
 
@@ -284,17 +286,17 @@ Full schema, operator contract, and multi-process limits: [`DATABASE.md`](DATABA
 
 ### Release binary
 
-Download from [GitHub Releases](https://github.com/luqman-v1/9router-go/releases/latest), verify against `SHA256SUMS.txt`.
+Download from [GitHub Releases](https://github.com/lendradev/devrouter-go/releases/latest), verify against `SHA256SUMS.txt`.
 
 ### OpenWrt
 
-`9router-go` installs as an `opkg` package on **OpenWrt 18.06 and later**, with
+`devrouter-go` installs as an `opkg` package on **OpenWrt 18.06 and later**, with
 an optional LuCI page and a feed for upgrades:
 
 ```sh
-echo "src/gz 9router-go https://luqman-v1.github.io/9router-go/openwrt/$(. /etc/openwrt_release && echo "$DISTRIB_ARCH")" \
+echo "src/gz devrouter-go https://lendradev.github.io/devrouter-go/openwrt/$(. /etc/openwrt_release && echo "$DISTRIB_ARCH")" \
 	>> /etc/opkg/customfeeds.conf
-opkg update && opkg install 9router-go luci-app-9router-go
+opkg update && opkg install devrouter-go luci-app-devrouter-go
 ```
 
 Built for x86_64, i386, arm64 and armv7 targets. 32-bit MIPS routers are not
@@ -309,13 +311,13 @@ Unreleased work also ships as **experimental** builds. They are published
 separately and are never offered to a normal install:
 
 - GitHub Releases marks them **Pre-release**, so `releases/latest` — the URL
-  `9router-go update` falls back to — keeps pointing at the stable version.
-- Docker Hub tags them `exp` (`luqmenul/9router-go:exp`), never `latest`.
+  `devrouter-go update` falls back to — keeps pointing at the stable version.
+- Docker Hub tags them `exp` (`luqmenul/devrouter-go:exp`), never `latest`.
 
 One-line install of the newest experimental build (no Docker, no build):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/luqman-v1/9router-go/main/install.sh \
+curl -fsSL https://raw.githubusercontent.com/lendradev/devrouter-go/main/install.sh \
   | VERSION=exp bash
 # CPU without AVX? add VARIANT=noavx, or use install-noavx.sh with VERSION=exp.
 ```
@@ -324,7 +326,7 @@ curl -fsSL https://raw.githubusercontent.com/luqman-v1/9router-go/main/install.s
 command keeps working as new experimental builds are published. Pin an exact
 tag (`VERSION=v1.9.17-exp.10`) if you need reproducibility.
 
-Opt in only if you want to help shake out bugs. `9router-go update` will not
+Opt in only if you want to help shake out bugs. `devrouter-go update` will not
 install one over a stable release.
 
 ### Build from source
@@ -332,29 +334,29 @@ install one over a stable release.
 Prerequisites: Go 1.27 and Bun 1.x (dashboard is embedded into the binary, so build web first):
 
 ```bash
-git clone https://github.com/luqman-v1/9router-go.git
-cd 9router-go
+git clone https://github.com/lendradev/devrouter-go.git
+cd devrouter-go
 make web-build   # bun install --frozen-lockfile && bun run build
 make build       # embeds VERSION into the Go binary
 ```
 
 ### Run
 
-Defaults are enough for most people — plain `9router-go` listens on port `20130` with data in `~/.9router`:
+Defaults are enough for most people — plain `devrouter-go` listens on port `20130` with data in `~/.9router`:
 
 ```bash
-9router-go
+devrouter-go
 curl http://localhost:20130/health
-./9router-go version
+./devrouter-go version
 ```
 
 Only override when you need something different (`PORT`, `DATA_DIR`/`DB_PATH` — there are no `--port` flags):
 
 ```bash
-PORT=20129 ./9router-go                        # different port
-DATA_DIR=/srv/9router ./9router-go              # different data dir
-DB_PATH=/srv/9router/data.sqlite ./9router-go   # explicit SQLite file
-HOST=127.0.0.1 ./9router-go                     # localhost only, behind a reverse proxy
+PORT=20129 ./devrouter-go                        # different port
+DATA_DIR=/srv/9router ./devrouter-go              # different data dir
+DB_PATH=/srv/9router/data.sqlite ./devrouter-go   # explicit SQLite file
+HOST=127.0.0.1 ./devrouter-go                     # localhost only, behind a reverse proxy
 ```
 
 ### 🔑 Dashboard Login & Fresh Install
@@ -363,7 +365,7 @@ HOST=127.0.0.1 ./9router-go                     # localhost only, behind a rever
 - **Remote / VPS / Docker / LAN**: For security (preventing public takeover of fresh installs with known defaults, CVE-2026-56679), remote access blocks the default `123456` password. You **must** either:
   1. **Set `INITIAL_PASSWORD` on launch (Recommended)**:
      ```bash
-     INITIAL_PASSWORD="your-secure-password" ./9router-go
+     INITIAL_PASSWORD="your-secure-password" ./devrouter-go
      # Or in your .env file:
      # INITIAL_PASSWORD=your-secure-password
      ```
@@ -497,33 +499,34 @@ Go reads/writes the upstream 9router table/JSON shapes and bootstraps the core s
 
 Issues and pull requests use templates, so pick the right one rather than opening a blank report:
 
-- **Bug report** — something behaves incorrectly. Include a reproduction, `9router-go version`, OS, and the log excerpt around the failure.
+- **Bug report** — something behaves incorrectly. Include a reproduction, `devrouter-go version`, OS, and the log excerpt around the failure.
 - **Feature request** — the problem you cannot solve today, the surface it touches, and whether upstream already has it.
 - **Upstream parity** — a behaviour `decolua/9router` has and this gateway does not; link the upstream commit or PR.
 - **Question** — configuration and usage help.
 
 PRs follow the checks CI runs: `go vet ./...`, `go test -count=1 ./...`, `make test-integration`, plus `cd web && bun test` and `make vet-svelte` for anything touching the dashboard. Before writing code, skim [`AGENTS.md`](AGENTS.md) — provider isolation and the Go/Svelte conventions there are enforced by review.
 
-Everyone whose commit landed in the repository is credited on the wiki's [**Owner & Contributors**](https://luqman-v1.github.io/9router-go/team.html) page — photo, username, and contribution count, generated from the GitHub API.
+Everyone whose commit landed in the repository is credited on the wiki's [**Owner & Contributors**](https://lendradev.github.io/devrouter-go/team.html) page — photo, username, and contribution count, generated from the GitHub API.
 
 ## 📚 Docs
 
-**Full documentation, searchable:** [**9router-go Wiki**](https://luqman-v1.github.io/9router-go/) — installation, usage, API reference, dashboard, providers, architecture, database, CLI, and a screenshot gallery. Every page supports `?q=` search and `#section` deep links.
+**Full documentation, searchable:** [**devrouter-go Wiki**](https://lendradev.github.io/devrouter-go/) — installation, usage, API reference, dashboard, providers, architecture, database, CLI, and a screenshot gallery. Every page supports `?q=` search and `#section` deep links.
 
 Repository references:
 
 - [`ARCHITECTURE.md`](ARCHITECTURE.md) — routing, providers, runtime layout
 - [`DATABASE.md`](DATABASE.md) — SQLite/PostgreSQL schema & operator contract
 - [`ROADMAP.md`](ROADMAP.md) — proposals only, not current behavior
-- [`CHANGELOG.md`](CHANGELOG.md) — release history (Go **v1.9.17**, upstream baseline `decolua/9router`). Work merged since the last tag lives in [`.changes/`](.changes/) and is folded in at the next release; the dashboard's changelog modal shows both. Check what you are running with `9router-go version`.
+- [`CHANGELOG.md`](CHANGELOG.md) — release history (Go **v1.9.17**, upstream baseline `decolua/9router`). Work merged since the last tag lives in [`.changes/`](.changes/) and is folded in at the next release; the dashboard's changelog modal shows both. Check what you are running with `devrouter-go version`.
 - [`docs/TELEGRAM_RELEASE_NOTIFICATIONS.md`](docs/TELEGRAM_RELEASE_NOTIFICATIONS.md) — one-time setup for the release notice posted to Telegram
 
 ## Credits
 
 - [9Router](https://github.com/decolua/9router) — original Next.js gateway & dashboard this Go port preserves compatibility with
+- [luqman-v1/9router-go](https://github.com/luqman-v1/9router-go) — the Go implementation this fork is derived from
 - [9Router Pro](https://github.com/giienew/9router-pro) — community edition; its per-model circuit breaker is ported here ([what was ported](wiki/advanced-features.html))
 - [arewedaks/9router-go](https://github.com/arewedaks/9router-go) · [mydisha/keirouter](https://github.com/mydisha/keirouter) — sources of the ported features listed in [Advanced Features](wiki/advanced-features.html)
 
 ## 📄 License
 
-MIT License — lihat [`LICENSE`](https://github.com/luqman-v1/9router-go/blob/main/LICENSE).
+MIT License — lihat [`LICENSE`](https://github.com/lendradev/devrouter-go/blob/main/LICENSE).
