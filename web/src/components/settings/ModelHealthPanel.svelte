@@ -117,7 +117,7 @@
   </div>
 
   {#if error}
-    <p class="rounded-md border border-red-500/30 bg-red-500/10 px-2.5 py-1.5 text-xs text-red-600 dark:text-red-400" role="alert">
+    <p class="rounded-md border border-danger/30 bg-danger/10 px-2.5 py-1.5 text-xs text-danger-text " role="alert">
       {error}
     </p>
   {/if}
@@ -204,7 +204,7 @@
       type="button"
       onclick={save}
       disabled={saving}
-      class="inline-flex items-center gap-1.5 rounded-md bg-brand-500 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-brand-600 cursor-pointer disabled:opacity-50"
+      class="inline-flex items-center gap-1.5 rounded-md bg-brand-500 transition-colors hover:bg-brand-600 cursor-pointer disabled:opacity-50"
     >
       <span class="material-symbols-outlined text-[14px] {saving ? 'animate-spin' : ''}">{saving ? 'sync' : 'save'}</span>
       {saving ? 'Saving...' : 'Save'}
@@ -224,7 +224,7 @@
           <div class="flex flex-wrap items-center gap-2 px-2.5 py-2">
             <code class="font-code text-[11px] text-text-main">{key}</code>
             {#if f.disabledByScheduler}
-              <span class="rounded-full border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+              <span class="rounded-full border border-warning/30 bg-warning/10 px-1.5 py-0.5 text-[10px] font-semibold text-warning-text ">
                 off by scheduler
               </span>
             {/if}
@@ -252,12 +252,12 @@
         {#each audit.slice(0, 12) as entry (entry.at + entry.provider + entry.model + entry.action)}
           <div class="flex flex-wrap items-center gap-2 px-2.5 py-2 text-[11px]">
             <span
-              class="material-symbols-outlined text-[13px] {entry.action === 'disabled' ? 'text-amber-500' : 'text-green-500'}"
+              class="material-symbols-outlined text-[13px] {entry.action === 'disabled' ? 'text-warning-text' : 'text-success-text'}"
             >
               {entry.action === 'disabled' ? 'visibility_off' : 'visibility'}
             </span>
             <code class="font-code text-text-main">{entry.provider}/{entry.model}</code>
-            <span class="font-medium {entry.action === 'disabled' ? 'text-amber-600 dark:text-amber-400' : 'text-green-600 dark:text-green-400'}">
+            <span class="font-medium {entry.action === 'disabled' ? 'text-warning-text' : 'text-success-text'}">
               {entry.action}
             </span>
             <span class="rounded-full border border-border px-1.5 py-0.5 text-[10px] text-text-muted">

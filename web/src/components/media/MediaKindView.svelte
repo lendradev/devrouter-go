@@ -151,7 +151,7 @@
           <button
             type="button"
             onclick={handleCreateCombo}
-            class="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-surface border border-border hover:bg-surface-2 text-text-main text-xs font-medium transition-colors cursor-pointer shadow-sm"
+            class="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-surface border border-border hover:bg-surface-2 text-text-main text-xs font-medium transition-colors cursor-pointer"
           >
             <span class="material-symbols-outlined text-sm">add</span>
             Create Combo
@@ -161,7 +161,7 @@
           <button
             type="button"
             onclick={() => (showCustomModal = true)}
-            class="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors cursor-pointer shadow-sm"
+            class="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-primary"
           >
             <span class="material-symbols-outlined text-sm">add</span>
             Add Custom Embedding

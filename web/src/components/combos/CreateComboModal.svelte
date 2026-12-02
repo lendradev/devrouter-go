@@ -426,14 +426,14 @@
             step="any"
             placeholder="Off"
             bind:value={timeoutInput}
-            class="w-24 rounded-lg border bg-surface px-2.5 py-1.5 text-sm text-text-main focus:outline-none focus:border-brand-500 {timeoutError ? 'border-red-500' : 'border-border'}"
+            class="w-24 rounded-lg border bg-surface px-2.5 py-1.5 text-sm text-text-main focus:outline-none focus:border-brand-500 {timeoutError ? 'border-danger' : 'border-border'}"
           />
           <span class="text-sm text-text-muted">seconds</span>
         </div>
       </div>
       <p class="mt-1.5 text-xs text-text-muted">{RESPONSE_TIMEOUT_HELP}</p>
       {#if timeoutError}
-        <p class="mt-1 text-xs text-red-500" role="alert">{timeoutError}</p>
+        <p class="mt-1 text-xs text-danger-text" role="alert">{timeoutError}</p>
       {/if}
       <div class="mt-3 flex items-center gap-2 border-t border-border pt-3 {timeoutMs ? '' : 'opacity-50'}">
         <span class="material-symbols-outlined text-[18px] text-text-muted">hourglass_top</span>
@@ -448,7 +448,7 @@
             placeholder={String(DEFAULT_FIRST_TOKEN_GRACE_SECONDS)}
             disabled={!timeoutMs}
             bind:value={graceInput}
-            class="w-24 rounded-lg border bg-surface px-2.5 py-1.5 text-sm text-text-main focus:outline-none focus:border-brand-500 disabled:cursor-not-allowed {graceError ? 'border-red-500' : 'border-border'}"
+            class="w-24 rounded-lg border bg-surface px-2.5 py-1.5 text-sm text-text-main focus:outline-none focus:border-brand-500 disabled:cursor-not-allowed {graceError ? 'border-danger' : 'border-border'}"
           />
           <span class="text-sm text-text-muted">seconds</span>
         </div>
@@ -459,7 +459,7 @@
         The pause is kept in memory and resets when the gateway restarts.
       </p>
       {#if graceError}
-        <p class="mt-1 text-xs text-red-500" role="alert">{graceError}</p>
+        <p class="mt-1 text-xs text-danger-text" role="alert">{graceError}</p>
       {/if}
     </div>
     <!-- Smart rules: the source of membership, so it sits above the list it
@@ -510,7 +510,7 @@
                 <button
                   type="button"
                   onclick={() => removeRule(idx)}
-                  class="shrink-0 rounded p-1 text-text-muted hover:bg-red-500/10 hover:text-red-500 transition-colors cursor-pointer"
+                  class="shrink-0 rounded p-1 text-text-muted hover:bg-danger/10 hover:text-danger-text transition-colors cursor-pointer"
                   title="Remove rule"
                 >
                   <X class="w-3.5 h-3.5" />
@@ -592,10 +592,10 @@
         </div>
       {/if}
       {#if loadError}
-        <p class="mt-1 text-[10px] text-red-600 dark:text-red-400 break-words">{loadError}</p>
+        <p class="mt-1 text-[10px] text-danger-text  break-words">{loadError}</p>
       {/if}
       {#if rulePreviewError}
-        <p class="mt-1 text-[10px] text-red-600 dark:text-red-400 break-words">{rulePreviewError}</p>
+        <p class="mt-1 text-[10px] text-danger-text  break-words">{rulePreviewError}</p>
       {/if}
       <!-- What the rules would put in the combo, with a per-model exclude.
            Excluding here records the model in the owning rule's excluded list
@@ -628,7 +628,7 @@
                   <button
                     type="button"
                     onclick={() => excludeMember(member)}
-                    class="shrink-0 rounded p-0.5 text-text-muted hover:bg-red-500/10 hover:text-red-500 transition-colors cursor-pointer"
+                    class="shrink-0 rounded p-0.5 text-text-muted hover:bg-danger/10 hover:text-danger-text transition-colors cursor-pointer"
                     title="Exclude this model from the rule that claims it"
                   >
                     <X class="w-2.5 h-2.5" />
@@ -688,7 +688,7 @@
           {#if Object.keys(draftTestResults).length > 0}
             {@const alive = Object.values(draftTestResults).filter((r) => r.ok).length}
             {@const total = Object.keys(draftTestResults).length}
-            <span class="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shrink-0 whitespace-nowrap">
+            <span class="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-medium bg-success/10 text-success-text  shrink-0 whitespace-nowrap">
               {alive}/{total} Alive
             </span>
           {/if}
@@ -738,13 +738,13 @@
                   title="Click to edit"
                 >
                   <code
-                    class="inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-xs transition-colors {res ? (res.ok ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-medium' : 'border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-400 font-medium') : 'border-transparent bg-transparent text-text-main'}"
+                    class="inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-xs transition-colors {res ? (res.ok ? 'border-success/40 bg-success/10 text-success-text  font-medium' : 'border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-400 font-medium') : 'border-transparent bg-transparent text-text-main'}"
                     title={res ? (res.ok ? `Alive · ${res.latencyMs}ms` : `Dead · ${res.error || 'Failed'}`) : isModelActive ? 'Testing...' : 'Click to edit'}
                   >
                     {#if isModelActive}
                       <span class="material-symbols-outlined animate-spin text-[12px] text-brand-500">progress_activity</span>
                     {:else if res}
-                      <span class="material-symbols-outlined text-[13px] {res.ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+                      <span class="material-symbols-outlined text-[13px] {res.ok ? 'text-success-text' : 'text-rose-600 dark:text-rose-400'}">
                         {res.ok ? 'check_circle' : 'cancel'}
                       </span>
                     {/if}
@@ -757,12 +757,12 @@
               {/if}
               {#if caps.vision}
                 <span class="inline-flex shrink-0" title="Vision — Supports image input">
-                  <Eye class="w-3 h-3 text-blue-500" />
+                  <Eye class="w-3 h-3 text-info-text" />
                 </span>
               {/if}
               {#if caps.reasoning}
                 <span class="inline-flex shrink-0" title="Reasoning — Supports reasoning / thinking">
-                  <Brain class="w-3 h-3 text-amber-500" />
+                  <Brain class="w-3 h-3 text-warning-text" />
                 </span>
               {/if}
               <div class="flex shrink-0 items-center gap-0.5">
@@ -788,7 +788,7 @@
               <button
                 type="button"
                 onclick={() => removeModel(idx)}
-                class="p-0.5 hover:bg-red-500/10 rounded text-text-muted hover:text-red-500 transition-all cursor-pointer"
+                class="p-0.5 hover:bg-danger/10 rounded text-text-muted hover:text-danger-text transition-all cursor-pointer"
                 title="Remove"
               >
                 <X class="w-3 h-3" />
@@ -800,7 +800,7 @@
     </div>
 
     {#if saveError}
-      <p class="text-xs text-red-600 dark:text-red-400 break-words" role="alert">{saveError}</p>
+      <p class="text-xs text-danger-text  break-words" role="alert">{saveError}</p>
     {/if}
 
     <!-- Actions -->

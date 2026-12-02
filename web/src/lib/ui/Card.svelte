@@ -37,7 +37,7 @@
 
 <div
   {id}
-  class="bg-surface border border-border-subtle rounded-[14px] {elev
+  class="bg-surface border border-border-subtle rounded-[12px] {elev
     ? 'shadow-[var(--shadow-elev)]'
     : 'shadow-[var(--shadow-soft)]'} {hover
     ? 'hover:shadow-[var(--shadow-warm)] hover:border-brand-500/30 transition-all cursor-pointer'
@@ -47,7 +47,7 @@
     <div class="flex items-center justify-between mb-4">
       <div class="flex items-center gap-3">
         {#if icon}
-          <div class="p-2 rounded-[10px] bg-bg text-text-muted">
+          <div class="p-2 rounded-[9px] bg-bg text-text-muted">
             {@render icon()}
           </div>
         {/if}

@@ -3,26 +3,34 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * 9Router design tokens
- * Ported from decolua/9router `src/app/globals.css`:
- * warm paper light theme + charcoal dark theme, terracotta brand (#E56A4A),
- * frosted sidebar, 10/14px brand radii, soft/warm/elevated shadows.
+ * DevRouter design tokens
+ *
+ * The Adwaita visual language of GNOME, applied to the dashboard. The values
+ * are read from the Adwaita sources, not from a screenshot:
+ *   - libadwaita/src/stylesheet/_palette.scss  (the blue/green/yellow/red ramps)
+ *   - libadwaita/src/stylesheet/_colors.scss    (window, view, sidebar, card)
+ *   - gtk/theme/Default/_colors.scss            (borders, accent)
+ * libadwaita 1.11.alpha / GTK 4.25, read on 2026-12-02.
+ *
+ * The rule GNOME draws a surface with is a border, not a shadow. The shadows
+ * that remain here are the ones that stand for a layer above the window (a
+ * popover, a toast), which is the only place GNOME uses one.
  */
 
 @theme inline {
-  /* Brand scale (terracotta) */
-  --color-brand-50: #fdf1ed;
-  --color-brand-100: #fadccf;
-  --color-brand-200: #f4b59c;
-  --color-brand-300: #ee8d6a;
-  --color-brand-400: #ea7855;
-  --color-brand-500: #e56a4a;
-  --color-brand-600: #cc5236;
-  --color-brand-700: #a64027;
-  --color-brand-800: #7a2f1d;
-  --color-brand-900: #4d1e12;
-  --color-primary: #e56a4a;
-  --color-primary-hover: #cc5236;
+  /* Accent scale (the Adwaita blue ramp) */
+  --color-brand-50: #99c1f1;
+  --color-brand-100: #62a0ea;
+  --color-brand-200: #3584e4;
+  --color-brand-300: #1c71d8;
+  --color-brand-400: #1a5fb4;
+  --color-brand-500: #3584e4;
+  --color-brand-600: #1c71d8;
+  --color-brand-700: #1a5fb4;
+  --color-brand-800: #143d93;
+  --color-brand-900: #0a1f47;
+  --color-primary: #3584e4;
+  --color-primary-hover: #4990e7;
   --color-vibrancy: var(--app-sidebar);
 
   /* Semantic surfaces */
@@ -42,66 +50,96 @@
   --color-text-muted: var(--app-text-muted);
   --color-text-subtle: var(--app-text-subtle);
 
-  /* Status */
-  --color-danger: #cf222e;
-  --color-success: #10b981;
-  --color-warning: #f59e0b;
-  --color-info: #3b82f6;
+  /* Status. The plain step is the fill (a dot, a bar, a chip background);
+     the text step is GNOME's standalone colour for the same status, which is
+     the step that clears 4.5:1 as text on its own surface. */
+  --color-danger: var(--app-danger);
+  --color-success: var(--app-success);
+  --color-warning: var(--app-warning);
+  --color-info: var(--app-info);
+  --color-danger-text: var(--app-danger-text);
+  --color-success-text: var(--app-success-text);
+  --color-warning-text: var(--app-warning-text);
+  --color-info-text: var(--app-info-text);
+  --color-debug: var(--app-debug);
+  --color-debug-text: var(--app-debug-text);
 
-  /* Radii */
-  --radius-brand: 10px;
-  --radius-brand-lg: 14px;
+  /* Radii: libadwaita's own scale. A control is 9px, a card is 12px, a
+     window or a popover is 15px. */
+  --radius-brand: 9px;
+  --radius-brand-lg: 12px;
 
-  /* Shadows */
-  --shadow-soft: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
-  --shadow-warm: 0 2px 12px -2px rgba(229, 106, 74, 0.18);
-  --shadow-elevated: 0 12px 28px -4px rgba(60, 50, 45, 0.06);
+  /* Shadows: reserved for the layers that float above the window. A control
+     on the window itself is separated by a border. */
+  --shadow-soft: 0 1px 3px 1px rgba(0, 0, 6, 0.07);
+  --shadow-warm: 0 2px 6px 2px rgba(0, 0, 6, 0.03);
+  --shadow-elevated: 0 1px 3px 1px rgba(0, 0, 6, 0.07), 0 2px 6px 2px rgba(0, 0, 6, 0.03);
 
-  /* Fonts */
-  --font-headline: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display",
-    system-ui, sans-serif;
-  --font-body: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text",
-    system-ui, sans-serif;
-  --font-code: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Fonts. GNOME's default is Adwaita Sans, a built variant of Inter; the
+     dashboard already ships Inter, so the two render the same and Adwaita
+     Sans only takes over when it is installed. */
+  --font-headline: "Adwaita Sans", "Inter", system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-body: "Adwaita Sans", "Inter", system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-code: "Adwaita Mono", "JetBrains Mono", ui-monospace, SFMono-Regular,
+    Menlo, monospace;
 }
 
 /* Light theme (default) */
 :root {
   color-scheme: light;
-  --app-bg: #fdfaf6;
-  --app-bg-alt: #f7f3ee;
+  --app-bg: #fafafb;
+  --app-bg-alt: #f3f3f5;
   --app-surface: #ffffff;
-  --app-surface-2: #f4f4f5;
-  --app-surface-3: #e7e7e9;
-  --app-sidebar: rgba(244, 241, 236, 0.85);
-  --app-border: #e5e7eb;
-  --app-border-subtle: #f1f1f3;
-  /* A link colour that clears WCAG AA on the light surface. The brand
-     terracotta is 3.2:1 on white — fine for a button, short of the 4.5:1
-     body text needs, so links use this darker step of the same hue. */
-  --app-link: #b04429;
-  --app-text-main: #0a0a0a;
-  --app-text-muted: #6b7280;
-  --app-text-subtle: #9ca3af;
+  --app-surface-2: #ffffff;
+  --app-surface-3: #fafafb;
+  --app-sidebar: #ebebed;
+  /* Adwaita keeps the border in alpha, so it reads the same on every
+     surface it is placed on. */
+  --app-border: rgba(0, 0, 6, 0.12);
+  --app-border-subtle: rgba(0, 0, 6, 0.07);
+  --app-link: #0461be;
+  --app-danger: #e01b24;
+  --app-success: #2ec27e;
+  --app-warning: #e5a50a;
+  --app-info: #1c71d8;
+  --app-danger-text: #c30000;
+  --app-success-text: #007c3d;
+  --app-warning-text: #905400;
+  --app-info-text: #0461be;
+  --app-debug: #3584e4;
+  --app-debug-text: #075985;
+  --app-text-main: rgba(0, 0, 6, 0.9);
+  --app-text-muted: rgba(0, 0, 6, 0.62);
+  --app-text-subtle: rgba(0, 0, 6, 0.45);
 }
 
 /* Dark theme */
 .dark {
   color-scheme: dark;
-  --app-bg: #1a1a1a;
-  --app-bg-alt: #1f1f1e;
-  --app-surface: #262626;
-  --app-surface-2: #303030;
-  --app-surface-3: #3a3a3a;
-  --app-sidebar: rgba(30, 30, 30, 0.85);
-  --app-border: #333333;
-  --app-border-subtle: #2a2a2a;
-  --app-text-main: #ededed;
-  --app-text-muted: #9ca3af;
-  --app-text-subtle: #6b7280;
-  /* The light-theme link colour is unreadable on the dark surface; this step
-     of the same hue clears 4.5:1 on it. */
-  --app-link: #ea7855;
+  --app-bg: #222226;
+  --app-bg-alt: #28282c;
+  --app-surface: #1d1d20;
+  --app-surface-2: #2e2e32;
+  --app-surface-3: #36363a;
+  --app-sidebar: #2e2e32;
+  --app-border: rgba(255, 255, 255, 0.12);
+  --app-border-subtle: rgba(255, 255, 255, 0.08);
+  --app-link: #81d0ff;
+  --app-danger: #c01c28;
+  --app-success: #26a269;
+  --app-warning: #cd9309;
+  --app-info: #1c71d8;
+  --app-danger-text: #ff938c;
+  --app-success-text: #78e9ab;
+  --app-warning-text: #ffc252;
+  --app-info-text: #81d0ff;
+  --app-debug: #1c71d8;
+  --app-debug-text: #7dd3fc;
+  --app-text-main: #ffffff;
+  --app-text-muted: rgba(255, 255, 255, 0.72);
+  --app-text-subtle: rgba(255, 255, 255, 0.5);
 }
 
 body {

@@ -71,40 +71,40 @@
   let tone = $derived.by(() => {
     if (status === 'banned') {
       return {
-        card: 'border-red-500/30 bg-red-500/10 text-red-800 dark:text-red-200',
-        title: 'text-red-900 dark:text-red-100',
-        muted: 'text-red-700/90 dark:text-red-300/90',
+        card: 'border-danger/30 bg-danger/10 text-danger-text',
+        title: 'text-danger-text',
+        muted: 'text-danger-text/90 /90',
         button:
-          'border-red-500/40 bg-red-500/15 hover:bg-red-500/25 text-red-800 dark:text-red-100',
+          'border-danger/40 bg-danger/15 hover:bg-danger/25 text-danger-text',
       }
     }
     // A flagged region is a warning, not a failure: Freebuff runs most of the
     // world on limited access and the flag does not by itself refuse a turn.
     if (countryBlocked) {
       return {
-        card: 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-200',
-        title: 'text-amber-900 dark:text-amber-100',
-        muted: 'text-amber-700/90 dark:text-amber-300/90',
+        card: 'border-warning/30 bg-warning/10 text-warning-text',
+        title: 'text-warning-text',
+        muted: 'text-warning-text/90 /90',
         button:
-          'border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-100',
+          'border-warning/40 bg-warning/15 hover:bg-warning/25 text-warning-text',
       }
     }
     if (status === 'active') {
       return {
-        card: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200',
-        title: 'text-emerald-900 dark:text-emerald-100',
-        muted: 'text-emerald-700/90 dark:text-emerald-300/90',
+        card: 'border-success/30 bg-success/10 text-success-text',
+        title: 'text-success-text',
+        muted: 'text-success-text/90 /90',
         button:
-          'border-emerald-500/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-800 dark:text-emerald-100',
+          'border-success/40 bg-success/15 hover:bg-success/25 text-success-text',
       }
     }
     if (status === 'unauthorized' || status === 'queued') {
       return {
-        card: 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-200',
-        title: 'text-amber-900 dark:text-amber-100',
-        muted: 'text-amber-700/90 dark:text-amber-300/90',
+        card: 'border-warning/30 bg-warning/10 text-warning-text',
+        title: 'text-warning-text',
+        muted: 'text-warning-text/90 /90',
         button:
-          'border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-100',
+          'border-warning/40 bg-warning/15 hover:bg-warning/25 text-warning-text',
       }
     }
     return {
@@ -202,7 +202,7 @@
       <p class="font-semibold text-sm {tone.title}">
         {headline}
         {#if isActive}
-          : <span class="font-mono bg-emerald-500/20 px-1.5 py-0.5 rounded text-xs">{activeModel}</span>
+          : <span class="font-mono bg-success/20 px-1.5 py-0.5 rounded text-xs">{activeModel}</span>
           {#if expiresInMin !== null}
             <span class="font-normal text-xs {tone.muted} ml-1">
               ({expiresInMin > 0 ? `Expires in ${expiresInMin} min` : 'Expires soon'})
@@ -266,11 +266,11 @@
             >
               <span>{conn.name}</span>
               {#if conn.currentModel}
-                <span class="font-mono text-[10px] {selectedConnectionId === conn.id ? 'text-white/90 bg-black/20' : 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10'} px-1 py-0.5 rounded">
+                <span class="font-mono text-[10px] {selectedConnectionId === conn.id ? 'text-white/90 bg-black/20' : 'text-success-text  bg-success/10'} px-1 py-0.5 rounded">
                   {conn.currentModel.split('/').pop()}
                 </span>
               {:else if conn.status === 'banned'}
-                <span class="text-[10px] text-red-500 font-semibold">(banned)</span>
+                <span class="text-[10px] text-danger-text font-semibold">(banned)</span>
               {/if}
             </button>
           {/each}
@@ -306,7 +306,7 @@
     {/if}
 
     {#if switchError}
-      <p class="mt-1.5 text-red-600 dark:text-red-400">
+      <p class="mt-1.5 text-danger-text ">
         Failed: {switchError}{isActive ? ' — the current session is still active.' : ''}
       </p>
     {/if}

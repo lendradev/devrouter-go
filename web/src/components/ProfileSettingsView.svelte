@@ -913,7 +913,7 @@
           <Laptop class="w-4 h-4 text-brand-500" />
           <h2 class="text-sm font-bold text-text-main">Runtime Storage</h2>
         </div>
-        <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-success/10 text-success border border-success/20">
+        <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-success/10 text-success-text border border-success/20">
           Server managed
         </span>
       </div>
@@ -1026,12 +1026,12 @@
           {#if showPasswordFields}
             <form onsubmit={handleUpdatePassword} class="space-y-2.5 pt-3" data-save-hint="off">
               {#if passwordErrorMessage}
-                <div class="p-2.5 rounded-lg bg-danger/10 border border-danger/20 text-red-600 dark:text-red-400 text-[11px]">
+                <div class="p-2.5 rounded-lg bg-danger/10 border border-danger/20 text-danger-text  text-[11px]">
                   {passwordErrorMessage}
                 </div>
               {/if}
               {#if passwordSuccessMessage}
-                <div class="p-2.5 rounded-lg bg-success/10 border border-success/20 text-success text-[11px]">
+                <div class="p-2.5 rounded-lg bg-success/10 border border-success/20 text-success-text text-[11px]">
                   {passwordSuccessMessage}
                 </div>
               {/if}
@@ -1499,7 +1499,7 @@
             {#if !dbStats || (dbStats.reclaimableBytes ?? 0) > 0}
               <div>
                 <span class="text-text-muted">Reclaimable: </span>
-                <span class="font-mono font-semibold text-amber-500"
+                <span class="font-mono font-semibold text-warning-text"
                   >{dbStats ? formatBytes(dbStats.reclaimableBytes ?? 0) : '—'}</span
                 >
               </div>
@@ -1508,13 +1508,13 @@
 
           {#if dbStatsError}
             <div
-              class="flex flex-wrap items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-2 text-[11px] text-amber-500"
+              class="flex flex-wrap items-center gap-2 rounded-lg border border-warning/30 bg-warning/10 px-2.5 py-2 text-[11px] text-warning-text"
             >
               <span>Storage stats unavailable — {dbStatsError}</span>
               <button
                 type="button"
                 onclick={loadDbStats}
-                class="rounded-md border border-amber-500/40 px-2 py-0.5 font-semibold transition-colors hover:bg-amber-500/20 cursor-pointer"
+                class="rounded-md border border-warning/40 px-2 py-0.5 font-semibold transition-colors hover:bg-warning/20 cursor-pointer"
               >
                 Retry
               </button>
@@ -1869,7 +1869,7 @@
           <p class="text-xs text-text-main">Rates — one USD in each currency</p>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {#each CURRENCY_CATALOG as option (option.code)}
-              <label class="flex items-center gap-2 rounded-[10px] border border-border-subtle px-2 py-1.5">
+              <label class="flex items-center gap-2 rounded-[9px] border border-border-subtle px-2 py-1.5">
                 <span class="w-9 text-[11px] font-semibold text-text-muted">{option.code}</span>
                 <input
                   type="number"
@@ -2197,7 +2197,7 @@
     {#if showSaveHint}
       <div
         role="status"
-        class="fixed bottom-5 right-5 z-40 flex items-center gap-3 rounded-[10px] border border-border bg-surface-2 px-4 py-3 shadow-[var(--shadow-elev)]"
+        class="fixed bottom-5 right-5 z-40 flex items-center gap-3 rounded-[9px] border border-border bg-surface-2 px-4 py-3 shadow-[var(--shadow-elev)]"
       >
         <span class="text-xs text-text-muted">Unsaved changes</span>
         <Button variant="primary" onclick={handleSaveAll} loading={isSavingSettings}>

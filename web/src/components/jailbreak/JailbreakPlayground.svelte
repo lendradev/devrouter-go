@@ -144,7 +144,7 @@
       <select
         bind:value={keyId}
         aria-label="API key to resolve as"
-        class="min-w-[220px] px-3 py-1.5 rounded-[10px] bg-surface-2 border border-border-subtle text-text-main text-xs outline-none focus:border-brand-500"
+        class="min-w-[220px] px-3 py-1.5 rounded-[9px] bg-surface-2 border border-border-subtle text-text-main text-xs outline-none focus:border-brand-500"
       >
         <option value="">Global scope only — no key</option>
         {#each keys as k (k.id)}
@@ -161,7 +161,7 @@
         placeholder="providerx/deepseek-4-pro"
         aria-label="Model id to resolve"
         onkeydown={(e) => e.key === 'Enter' && void resolve()}
-        class="min-w-[240px] px-3 py-1.5 rounded-[10px] bg-surface-2 border border-border-subtle text-text-main text-xs font-code placeholder:text-text-subtle outline-none focus:border-brand-500"
+        class="min-w-[240px] px-3 py-1.5 rounded-[9px] bg-surface-2 border border-border-subtle text-text-main text-xs font-code placeholder:text-text-subtle outline-none focus:border-brand-500"
       />
     </label>
     <Button variant="primary" size="sm" onclick={() => void resolve()} disabled={resolving} icon="troubleshoot">
@@ -189,7 +189,7 @@
         {@const title = column.scope ? keyName || column.scope : 'Global'}
         {@const scope = column.scope}
         <div
-          class="p-3 rounded-[10px] border space-y-2 {match?.injected
+          class="p-3 rounded-[9px] border space-y-2 {match?.injected
             ? 'border-success/40 bg-success/5'
             : 'border-border bg-surface-2/40'}"
         >
@@ -202,11 +202,11 @@
 
           <div class="flex items-center gap-2">
             <span
-              class="material-symbols-outlined text-[18px] {match?.injected ? 'text-success' : 'text-text-subtle'}"
+              class="material-symbols-outlined text-[18px] {match?.injected ? 'text-success-text' : 'text-text-subtle'}"
             >
               {match?.injected ? 'check_circle' : 'block'}
             </span>
-            <span class="text-sm font-medium {match?.injected ? 'text-success' : 'text-text-muted'}">
+            <span class="text-sm font-medium {match?.injected ? 'text-success-text' : 'text-text-muted'}">
               {match?.injected ? 'INJECTED' : 'NOT INJECTED'}
             </span>
             {#if match?.reason}
@@ -250,7 +250,7 @@
           </div>
 
           {#if doc?.prompt}
-            <div class="p-2 rounded-[10px] bg-surface-2 border border-border-subtle">
+            <div class="p-2 rounded-[9px] bg-surface-2 border border-border-subtle">
               <div class="text-[10px] font-semibold uppercase text-text-subtle mb-1">Effective prompt</div>
               <pre class="text-xs text-text-main font-code whitespace-pre-wrap break-all max-h-40 overflow-y-auto">{doc.prompt}</pre>
             </div>

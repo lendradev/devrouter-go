@@ -99,7 +99,7 @@
           }}
           class={`relative flex flex-col rounded-xl border p-3 cursor-pointer transition-all ${
             isSelected
-              ? 'border-primary bg-primary/[0.04] shadow-sm'
+              ? 'border-primary bg-primary'
               : 'border-border/60 hover:border-border hover:bg-black/[0.01] dark:hover:bg-white/[0.01]'
           }`}
         >

@@ -182,9 +182,9 @@
   }
 
   function latencyClass(ms: number): string {
-    if (ms < 1000) return 'text-green-600 dark:text-green-400'
-    if (ms < 3000) return 'text-amber-600 dark:text-amber-400'
-    return 'text-red-500'
+    if (ms < 1000) return 'text-success-text'
+    if (ms < 3000) return 'text-warning-text'
+    return 'text-danger-text'
   }
 
   // Upstream Modal parity: Escape dismisses, backdrop click dismisses.
@@ -200,7 +200,7 @@
 
 <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
   <div
-    class="absolute inset-0 bg-black/60 backdrop-blur-[2px] fade-in"
+    class="absolute inset-0 bg-black/60 fade-in"
     onclick={onClose}
     role="presentation"
   ></div>
@@ -208,7 +208,7 @@
        controls must stay reachable without scrolling back to the top, and the
        footer is where the running totals belong. -->
   <div
-    class="relative flex max-h-[96vh] w-full max-w-5xl flex-col overflow-hidden rounded-[14px] border border-border-subtle bg-surface shadow-[var(--shadow-elevated)] fade-in"
+    class="relative flex max-h-[96vh] w-full max-w-5xl flex-col overflow-hidden rounded-[12px] border border-border-subtle bg-surface shadow-[var(--shadow-elevated)] fade-in"
     role="dialog"
     aria-modal="true"
     aria-labelledby="import-preview-title"
@@ -357,7 +357,7 @@
           onclick={() => onRemoveAll(bulkRemoveIds)}
           disabled={busy}
           title="Remove {bulkRemoveIds.length} models {bulkScope}"
-          class="inline-flex h-7 items-center gap-1 rounded-md border border-red-500/40 bg-red-500/10 px-2.5 text-[11px] font-medium text-red-600 transition-colors hover:bg-red-500/20 disabled:opacity-50 cursor-pointer dark:text-red-400"
+          class="inline-flex h-7 items-center gap-1 rounded-md border border-danger/40 bg-danger/10 px-2.5 text-[11px] font-medium text-danger-text transition-colors hover:bg-danger/20 disabled:opacity-50 cursor-pointer "
         >
           <span class="material-symbols-outlined text-sm">delete_sweep</span>
           Remove {hasSelection ? 'selected' : 'all'} ({bulkRemoveIds.length})
@@ -427,7 +427,7 @@
               class="flex items-center gap-1 rounded-md border py-1 pl-2 pr-1 font-mono text-xs transition-colors {isSelected
                 ? 'border-primary bg-primary/10 text-text-main ring-1 ring-primary/40'
                 : isActive
-                  ? 'border-green-500/50 bg-green-500/10 text-text-main'
+                  ? 'border-success/50 bg-success/10 text-text-main'
                   : 'border-border bg-background text-text-main hover:border-primary/40'}"
               title={err || (latency !== undefined ? `${latency} ms` : undefined)}
             >
@@ -440,7 +440,7 @@
                 title={isSelected ? 'Deselect this model' : 'Select this model'}
                 aria-pressed={isSelected}
               >
-                <span class="material-symbols-outlined text-sm {isActive ? 'text-green-500' : 'text-text-muted'}">{kindIcon(m.id)}</span>
+                <span class="material-symbols-outlined text-sm {isActive ? 'text-success-text' : 'text-text-muted'}">{kindIcon(m.id)}</span>
                 <span class="max-w-[240px] truncate" class:font-bold={isSelected}>{m.id}</span>
               </button>
               <!-- Latency is kept beside the id, the same number the latency
@@ -453,7 +453,7 @@
                 >{latency >= 1000 ? `${(latency / 1000).toFixed(1)}s` : `${latency}ms`}</span>
               {/if}
               {#if isActive}
-                <span class="rounded bg-green-500/20 px-1 py-px font-sans text-[10px] font-semibold text-green-600 dark:text-green-400">Added</span>
+                <span class="rounded bg-success/20 px-1 py-px font-sans text-[10px] font-semibold text-success-text ">Added</span>
               {/if}
               <button
                 type="button"
@@ -474,7 +474,7 @@
                   disabled={busy}
                   title="Remove from the list"
                   aria-label="Remove {m.id} from the list"
-                  class="rounded p-0.5 text-red-500 hover:bg-red-500/10 cursor-pointer"
+                  class="rounded p-0.5 text-danger-text hover:bg-danger/10 cursor-pointer"
                 >
                   <span class="material-symbols-outlined text-sm">delete</span>
                 </button>
@@ -501,12 +501,12 @@
          close control in the corner the eye lands on last was a duplicate. -->
     <footer class="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-t border-border-subtle bg-surface-2/40 px-4 py-2 text-[11px] text-text-muted">
       <span><span class="font-semibold text-text-main tabular-nums">{filtered.length}</span> shown</span>
-      <span><span class="font-semibold text-green-600 tabular-nums dark:text-green-400">{addedCount}</span> added</span>
+      <span><span class="font-semibold text-success-text tabular-nums ">{addedCount}</span> added</span>
       <span><span class="font-semibold text-text-main tabular-nums">{availableCount}</span> available</span>
       {#if testedCount > 0}
         <span class="flex items-center gap-1">
-          <span class="material-symbols-outlined text-sm text-green-500">check_circle</span>{passedCount}
-          <span class="material-symbols-outlined ml-1 text-sm text-red-500">cancel</span>{failedCount}
+          <span class="material-symbols-outlined text-sm text-success-text">check_circle</span>{passedCount}
+          <span class="material-symbols-outlined ml-1 text-sm text-danger-text">cancel</span>{failedCount}
         </span>
       {/if}
 

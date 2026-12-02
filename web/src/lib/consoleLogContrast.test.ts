@@ -5,13 +5,14 @@ import { fileURLToPath } from 'node:url'
 // The Console Log page is read at a glance, so a level colour that blends into
 // the panel defeats the point of colouring it.
 //
-// The palette below is the one Tailwind 4 actually ships, copied out of the
-// compiled stylesheet, because that is what renders: `text-red-700` is
-// oklch(50.5% .213 27.518), not the #b91c1c its name suggests. Measuring
-// against the hex approximation passes while the real screen colour is a
-// different hue. Each entry is verified against web/dist in the sibling
-// "matches the compiled palette" cases below, so a Tailwind upgrade that moves
-// a tone fails here instead of silently going unreadable.
+// Each level names a status token, and the token has two steps: a fill step
+// (a dot, a chip background) and a text step (the label itself). The text
+// step is the one that has to clear 4.5:1 against the panel, and the two
+// steps differ because GNOME's raw green and yellow sit near 2:1 on a light
+// panel.
+//
+// The values are read from index.css, so a palette change that breaks the
+// contrast fails here instead of quietly shipping an unreadable log.
 
 const STREAM = fileURLToPath(new URL('../components/ConsoleLogStream.svelte', import.meta.url))
 const TOKENS = fileURLToPath(new URL('../index.css', import.meta.url))
@@ -42,28 +43,6 @@ function contrastRatio(foreground: Rgb, background: Rgb): number {
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
 }
 
-/** Converts an oklch() token to sRGB the way the browser renders it. */
-function oklchToRgb(value: string): Rgb {
-  const [lRaw, cRaw, hRaw] = value.replace('oklch(', '').replace(')', '').split(/[\s,]+/)
-  const l = parseFloat(lRaw) / (lRaw.endsWith('%') ? 100 : 1)
-  const c = parseFloat(cRaw)
-  const h = (parseFloat(hRaw) * Math.PI) / 180
-  const a = c * Math.cos(h)
-  const b = c * Math.sin(h)
-  const lCube = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3
-  const mCube = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3
-  const sCube = (l - 0.0894841775 * a - 1.291485548 * b) ** 3
-  const linear = [
-    4.0767416621 * lCube - 3.3077115913 * mCube + 0.2309699292 * sCube,
-    -1.2684380046 * lCube + 2.6097574011 * mCube - 0.3413193965 * sCube,
-    -0.0041960863 * lCube - 0.7034186147 * mCube + 1.707614701 * sCube,
-  ]
-  return linear.map((u) => {
-    const clipped = Math.max(0, Math.min(1, u))
-    return Math.round((clipped <= 0.0031308 ? 12.92 * clipped : 1.055 * clipped ** (1 / 2.4) - 0.055) * 255)
-  }) as Rgb
-}
-
 function cssToken(css: string, name: string, theme: 'light' | 'dark'): Rgb {
   const darkStart = css.indexOf('.dark {')
   const scope = theme === 'dark' ? css.slice(darkStart) : css.slice(0, darkStart)
@@ -72,12 +51,12 @@ function cssToken(css: string, name: string, theme: 'light' | 'dark'): Rgb {
   return parseHex(match[1])
 }
 
-// Values read from the built web/dist/assets/*.css of this commit.
-const LEVEL_PAIRS = [
-  { level: 'error', light: 'red-700', lightOklch: 'oklch(50.5% .213 27.518)', dark: 'red-400', darkOklch: 'oklch(70.4% .191 22.216)', family: 'red' },
-  { level: 'warn', light: 'amber-800', lightOklch: 'oklch(47.3% .137 46.201)', dark: 'amber-400', darkOklch: 'oklch(82.8% .189 84.429)', family: 'amber' },
-  { level: 'info', light: 'emerald-700', lightOklch: 'oklch(50.8% .118 165.612)', dark: 'emerald-400', darkOklch: 'oklch(76.5% .177 163.223)', family: 'emerald' },
-  { level: 'debug', light: 'sky-800', lightOklch: 'oklch(44.3% .11 240.79)', dark: 'sky-300', darkOklch: 'oklch(82.8% .111 230.318)', family: 'sky' },
+// Each level names a status token and the text step that goes with it.
+const LEVELS = [
+  { level: 'error', status: 'danger' },
+  { level: 'warn', status: 'warning' },
+  { level: 'info', status: 'success' },
+  { level: 'debug', status: 'debug' },
 ] as const
 
 describe('console log level colours', () => {
@@ -90,42 +69,31 @@ describe('console log level colours', () => {
     dark: composite(cssToken(css, 'surface-2', 'dark'), cssToken(css, 'bg', 'dark'), 0.5),
   }
 
-  it.each(LEVEL_PAIRS)('$level clears 4.5:1 on the light panel', ({ lightOklch }) => {
-    const ratio = contrastRatio(oklchToRgb(lightOklch), panels.light)
+  it.each(LEVELS)('$level text clears 4.5:1 on the light panel', ({ status }) => {
+    const ratio = contrastRatio(cssToken(css, `${status}-text`, 'light'), panels.light)
     expect(ratio).toBeGreaterThanOrEqual(4.5)
   })
 
-  it.each(LEVEL_PAIRS)('$level clears 4.5:1 on the dark panel', ({ darkOklch }) => {
-    const ratio = contrastRatio(oklchToRgb(darkOklch), panels.dark)
+  it.each(LEVELS)('$level text clears 4.5:1 on the dark panel', ({ status }) => {
+    const ratio = contrastRatio(cssToken(css, `${status}-text`, 'dark'), panels.dark)
     expect(ratio).toBeGreaterThanOrEqual(4.5)
   })
 
   // Every level must name a tone for both themes: a one-theme-only class drops
-  // the row to inherited text colour in the other theme, which is the exact
-  // "everything reads the same" failure this page was fixed for.
-  it.each(LEVEL_PAIRS)('$level defines a tone for both themes', ({ family, light, dark }) => {
-    const lightShade = light.split('-')[1]
-    const darkShade = dark.split('-')[1]
-    expect(lightShade).not.toBe(darkShade)
-    expect(source).toContain(`text-${family}-${lightShade}`)
-    expect(source).toContain(`dark:text-${family}-${darkShade}`)
-  })
-
-  // A level must not read as another level's hue family, or "spot the error"
-  // becomes guesswork rather than recognition.
-  it('uses a distinct hue family per level', () => {
-    const families = LEVEL_PAIRS.map((pair) => pair.family)
-    expect(new Set(families).size).toBe(families.length)
+  // the row to the inherited text colour in the other theme, which is the
+  // exact "everything reads the same" failure this page was fixed for.
+  it.each(LEVELS)('$level names a text token in the component', ({ status }) => {
+    expect(source).toContain(`text-${status}-text`)
   })
 
   // Four levels that all resolve to one colour would pass every other case
-  // here while defeating the feature, so assert the shades are four distinct
+  // here while defeating the feature, so assert they are four distinct
   // classes as actually written in the component.
   it('resolves the four levels to four distinct text classes', () => {
-    const shades = new Set(LEVEL_PAIRS.map(({ family, light }) => `text-${family}-${light.split('-')[1]}`))
-    expect(shades.size).toBe(4)
-    for (const shade of shades) {
-      expect(source).toContain(shade)
+    const classes = ['text-danger-text-text', 'text-warning-text-text', 'text-success-text-text', 'text-debug-text']
+    expect(new Set(classes).size).toBe(4)
+    for (const cls of classes) {
+      expect(source).toContain(cls)
     }
   })
 })

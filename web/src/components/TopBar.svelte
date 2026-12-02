@@ -237,7 +237,7 @@
 </script>
 
 <header
-  class="h-16 bg-vibrancy backdrop-blur-xl border-b border-border-subtle px-4 lg:px-8 flex items-center justify-between gap-4 flex-shrink-0 z-20 transition-colors"
+  class="h-16 bg-surface border-b border-border-subtle px-4 lg:px-8 flex items-center justify-between gap-4 flex-shrink-0 z-20 transition-colors"
 >
   <!-- Left: Mobile menu toggle + Dynamic Title & Description -->
   <div class="flex items-center gap-3 min-w-0 flex-1">
@@ -352,7 +352,7 @@
 {#if isDonateOpen}
   <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
     <div
-      class="absolute inset-0 bg-black/40 backdrop-blur-sm"
+      class="absolute inset-0 bg-black/40"
       onclick={() => (isDonateOpen = false)}
       role="button"
       tabindex="-1"
@@ -426,13 +426,13 @@
           href={TELEGRAM_GROUP_URL}
           target="_blank"
           rel="noopener noreferrer"
-          class="flex items-center gap-3 p-3.5 rounded-xl border border-border-subtle bg-surface-2 hover:border-sky-600/50 dark:hover:border-sky-400/50 transition-colors group"
+          class="flex items-center gap-3 p-3.5 rounded-xl border border-border-subtle bg-surface-2 hover:border-info/50 dark:hover:border-info/50 transition-colors group"
         >
-          <div class="size-10 rounded-full flex items-center justify-center bg-sky-500/10 text-sky-600 dark:text-sky-400">
+          <div class="size-10 rounded-full flex items-center justify-center bg-info/10 text-info-text ">
             <span class="material-symbols-outlined text-[22px]">send</span>
           </div>
           <div class="min-w-0">
-            <div class="text-sm font-semibold text-text-main group-hover:text-sky-700 dark:group-hover:text-sky-400 transition-colors">
+            <div class="text-sm font-semibold text-text-main group-hover:text-info-text dark:group-hover:text-info-text transition-colors">
               Telegram Group
             </div>
             <div class="text-xs text-text-muted">Release notes, questions, provider issues</div>
@@ -457,7 +457,7 @@
 {#if isLogoutNoticeOpen}
   <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
     <div
-      class="absolute inset-0 bg-black/40 backdrop-blur-sm"
+      class="absolute inset-0 bg-black/40"
       onclick={() => (isLogoutNoticeOpen = false)}
       role="button"
       tabindex="-1"
@@ -473,7 +473,7 @@
     >
       <div class="flex items-center justify-between">
         <h2 id="logout-notice-title" class="text-base font-semibold text-text-main flex items-center gap-2">
-          <span class="material-symbols-outlined text-amber-500">lock_open</span>
+          <span class="material-symbols-outlined text-warning-text">lock_open</span>
           Login is not required
         </h2>
         <button

@@ -907,7 +907,7 @@ f6e5d4c3b2a1   redis:7-alpine "docker-entrypoint.s…"   2 hours ago     Up 2 ho
 
 <div class="space-y-6 p-6">
   <!-- Optimal Configuration & Synergy Guide -->
-  <div class="rounded-xl border border-primary/25 bg-gradient-to-r from-primary/5 via-surface-2 to-surface-2 p-4 text-text-main shadow-sm">
+  <div class="rounded-xl border border-primary/25 bg-gradient-to-r from-primary/5 via-surface-2 to-surface-2 p-4 text-text-main">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div class="flex items-center gap-3 min-w-0">
         <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
@@ -928,7 +928,7 @@ f6e5d4c3b2a1   redis:7-alpine "docker-entrypoint.s…"   2 hours ago     Up 2 ho
       <div class="flex flex-wrap items-center gap-2 shrink-0">
         <button
           type="button"
-          class="inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs font-medium rounded-lg bg-primary text-white hover:bg-primary/90 transition-colors cursor-pointer shadow-sm disabled:opacity-50"
+          class="inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs font-medium rounded-lg bg-primary disabled:opacity-50"
           onclick={applyRecommendedPreset}
         >
           <span class="material-symbols-outlined text-sm">
@@ -978,7 +978,7 @@ f6e5d4c3b2a1   redis:7-alpine "docker-entrypoint.s…"   2 hours ago     Up 2 ho
 
           <div class="p-3 rounded-lg bg-surface-1 border border-border/50">
             <div class="flex items-center gap-1.5 font-semibold text-text-main mb-1">
-              <span class="material-symbols-outlined text-sm text-success">format_list_numbered</span>
+              <span class="material-symbols-outlined text-sm text-success-text">format_list_numbered</span>
               3. ADHD (Action-First Format)
             </div>
             <p class="text-[11px] leading-relaxed">
@@ -988,7 +988,7 @@ f6e5d4c3b2a1   redis:7-alpine "docker-entrypoint.s…"   2 hours ago     Up 2 ho
         </div>
 
         <div class="p-2.5 rounded-lg bg-surface-3/50 text-[11px] flex items-start gap-2">
-          <span class="material-symbols-outlined text-sm text-warning shrink-0 mt-0.5">info</span>
+          <span class="material-symbols-outlined text-sm text-warning-text shrink-0 mt-0.5">info</span>
           <div>
             <strong class="text-text-main">Cache-Friendly Tip:</strong> Keep <code class="px-1 py-0.5 rounded bg-surface-2 font-mono">Headroom</code> and dynamic input rewriting disabled when using modern LLMs (Claude 3.5+, Gemini 1.5/2.0) to preserve upstream 90% prompt caching discounts. Keep <code class="px-1 py-0.5 rounded bg-surface-2 font-mono">Ponytail</code> off for serious programming sessions.
           </div>
@@ -1020,7 +1020,7 @@ f6e5d4c3b2a1   redis:7-alpine "docker-entrypoint.s…"   2 hours ago     Up 2 ho
               (RTK)
             </a>
           </p>
-          <span class="text-xs px-2 py-0.5 rounded font-medium {rtkEnabled ? 'bg-success/15 text-success' : 'bg-surface-3 text-text-muted'}">
+          <span class="text-xs px-2 py-0.5 rounded font-medium {rtkEnabled ? 'bg-success/15 text-success-text' : 'bg-surface-3 text-text-muted'}">
             {rtkEnabled ? 'Active' : 'Disabled'}
           </span>
         </div>
@@ -1059,7 +1059,7 @@ f6e5d4c3b2a1   redis:7-alpine "docker-entrypoint.s…"   2 hours ago     Up 2 ho
               type="button"
               onclick={() => handleSetRtkMode('simple')}
               class="px-3 py-1 rounded text-xs font-medium transition-colors cursor-pointer {rtkMode === 'simple'
-                ? 'bg-primary text-white shadow-sm'
+                ? 'bg-primary'
                 : 'text-text-muted hover:text-text-main'}"
             >
               Simple
@@ -1068,7 +1068,7 @@ f6e5d4c3b2a1   redis:7-alpine "docker-entrypoint.s…"   2 hours ago     Up 2 ho
               type="button"
               onclick={() => handleSetRtkMode('advance')}
               class="px-3 py-1 rounded text-xs font-medium transition-colors cursor-pointer {rtkMode === 'advance'
-                ? 'bg-primary text-white shadow-sm'
+                ? 'bg-primary'
                 : 'text-text-muted hover:text-text-main'}"
             >
               Advance
@@ -1093,7 +1093,7 @@ f6e5d4c3b2a1   redis:7-alpine "docker-entrypoint.s…"   2 hours ago     Up 2 ho
                     type="button"
                     onclick={() => handleSelectRtkIntensity(item.id as any)}
                     class="px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer {rtkIntensity === item.id
-                      ? 'bg-primary text-white border-primary shadow-sm'
+                      ? 'bg-primary'
                       : 'bg-surface-2 border-border text-text-muted hover:bg-surface-3 hover:text-text-main'}"
                     title={item.desc}
                   >
@@ -1342,7 +1342,7 @@ f6e5d4c3b2a1   redis:7-alpine "docker-entrypoint.s…"   2 hours ago     Up 2 ho
                   type="button"
                   onclick={handleRunRtkTest}
                   disabled={rtkTestLoading || !rtkTestInput.trim()}
-                  class="px-4 py-1.5 rounded-lg text-xs font-medium bg-primary text-white hover:opacity-90 disabled:opacity-50 transition-opacity cursor-pointer flex items-center gap-1.5 shadow-sm"
+                  class="px-4 py-1.5 rounded-lg text-xs font-medium bg-primary"
                 >
                   {#if rtkTestLoading}
                     <span class="material-symbols-outlined text-sm animate-spin">refresh</span>
@@ -1371,8 +1371,8 @@ f6e5d4c3b2a1   redis:7-alpine "docker-entrypoint.s…"   2 hours ago     Up 2 ho
                     <div class="flex items-center gap-2 font-mono text-xs">
                       <span class="text-text-muted">Orig: {rtkTestResult.originalTokens} tok</span>
                       <span>→</span>
-                      <span class="text-success font-medium">Comp: {rtkTestResult.compressedTokens} tok</span>
-                      <span class="px-2 py-0.5 rounded bg-success/20 text-success font-bold">
+                      <span class="text-success-text font-medium">Comp: {rtkTestResult.compressedTokens} tok</span>
+                      <span class="px-2 py-0.5 rounded bg-success/20 text-success-text font-bold">
                         -{rtkTestResult.savedPct}% saved
                       </span>
                     </div>
@@ -1402,7 +1402,7 @@ f6e5d4c3b2a1   redis:7-alpine "docker-entrypoint.s…"   2 hours ago     Up 2 ho
       <div class="min-w-0 flex-1">
         <div class="flex items-center gap-2 flex-wrap">
           <p class="font-medium">Deduplicate repeated tool output</p>
-          <span class="text-xs px-2 py-0.5 rounded font-medium {toolDedupEnabled ? 'bg-success/15 text-success' : 'bg-surface-3 text-text-muted'}">
+          <span class="text-xs px-2 py-0.5 rounded font-medium {toolDedupEnabled ? 'bg-success/15 text-success-text' : 'bg-surface-3 text-text-muted'}">
             {toolDedupEnabled ? 'Active' : 'Disabled'}
           </span>
         </div>
@@ -1422,7 +1422,7 @@ f6e5d4c3b2a1   redis:7-alpine "docker-entrypoint.s…"   2 hours ago     Up 2 ho
       <div class="min-w-0 flex-1">
         <div class="flex items-center gap-2 flex-wrap">
           <p class="font-medium">Compact aged tool output</p>
-          <span class="text-xs px-2 py-0.5 rounded font-medium {compactEnabled ? 'bg-success/15 text-success' : 'bg-surface-3 text-text-muted'}">
+          <span class="text-xs px-2 py-0.5 rounded font-medium {compactEnabled ? 'bg-success/15 text-success-text' : 'bg-surface-3 text-text-muted'}">
             {compactEnabled ? 'Active' : 'Disabled'}
           </span>
         </div>
@@ -1442,7 +1442,7 @@ f6e5d4c3b2a1   redis:7-alpine "docker-entrypoint.s…"   2 hours ago     Up 2 ho
       <div class="min-w-0 flex-1">
         <div class="flex items-center gap-2 flex-wrap">
           <p class="font-medium">Safe whitespace cleanup</p>
-          <span class="text-xs px-2 py-0.5 rounded font-medium {safeCleanupEnabled ? 'bg-success/15 text-success' : 'bg-surface-3 text-text-muted'}">
+          <span class="text-xs px-2 py-0.5 rounded font-medium {safeCleanupEnabled ? 'bg-success/15 text-success-text' : 'bg-surface-3 text-text-muted'}">
             {safeCleanupEnabled ? 'Active' : 'Disabled'}
           </span>
         </div>
@@ -1473,7 +1473,7 @@ f6e5d4c3b2a1   redis:7-alpine "docker-entrypoint.s…"   2 hours ago     Up 2 ho
             </a>
           </p>
           <span
-            class="text-xs px-2 py-0.5 rounded {headroomActive ? 'bg-success/15 text-success' : 'bg-warning/15 text-warning'}"
+            class="text-xs px-2 py-0.5 rounded {headroomActive ? 'bg-success/15 text-success-text' : 'bg-warning/15 text-warning-text'}"
           >
             {headroomStatusLabel}
           </span>
@@ -1554,7 +1554,7 @@ f6e5d4c3b2a1   redis:7-alpine "docker-entrypoint.s…"   2 hours ago     Up 2 ho
                   type="button"
                   onclick={() => handleRemoveExtra(extra)}
                   disabled={removingExtra === extra}
-                  class="ml-1 text-red-600 dark:text-red-400 underline hover:opacity-80 disabled:opacity-50 cursor-pointer"
+                  class="ml-1 text-danger-text  underline hover:opacity-80 disabled:opacity-50 cursor-pointer"
                   title={`Uninstall [${extra}]`}
                 >
                   {removingExtra === extra ? 'Uninstalling…' : 'Uninstall'}
@@ -1591,7 +1591,7 @@ f6e5d4c3b2a1   redis:7-alpine "docker-entrypoint.s…"   2 hours ago     Up 2 ho
         </div>
 
         {#if extrasActionError}
-          <p class="text-xs text-red-600 dark:text-red-400 mt-2">{extrasActionError}</p>
+          <p class="text-xs text-danger-text  mt-2">{extrasActionError}</p>
         {/if}
 
         {#if installLog}
@@ -1622,7 +1622,7 @@ f6e5d4c3b2a1   redis:7-alpine "docker-entrypoint.s…"   2 hours ago     Up 2 ho
               (Caveman)
             </a>
           </p>
-          <span class="text-xs px-2 py-0.5 rounded font-medium {cavemanEnabled ? 'bg-success/15 text-success' : 'bg-surface-3 text-text-muted'}">
+          <span class="text-xs px-2 py-0.5 rounded font-medium {cavemanEnabled ? 'bg-success/15 text-success-text' : 'bg-surface-3 text-text-muted'}">
             {cavemanEnabled ? `Active (${cavemanLevel})` : 'Disabled'}
           </span>
         </div>
@@ -1661,7 +1661,7 @@ f6e5d4c3b2a1   redis:7-alpine "docker-entrypoint.s…"   2 hours ago     Up 2 ho
               type="button"
               onclick={() => handleSetCavemanMode('simple')}
               class="px-3 py-1 rounded text-xs font-medium transition-colors cursor-pointer {cavemanMode === 'simple'
-                ? 'bg-primary text-white shadow-sm'
+                ? 'bg-primary'
                 : 'text-text-muted hover:text-text-main'}"
             >
               Simple
@@ -1670,7 +1670,7 @@ f6e5d4c3b2a1   redis:7-alpine "docker-entrypoint.s…"   2 hours ago     Up 2 ho
               type="button"
               onclick={() => handleSetCavemanMode('advance')}
               class="px-3 py-1 rounded text-xs font-medium transition-colors cursor-pointer {cavemanMode === 'advance'
-                ? 'bg-primary text-white shadow-sm'
+                ? 'bg-primary'
                 : 'text-text-muted hover:text-text-main'}"
             >
               Advance
@@ -1692,7 +1692,7 @@ f6e5d4c3b2a1   redis:7-alpine "docker-entrypoint.s…"   2 hours ago     Up 2 ho
                       type="button"
                       onclick={() => handleSelectCavemanLevel(lvl.id)}
                       class="px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer {cavemanLevel === lvl.id
-                        ? 'bg-primary text-white border-primary shadow-sm'
+                        ? 'bg-primary'
                         : 'bg-surface-2 border-border text-text-muted hover:bg-surface-3 hover:text-text-main'}"
                       title={lvl.desc}
                     >
@@ -1716,7 +1716,7 @@ f6e5d4c3b2a1   redis:7-alpine "docker-entrypoint.s…"   2 hours ago     Up 2 ho
                       type="button"
                       onclick={() => handleSelectCavemanLanguage(lang.id)}
                       class="px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer {cavemanLanguage === lang.id
-                        ? 'bg-primary text-white border-primary shadow-sm'
+                        ? 'bg-primary'
                         : 'bg-surface-2 border-border text-text-muted hover:bg-surface-3 hover:text-text-main'}"
                     >
                       {lang.label}
@@ -1731,7 +1731,7 @@ f6e5d4c3b2a1   redis:7-alpine "docker-entrypoint.s…"   2 hours ago     Up 2 ho
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2">
                   <p class="text-xs font-medium text-text-main">Auto-Clarity Bypass</p>
-                  <span class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-warning/15 text-warning">
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-warning/15 text-warning-text">
                     Security & Detail Guard
                   </span>
                 </div>
@@ -1860,7 +1860,7 @@ f6e5d4c3b2a1   redis:7-alpine "docker-entrypoint.s…"   2 hours ago     Up 2 ho
                   type="button"
                   onclick={handleRunCavemanTest}
                   disabled={cavemanTestLoading || !cavemanTestInput.trim()}
-                  class="px-4 py-1.5 rounded-lg text-xs font-medium bg-primary text-white hover:opacity-90 disabled:opacity-50 transition-opacity cursor-pointer flex items-center gap-1.5 shadow-sm"
+                  class="px-4 py-1.5 rounded-lg text-xs font-medium bg-primary"
                 >
                   {#if cavemanTestLoading}
                     <span class="material-symbols-outlined text-sm animate-spin">refresh</span>
@@ -1880,9 +1880,9 @@ f6e5d4c3b2a1   redis:7-alpine "docker-entrypoint.s…"   2 hours ago     Up 2 ho
                     <div class="flex items-center gap-2 font-mono text-xs">
                       <span class="text-text-muted">Orig: {cavemanTestResult.originalTokens} tok</span>
                       <span>→</span>
-                      <span class="text-success font-medium">Comp: {cavemanTestResult.compressedTokens} tok</span>
+                      <span class="text-success-text font-medium">Comp: {cavemanTestResult.compressedTokens} tok</span>
                       {#if cavemanTestResult.savedPct > 0}
-                        <span class="px-2 py-0.5 rounded bg-success/20 text-success font-bold">
+                        <span class="px-2 py-0.5 rounded bg-success/20 text-success-text font-bold">
                           -{cavemanTestResult.savedPct}% saved
                         </span>
                       {/if}
@@ -1923,7 +1923,7 @@ f6e5d4c3b2a1   redis:7-alpine "docker-entrypoint.s…"   2 hours ago     Up 2 ho
               (Ponytail)
             </a>
           </p>
-          <span class="text-xs px-2 py-0.5 rounded font-medium {ponytailEnabled ? `bg-success/15 text-success` : 'bg-surface-3 text-text-muted'}">
+          <span class="text-xs px-2 py-0.5 rounded font-medium {ponytailEnabled ? `bg-success/15 text-success-text` : 'bg-surface-3 text-text-muted'}">
             {ponytailEnabled ? `Active (${ponytailLevel})` : 'Disabled'}
           </span>
         </div>
@@ -1963,7 +1963,7 @@ f6e5d4c3b2a1   redis:7-alpine "docker-entrypoint.s…"   2 hours ago     Up 2 ho
                 type="button"
                 onclick={() => handleSelectPonytailLevel(lvl.id)}
                 class="px-3 py-1.5 rounded text-xs font-medium border transition-colors cursor-pointer {ponytailLevel === lvl.id
-                  ? 'bg-primary text-white border-primary shadow-sm'
+                  ? 'bg-primary'
                   : 'bg-surface-2 border-border text-text-muted hover:bg-surface-3'}"
                 title={lvl.desc}
               >
@@ -1993,7 +1993,7 @@ f6e5d4c3b2a1   redis:7-alpine "docker-entrypoint.s…"   2 hours ago     Up 2 ho
               (Action-First)
             </a>
           </p>
-          <span class="text-xs px-2 py-0.5 rounded font-medium {adhdEnabled ? `bg-success/15 text-success` : 'bg-surface-3 text-text-muted'}">
+          <span class="text-xs px-2 py-0.5 rounded font-medium {adhdEnabled ? `bg-success/15 text-success-text` : 'bg-surface-3 text-text-muted'}">
             {adhdEnabled ? `Active (${adhdLevel})` : 'Disabled'}
           </span>
         </div>
@@ -2033,7 +2033,7 @@ f6e5d4c3b2a1   redis:7-alpine "docker-entrypoint.s…"   2 hours ago     Up 2 ho
                 type="button"
                 onclick={() => handleSelectADHDLevel(lvl.id)}
                 class="px-3 py-1.5 rounded text-xs font-medium border transition-colors cursor-pointer {adhdLevel === lvl.id
-                  ? 'bg-primary text-white border-primary shadow-sm'
+                  ? 'bg-primary'
                   : 'bg-surface-2 border-border text-text-muted hover:bg-surface-3'}"
                 title={lvl.desc}
               >
@@ -2053,7 +2053,7 @@ f6e5d4c3b2a1   redis:7-alpine "docker-entrypoint.s…"   2 hours ago     Up 2 ho
       <div class="flex items-center justify-between gap-4">
         <div class="flex min-w-0 flex-wrap items-center gap-2">
           <p class="font-medium">Custom system prompt</p>
-          <span class="text-xs px-2 py-0.5 rounded font-medium {systemPromptEnabled ? 'bg-success/15 text-success' : 'bg-surface-3 text-text-muted'}">
+          <span class="text-xs px-2 py-0.5 rounded font-medium {systemPromptEnabled ? 'bg-success/15 text-success-text' : 'bg-surface-3 text-text-muted'}">
             {systemPromptEnabled ? 'Active' : 'Disabled'}
           </span>
         </div>
@@ -2161,7 +2161,7 @@ f6e5d4c3b2a1   redis:7-alpine "docker-entrypoint.s…"   2 hours ago     Up 2 ho
           <p class="font-medium">
             Semantic cache
           </p>
-          <span class="text-xs px-2 py-0.5 rounded font-medium {semanticCacheEnabled ? 'bg-success/15 text-success' : 'bg-surface-3 text-text-muted'}">
+          <span class="text-xs px-2 py-0.5 rounded font-medium {semanticCacheEnabled ? 'bg-success/15 text-success-text' : 'bg-surface-3 text-text-muted'}">
             {semanticCacheEnabled ? 'Active' : 'Disabled'}
           </span>
         </div>
@@ -2222,7 +2222,7 @@ f6e5d4c3b2a1   redis:7-alpine "docker-entrypoint.s…"   2 hours ago     Up 2 ho
   <div class="flex flex-col gap-4">
     <div class="flex items-center justify-between text-sm">
       <span>Status</span>
-      <span class={headroomActive ? 'text-success font-medium' : 'text-warning font-medium'}>
+      <span class={headroomActive ? 'text-success-text font-medium' : 'text-warning-text font-medium'}>
         {headroomStatusLabel}
       </span>
     </div>
@@ -2324,7 +2324,7 @@ f6e5d4c3b2a1   redis:7-alpine "docker-entrypoint.s…"   2 hours ago     Up 2 ho
         {headroomActionLoading ? 'Stopping…' : 'Stop Headroom'}
       </Button>
     {:else if headroomRunning}
-      <p class="text-sm text-success">
+      <p class="text-sm text-success-text">
         Headroom proxy is reachable. You can enable the token saver.
       </p>
     {:else if headroomCanStart}
@@ -2336,11 +2336,11 @@ f6e5d4c3b2a1   redis:7-alpine "docker-entrypoint.s…"   2 hours ago     Up 2 ho
         {headroomActionLoading ? 'Starting…' : 'Start Headroom'}
       </Button>
     {:else if !headroomLocalUrl}
-      <p class="text-sm text-warning">
+      <p class="text-sm text-warning-text">
         Start Headroom separately at the configured URL, then recheck.
       </p>
     {:else if !headroomStatus.python}
-      <p class="text-sm text-warning">
+      <p class="text-sm text-warning-text">
         Python ≥ 3.10 required for local managed mode. Install Python first, or use an external proxy URL.
       </p>
     {:else}
@@ -2362,7 +2362,7 @@ f6e5d4c3b2a1   redis:7-alpine "docker-entrypoint.s…"   2 hours ago     Up 2 ho
     {/if}
 
     {#if headroomActionError}
-      <p class="text-sm text-warning">{headroomActionError}</p>
+      <p class="text-sm text-warning-text">{headroomActionError}</p>
     {/if}
 
     <div class="flex gap-2 pt-2">
@@ -2386,7 +2386,7 @@ f6e5d4c3b2a1   redis:7-alpine "docker-entrypoint.s…"   2 hours ago     Up 2 ho
 <!-- MODAL: Confirmation for Extras -->
 {#if extrasConfirm}
   <div
-    class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
     onclick={(e) => {
       if (e.target === e.currentTarget) extrasConfirm = null
     }}

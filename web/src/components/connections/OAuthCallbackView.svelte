@@ -79,7 +79,7 @@
     {#if status === 'working'}
       <p class="text-text-muted">Memproses callback…</p>
     {:else if status === 'ok'}
-      <p class="text-lg font-semibold text-green-500">Login successful!</p>
+      <p class="text-lg font-semibold text-success-text">Login successful!</p>
       <p class="text-sm text-text-muted mt-2">{message}</p>
       <p class="text-xs text-text-muted mt-1">
         This tab {countdown > 0 ? `closes automatically in ${countdown}…` : 'can be closed.'} The connection is processed automatically in the dashboard tab.
@@ -94,7 +94,7 @@
         </button>
       {/if}
     {:else}
-      <p class="text-lg font-semibold text-red-500">Callback failed</p>
+      <p class="text-lg font-semibold text-danger-text">Callback failed</p>
       <p class="text-sm text-text-muted mt-2">{message}</p>
       <p class="text-xs text-text-muted mt-1">Close this tab and repeat the login from the dashboard.</p>
     {/if}

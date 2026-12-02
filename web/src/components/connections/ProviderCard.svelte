@@ -51,9 +51,9 @@
     class="h-full hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors p-3 rounded-xl border {isAllDisabled
       ? 'border-border bg-surface opacity-50'
       : stats.errorCount > 0
-        ? 'border-red-500/50 bg-red-500/[0.02]'
+        ? 'border-danger/50 bg-danger/[0.02]'
         : stats.connected > 0 || noAuth
-          ? 'border-emerald-500/40 bg-emerald-500/[0.02]'
+          ? 'border-success/40 bg-success/[0.02]'
           : 'border-border bg-surface'}"
   >
     <div class="flex min-w-0 items-center justify-between gap-3">

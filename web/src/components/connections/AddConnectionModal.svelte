@@ -46,10 +46,10 @@
   // Field styling mirrors upstream shared Input/Select (bg-surface-2, rounded 10px).
   const labelCls = 'block text-sm font-medium text-text-main mb-1.5'
   const inputCls =
-    'w-full py-2.5 px-3 text-sm text-text-main bg-surface-2 rounded-[10px] border border-transparent placeholder:text-text-muted/70 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500/40 transition-all duration-150 ease-out'
+    'w-full py-2.5 px-3 text-sm text-text-main bg-surface-2 rounded-[9px] border border-transparent placeholder:text-text-muted/70 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500/40 transition-all duration-150 ease-out'
   const selectWrapCls = 'relative'
   const selectCls =
-    'w-full py-2.5 px-3 pr-10 text-sm text-text-main bg-surface-2 border border-transparent rounded-[10px] appearance-none focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500/40 transition-all duration-150'
+    'w-full py-2.5 px-3 pr-10 text-sm text-text-main bg-surface-2 border border-transparent rounded-[9px] appearance-none focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500/40 transition-all duration-150'
 
   // Provider-specific branches (upstream AddApiKeyModal).
   let catalogItem = $derived(PROVIDER_CATALOG.find((p) => p.id === providerId))
@@ -478,25 +478,14 @@
 {#if isOpen}
   <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
     <div
-      class="absolute inset-0 bg-black/50 backdrop-blur-[2px] fade-in"
+      class="absolute inset-0 bg-black/50 fade-in"
       onclick={onClose}
       role="presentation"
     ></div>
-    <div class="relative w-full bg-surface border border-border-subtle rounded-[14px] shadow-[var(--shadow-elev)] fade-in max-w-md">
+    <div class="relative w-full bg-surface border border-border-subtle rounded-[12px] shadow-[var(--shadow-elev)] fade-in max-w-md">
       <div class="flex items-center justify-between p-2 border-b border-border-subtle">
         <div class="flex items-center">
           <div class="hidden md:flex items-center gap-2 mr-4 ml-2">
-            <button
-              type="button"
-              onclick={onClose}
-              aria-label="Close"
-              title="Close"
-              class="w-4 h-4 rounded-full bg-[#FF5F56] hover:brightness-90 transition-all cursor-pointer flex items-center justify-center group/dot"
-            >
-              <span class="text-[9px] font-bold text-white opacity-0 group-hover/dot:opacity-100 transition-opacity leading-none">✕</span>
-            </button>
-            <div class="w-4 h-4 rounded-full bg-[#3a3a3a]/20 dark:bg-white/15 cursor-not-allowed"></div>
-            <div class="w-4 h-4 rounded-full bg-[#3a3a3a]/20 dark:bg-white/15 cursor-not-allowed"></div>
           </div>
           <h2 class="text-lg font-semibold text-text-main">
             {modalTitle}
@@ -506,7 +495,7 @@
           type="button"
           onclick={onClose}
           aria-label="Close"
-          class="md:hidden p-1.5 rounded-[10px] text-text-muted hover:bg-surface-2 hover:text-text-main transition-colors cursor-pointer"
+          class="md:hidden p-1.5 rounded-[9px] text-text-muted hover:bg-surface-2 hover:text-text-main transition-colors cursor-pointer"
         >
           <span class="material-symbols-outlined text-[20px]">close</span>
         </button>
@@ -551,7 +540,7 @@
               bind:value={bulkText}
             ></textarea>
             {#if bulkResult}
-              <div class="text-sm font-medium {bulkResult.failed > 0 ? 'text-yellow-400' : 'text-green-400'}">
+              <div class="text-sm font-medium {bulkResult.failed > 0 ? 'text-warning-text' : 'text-success-text'}">
                 ✓ {bulkResult.success} added{bulkResult.failed > 0 ? `, ✗ ${bulkResult.failed} failed` : ''}
               </div>
             {/if}
@@ -591,7 +580,7 @@
                     }}
                   >
                     <div class="flex items-center gap-1.5 font-medium text-xs text-text-main">
-                      <span class="size-2 rounded-full bg-blue-500"></span>
+                      <span class="size-2 rounded-full bg-info"></span>
                       Standard API Key
                     </div>
                     <span class="text-[11px] text-text-muted mt-0.5">Pay-as-you-go per token (PAYG)</span>
@@ -609,7 +598,7 @@
 
             <div>
               <label for="connName" class={labelCls}>
-                Name <span class="text-red-500">*</span>
+                Name <span class="text-danger-text">*</span>
               </label>
               <input
                 id="connName"
@@ -723,13 +712,13 @@
               <div class="flex items-center gap-2 -mt-2">
                 <span
                   class="inline-flex items-center gap-1.5 rounded-full font-semibold px-2.5 py-1 text-xs {validation === 'success'
-                    ? 'bg-green-500/10 text-green-600 dark:text-green-400'
-                    : 'bg-red-500/10 text-red-600 dark:text-red-400'}"
+                    ? 'bg-success/10 text-success-text'
+                    : 'bg-danger/10 text-danger-text'}"
                 >
                   {validation === 'success' ? 'Valid' : 'Invalid'}
                 </span>
                 {#if validationNote}
-                  <span class="text-xs {validation === 'success' ? 'text-text-muted' : 'text-red-500'} break-words">{validationNote}</span>
+                  <span class="text-xs {validation === 'success' ? 'text-text-muted' : 'text-danger-text'} break-words">{validationNote}</span>
                 {/if}
               </div>
             {:else if validationNote}
@@ -758,7 +747,7 @@
                 this is where the credential is pasted, and the mistake it warns
                 about is the one that signs the account out.
               -->
-              <div class="rounded-[10px] border border-warning/40 bg-warning/10 p-3">
+              <div class="rounded-[9px] border border-warning/40 bg-warning/10 p-3">
                 <p class="text-xs font-semibold text-text-main">
                   Sign in through a throwaway browser
                 </p>
@@ -781,7 +770,7 @@
                 </div>
                 {#if browserLoginNote}
                   <p
-                    class="text-xs mt-2 {browserLogin === 'failed' ? 'text-red-500' : 'text-text-muted'}"
+                    class="text-xs mt-2 {browserLogin === 'failed' ? 'text-danger-text' : 'text-text-muted'}"
                   >
                     {browserLoginNote}
                   </p>
@@ -809,7 +798,7 @@
                 </div>
                 {#if chromeImportNote}
                   <p
-                    class="text-xs mt-2 {chromeImport === 'failed' ? 'text-red-500' : 'text-text-muted'}"
+                    class="text-xs mt-2 {chromeImport === 'failed' ? 'text-danger-text' : 'text-text-muted'}"
                   >
                     {chromeImportNote}
                   </p>
@@ -829,7 +818,7 @@
                 rather than only in the catalog hint because this is where the
                 credential is pasted.
               -->
-              <div class="rounded-[10px] border border-warning/40 bg-warning/10 p-3">
+              <div class="rounded-[9px] border border-warning/40 bg-warning/10 p-3">
                 <p class="text-xs font-semibold text-text-main">
                   Sign in through a throwaway browser
                 </p>
@@ -852,7 +841,7 @@
                 </div>
                 {#if browserLoginNote}
                   <p
-                    class="text-xs mt-2 {browserLogin === 'failed' ? 'text-red-500' : 'text-text-muted'}"
+                    class="text-xs mt-2 {browserLogin === 'failed' ? 'text-danger-text' : 'text-text-muted'}"
                   >
                     {browserLoginNote}
                   </p>
@@ -881,7 +870,7 @@
                 </div>
                 {#if chromeImportNote}
                   <p
-                    class="text-xs mt-2 {chromeImport === 'failed' ? 'text-red-500' : 'text-text-muted'}"
+                    class="text-xs mt-2 {chromeImport === 'failed' ? 'text-danger-text' : 'text-text-muted'}"
                   >
                     {chromeImportNote}
                   </p>
@@ -949,7 +938,7 @@
             {#if isCompatible}
               <div>
                 <label for="connDefaultModel" class={labelCls}>
-                  Default Model <span class="text-red-500">*</span>
+                  Default Model <span class="text-danger-text">*</span>
                 </label>
                 <input
                   id="connDefaultModel"
@@ -1038,7 +1027,7 @@
             {/if}
 
             {#if error}
-              <p class="text-xs text-red-500 break-words">{error}</p>
+              <p class="text-xs text-danger-text break-words">{error}</p>
             {/if}
 
             {#if isCompatible}

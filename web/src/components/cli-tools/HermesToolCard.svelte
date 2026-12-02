@@ -246,9 +246,9 @@
   ])
 
   const STATUS_DOT = {
-    configured: 'bg-green-500',
-    other: 'bg-blue-500',
-    not_configured: 'bg-yellow-500',
+    configured: 'bg-success',
+    other: 'bg-info',
+    not_configured: 'bg-warning',
   } as const
   const STATUS_LABEL = {
     configured: 'Connected',
@@ -264,11 +264,11 @@
       <span>Checking Hermes Agent…</span>
     </div>
   {:else if settings && !settings.installed}
-    <div class="flex flex-col gap-3 p-4 rounded-[10px] bg-yellow-500/10 border border-yellow-500/30">
+    <div class="flex flex-col gap-3 p-4 rounded-[9px] bg-warning/10 border border-warning/30">
       <div class="flex items-start gap-3">
-        <AlertTriangle class="w-5 h-5 text-warning shrink-0" />
+        <AlertTriangle class="w-5 h-5 text-warning-text shrink-0" />
         <div class="flex-1">
-          <p class="font-semibold text-warning">Hermes Agent not detected locally</p>
+          <p class="font-semibold text-warning-text">Hermes Agent not detected locally</p>
           <p class="text-sm text-text-muted">
             Install: curl -fsSL https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.sh | bash
           </p>
@@ -277,7 +277,7 @@
       <button
         type="button"
         onclick={() => (showManualConfig = true)}
-        class="self-start flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] text-xs font-semibold bg-warning/20 border border-warning/40 text-warning cursor-pointer"
+        class="self-start flex items-center gap-1.5 px-3 py-1.5 rounded-[9px] text-xs font-semibold bg-warning/20 border border-warning/40 text-warning-text cursor-pointer"
       >
         <Copy class="w-3.5 h-3.5" />
         Manual Config
@@ -310,7 +310,7 @@
           <div class="flex items-center gap-2 text-xs text-text-muted">
             <Terminal class="w-3.5 h-3.5 shrink-0" />
             <code class="px-1.5 py-0.5 rounded bg-surface-2 font-mono text-[11px]">{runCommand}</code>
-            <button type="button" onclick={copyCommand} class="p-0.5 rounded cursor-pointer {copiedCommand === runCommand ? 'text-success' : 'text-text-muted hover:text-text-main'}" title="Copy command">
+            <button type="button" onclick={copyCommand} class="p-0.5 rounded cursor-pointer {copiedCommand === runCommand ? 'text-success-text' : 'text-text-muted hover:text-text-main'}" title="Copy command">
               {#if copiedCommand === runCommand}
                 <Check class="w-3.5 h-3.5" />
               {:else}
@@ -397,7 +397,7 @@
       </div>
 
       {#if message}
-        <div class="flex items-start gap-2 px-2 py-1.5 rounded text-xs {message.type === 'success' ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'}">
+        <div class="flex items-start gap-2 px-2 py-1.5 rounded text-xs {message.type === 'success' ? 'bg-success/10 text-success-text' : 'bg-danger/10 text-danger-text'}">
           {#if message.type === 'success'}
             <Check class="w-3.5 h-3.5 shrink-0" />
           {:else}
@@ -412,7 +412,7 @@
           type="button"
           onclick={handleApply}
           disabled={!selectedModel.trim() || applying}
-          class="flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] bg-brand-500 hover:bg-brand-600 text-white font-semibold text-xs disabled:opacity-50 cursor-pointer"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-[9px] bg-brand-500 hover:bg-brand-600 text-white font-semibold text-xs disabled:opacity-50 cursor-pointer"
         >
           <Save class="w-3.5 h-3.5" />Apply
         </button>
@@ -422,7 +422,7 @@
             onclick={handleApplyAll}
             disabled={applyingAll}
             title="Set the endpoint and API key on every profile that routes through 9router. Each profile keeps its own model."
-            class="flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] bg-surface-2 hover:bg-surface-3 text-text-main border border-border font-semibold text-xs disabled:opacity-50 cursor-pointer"
+            class="flex items-center gap-1.5 px-3 py-1.5 rounded-[9px] bg-surface-2 hover:bg-surface-3 text-text-main border border-border font-semibold text-xs disabled:opacity-50 cursor-pointer"
           >
             <Layers class="w-3.5 h-3.5" />Apply to All Profiles
           </button>
@@ -431,14 +431,14 @@
           type="button"
           onclick={handleReset}
           disabled={!settings.has9Router || resetting}
-          class="flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] border border-border text-text-main font-semibold text-xs disabled:opacity-50 cursor-pointer"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-[9px] border border-border text-text-main font-semibold text-xs disabled:opacity-50 cursor-pointer"
         >
           <RotateCcw class="w-3.5 h-3.5" />Reset
         </button>
         <button
           type="button"
           onclick={() => (showManualConfig = true)}
-          class="flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] text-text-muted font-semibold text-xs hover:text-text-main cursor-pointer"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-[9px] text-text-muted font-semibold text-xs hover:text-text-main cursor-pointer"
         >
           <Copy class="w-3.5 h-3.5" />Manual Config
         </button>
@@ -452,7 +452,7 @@
 </Card>
 
 {#if showManualConfig}
-  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4" onclick={() => (showManualConfig = false)} role="presentation">
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4" onclick={() => (showManualConfig = false)} role="presentation">
     <div class="w-full max-w-2xl p-6 rounded-2xl bg-surface border border-border shadow-2xl space-y-4" onclick={(e) => e.stopPropagation()} role="presentation">
       <div class="flex items-start justify-between pb-3 border-b border-border">
         <div>

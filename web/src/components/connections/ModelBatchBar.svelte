@@ -34,7 +34,7 @@
   function actionClass(danger = false): string {
     const base =
       'inline-flex items-center gap-1 rounded-md border border-border bg-surface-2 px-2 py-1 text-[11px] font-medium text-text-main transition-colors hover:bg-surface-3 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer'
-    return danger ? `${base} hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-500` : base
+    return danger ? `${base} hover:border-danger/40 hover:bg-danger/10 hover:text-danger-text` : base
   }
 </script>
 

@@ -170,7 +170,7 @@
         <select
           id="edit-node-api-type"
           bind:value={formApiType}
-          class="w-full py-2.5 px-3 pr-10 text-sm text-text-main bg-surface-2 border border-transparent rounded-[10px] appearance-none focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500/40 transition-all duration-150"
+          class="w-full py-2.5 px-3 pr-10 text-sm text-text-main bg-surface-2 border border-transparent rounded-[9px] appearance-none focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500/40 transition-all duration-150"
         >
           <option value="chat">Chat Completions</option>
           <option value="responses">Responses API</option>
@@ -226,7 +226,7 @@
       }}
     />
     {#if limitsError}
-      <p class="text-xs text-red-500" role="alert">{limitsError}</p>
+      <p class="text-xs text-danger-text" role="alert">{limitsError}</p>
     {/if}
     <div class="flex gap-2">
       <Button onclick={handleSubmit} fullWidth disabled={saveDisabled}>

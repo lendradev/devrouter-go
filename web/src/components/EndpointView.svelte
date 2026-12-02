@@ -1017,16 +1017,16 @@
           <Loader2 class="w-3.5 h-3.5 animate-spin text-indigo-400" />
           <span class="truncate">{tailscaleStatusText || 'Connecting...'}</span>
         {:else if o.label === 'Tunnel' && tunnelError}
-          <AlertCircle class="w-3.5 h-3.5 shrink-0 text-danger" />
+          <AlertCircle class="w-3.5 h-3.5 shrink-0 text-danger-text" />
           <span class="truncate">{tunnelError}</span>
         {:else if o.label === 'Tailscale' && tailscaleError}
-          <AlertCircle class="w-3.5 h-3.5 shrink-0 text-danger" />
+          <AlertCircle class="w-3.5 h-3.5 shrink-0 text-danger-text" />
           <span class="truncate">{tailscaleError}</span>
         {:else if o.label === 'Tunnel' && tunnelEnabled}
-          <Loader2 class="w-3.5 h-3.5 animate-spin text-amber-500" />
+          <Loader2 class="w-3.5 h-3.5 animate-spin text-warning-text" />
           <span class="truncate">{tunnelConnectingLabel}</span>
         {:else if o.label === 'Tailscale' && tailscaleEnabled}
-          <Loader2 class="w-3.5 h-3.5 animate-spin text-amber-500" />
+          <Loader2 class="w-3.5 h-3.5 animate-spin text-warning-text" />
           <span class="truncate">{tailscaleEverReachable ? 'Tailscale reconnecting...' : 'Tailscale checking...'}</span>
         {:else}
           <span>Not connected</span>
@@ -1228,8 +1228,8 @@
       {/if}
     <!-- Pre-enable security gate banner (upstream isLoginUnsafe) -->
     {#if isLoginUnsafe && !tunnelEnabled && !tailscaleEnabled}
-      <div class="mt-4 flex items-center gap-2 px-3 py-2 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 text-xs">
-        <AlertTriangle class="w-4 h-4 shrink-0 text-amber-500" />
+      <div class="mt-4 flex items-center gap-2 px-3 py-2 rounded-lg bg-warning/10 border border-warning/20 text-warning-text  text-xs">
+        <AlertTriangle class="w-4 h-4 shrink-0 text-warning-text" />
         <p class="flex-1 leading-relaxed">{unsafeReason}</p>
         <a
           href="/dashboard/profile"
@@ -1249,8 +1249,8 @@
     {#if (tunnelEnabled || tailscaleEnabled) && (!requireApiKey || isLoginUnsafe)}
       <div class="mt-4 flex flex-col gap-2">
         {#if !requireApiKey}
-          <div class="flex items-center gap-2 px-3 py-2 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 text-xs">
-            <AlertTriangle class="w-4 h-4 shrink-0 text-amber-500" />
+          <div class="flex items-center gap-2 px-3 py-2 rounded-lg bg-warning/10 border border-warning/20 text-warning-text  text-xs">
+            <AlertTriangle class="w-4 h-4 shrink-0 text-warning-text" />
             <p class="flex-1 leading-relaxed">
               Require API key is disabled — your endpoint is publicly accessible without authentication.
             </p>
@@ -1264,8 +1264,8 @@
           </div>
         {/if}
         {#if isLoginUnsafe}
-          <div class="flex items-center gap-2 px-3 py-2 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 text-xs">
-            <AlertTriangle class="w-4 h-4 shrink-0 text-amber-500" />
+          <div class="flex items-center gap-2 px-3 py-2 rounded-lg bg-warning/10 border border-warning/20 text-warning-text  text-xs">
+            <AlertTriangle class="w-4 h-4 shrink-0 text-warning-text" />
             <p class="flex-1 leading-relaxed">
               {!requireLogin
                 ? 'Require login is disabled — anyone can access your dashboard via tunnel.'
@@ -1302,7 +1302,7 @@
 <!-- MODAL: Create API Key -->
 {#if isCreateKeyOpen}
   <div
-    class="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+    class="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4"
     onclick={(e) => {
       // Clicking the backdrop closes, matching every other overlay on this
       // dashboard (Tunnel Settings below). The handler sits on the backdrop
@@ -1339,7 +1339,7 @@
           type="button"
           onclick={() => (createKeyTab = 'single')}
           class="flex-1 rounded-md px-3 py-1.5 text-xs font-semibold transition cursor-pointer {createKeyTab === 'single'
-            ? 'bg-surface text-text-main shadow-sm'
+            ? 'bg-surface text-text-main'
             : 'text-text-muted hover:text-text-main'}"
         >
           Single
@@ -1348,7 +1348,7 @@
           type="button"
           onclick={() => (createKeyTab = 'bulk')}
           class="flex-1 rounded-md px-3 py-1.5 text-xs font-semibold transition cursor-pointer {createKeyTab === 'bulk'
-            ? 'bg-surface text-text-main shadow-sm'
+            ? 'bg-surface text-text-main'
             : 'text-text-muted hover:text-text-main'}"
         >
           Bulk
@@ -1477,7 +1477,7 @@
 
         {#if bulkKeyError}
           <div class="rounded-lg border border-warning/30 bg-warning/10 px-3 py-2">
-            <p class="text-xs font-semibold text-warning">{bulkKeyError}</p>
+            <p class="text-xs font-semibold text-warning-text">{bulkKeyError}</p>
           </div>
         {/if}
 
@@ -1516,7 +1516,7 @@
 <!-- MODAL: Bulk Keys Created -->
 {#if bulkKeyResults.length > 0}
   <div
-    class="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+    class="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4"
     onclick={(e) => {
       if (e.target === e.currentTarget) {
         bulkKeyResults = []
@@ -1532,7 +1532,7 @@
         </h3>
       </div>
 
-      <div class="bg-amber-500/10 border border-amber-500/20 rounded-xl p-4 space-y-1 text-amber-700 dark:text-amber-300">
+      <div class="bg-warning/10 border border-warning/20 rounded-xl p-4 space-y-1 text-warning-text ">
         <p class="text-sm font-bold">Save these keys now!</p>
         <p class="text-xs leading-relaxed">
           This is the only time the secrets are shown. Each one can be revealed again from the
@@ -1558,7 +1558,7 @@
                 aria-label={`Copy key for ${result.name}`}
               >
                 {#if copiedId === `bulk_${result.key}`}
-                  <Check class="w-3.5 h-3.5 text-success" />
+                  <Check class="w-3.5 h-3.5 text-success-text" />
                 {:else}
                   <Copy class="w-3.5 h-3.5" />
                 {/if}
@@ -1595,7 +1595,7 @@
 
 {#if newlyCreatedKey}
   <div
-    class="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+    class="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4"
     onclick={(e) => {
       if (e.target === e.currentTarget) newlyCreatedKey = null
     }}
@@ -1605,7 +1605,7 @@
         <h3 class="text-base font-bold text-text-main">API Key Created</h3>
       </div>
 
-      <div class="bg-amber-500/10 border border-amber-500/20 rounded-xl p-4 space-y-1 text-amber-700 dark:text-amber-300">
+      <div class="bg-warning/10 border border-warning/20 rounded-xl p-4 space-y-1 text-warning-text ">
         <p class="text-sm font-bold">Save this key now!</p>
         <p class="text-xs leading-relaxed">
           This key can be revealed and copied again from the table below, but treat it as a
@@ -1626,7 +1626,7 @@
           class="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface-2 hover:bg-surface-3 border border-border text-xs font-semibold text-text-main cursor-pointer"
         >
           {#if copiedId === 'created_key'}
-            <Check class="w-3.5 h-3.5 text-success" />
+            <Check class="w-3.5 h-3.5 text-success-text" />
             <span>Copied!</span>
           {:else}
             <Copy class="w-3.5 h-3.5" />
@@ -1663,7 +1663,7 @@
        starts inside the panel — a Toggle, a select, a drag that ends on the
        backdrop — does not close the modal on its way out. -->
   <div
-    class="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+    class="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4"
     onclick={(e) => {
       if (e.target === e.currentTarget) showTunnelSettingsModal = false
     }}
@@ -1759,7 +1759,7 @@
                     title="Copy tunnel URL"
                   >
                     {#if copiedId === 'tunnel_settings_url'}
-                      <Check class="w-4 h-4 text-success" />
+                      <Check class="w-4 h-4 text-success-text" />
                     {:else}
                       <Copy class="w-4 h-4" />
                     {/if}
@@ -1767,9 +1767,9 @@
                 </div>
               </div>
             {:else if tunnelEnabled}
-              <div class="rounded-xl border border-amber-500/25 bg-amber-500/5 p-3 flex items-center gap-2">
-                <Loader2 class="w-4 h-4 animate-spin text-amber-500 shrink-0" />
-                <p class="text-xs text-amber-600 dark:text-amber-400">Connecting…</p>
+              <div class="rounded-xl border border-warning/25 bg-warning/5 p-3 flex items-center gap-2">
+                <Loader2 class="w-4 h-4 animate-spin text-warning-text shrink-0" />
+                <p class="text-xs text-warning-text ">Connecting…</p>
               </div>
             {:else}
               <div class="rounded-xl border border-border bg-surface-2/50 p-3">
@@ -1996,7 +1996,7 @@
                   </p>
                 {/if}
                 {#if workerUrlSaved}
-                  <p class="text-[11px] text-success">Saved.</p>
+                  <p class="text-[11px] text-success-text">Saved.</p>
                 {/if}
               </div>
             {/if}
@@ -2026,7 +2026,7 @@
                     title="Copy origin address"
                   >
                     {#if copiedId === 'tunnel_origin'}
-                      <Check class="w-4 h-4 text-success" />
+                      <Check class="w-4 h-4 text-success-text" />
                     {:else}
                       <Copy class="w-4 h-4" />
                     {/if}
@@ -2057,7 +2057,7 @@
                       the tunnel connects but never answers.
                     </p>
                     {#if originRepairMessage}
-                      <p class="text-[11px] pt-1 {originRepairError ? 'text-error' : 'text-success'}">
+                      <p class="text-[11px] pt-1 {originRepairError ? 'text-error' : 'text-success-text'}">
                         {originRepairMessage}
                       </p>
                     {/if}
@@ -2188,9 +2188,9 @@
                and neither scrolls out of reach. A button here would vanish the
                moment the operator scrolled down to read the configuration. -->
           {#if tunnelEnabled && tunnelConfigChanged}
-            <div class="rounded-xl border border-amber-500/25 bg-amber-500/5 p-3 space-y-1">
-              <p class="text-xs font-semibold text-amber-700 dark:text-amber-300">Unsaved changes</p>
-              <p class="text-[11px] text-amber-700 dark:text-amber-300 leading-relaxed">
+            <div class="rounded-xl border border-warning/25 bg-warning/5 p-3 space-y-1">
+              <p class="text-xs font-semibold text-warning-text ">Unsaved changes</p>
+              <p class="text-[11px] text-warning-text  leading-relaxed">
                 Applying them disconnects the current tunnel and builds a new one — expect a short outage, and the current URL
                 stops working until the new tunnel is up. Press <span class="font-semibold">Restart</span> below to apply them, or
                 to rebuild the tunnel as it stands.
@@ -2219,7 +2219,7 @@
                     title="Copy Tailscale URL"
                   >
                     {#if copiedId === 'ts_settings_url'}
-                      <Check class="w-4 h-4 text-success" />
+                      <Check class="w-4 h-4 text-success-text" />
                     {:else}
                       <Copy class="w-4 h-4" />
                     {/if}
@@ -2245,8 +2245,8 @@
                  did not work has to appear where they are looking. -->
             {#if tailscaleError}
               <div class="rounded-xl border border-danger/30 bg-danger/10 p-3 flex items-start gap-2">
-                <AlertCircle class="w-4 h-4 shrink-0 mt-0.5 text-danger" />
-                <p class="text-[11px] text-red-600 dark:text-red-400 leading-relaxed">{tailscaleError}</p>
+                <AlertCircle class="w-4 h-4 shrink-0 mt-0.5 text-danger-text" />
+                <p class="text-[11px] text-danger-text  leading-relaxed">{tailscaleError}</p>
               </div>
             {/if}
           </section>
@@ -2432,7 +2432,7 @@
                 type="button"
                 onclick={doStartTunnel}
                 disabled={isTunnelLoading}
-                class="flex-1 py-2 px-4 rounded-lg bg-brand-500 hover:bg-brand-600 text-white font-semibold text-xs transition cursor-pointer shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                class="flex-1 py-2 px-4 rounded-lg bg-brand-500 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isTunnelLoading ? 'Restarting…' : 'Restart'}
               </button>
@@ -2452,7 +2452,7 @@
               type="button"
               onclick={doStartTunnel}
               disabled={isTunnelLoading}
-              class="w-full py-2 px-4 rounded-lg bg-brand-500 hover:bg-brand-600 text-white font-semibold text-xs transition cursor-pointer shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+              class="w-full py-2 px-4 rounded-lg bg-brand-500 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isTunnelLoading ? 'Starting…' : 'Start Tunnel'}
             </button>
@@ -2491,7 +2491,7 @@
 <!-- MODAL: Disable Cloudflare Tunnel -->
 {#if showDisableTunnelModal}
   <div
-    class="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+    class="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4"
     onclick={(e) => {
       if (e.target === e.currentTarget) showDisableTunnelModal = false
     }}
@@ -2533,7 +2533,7 @@
 <!-- MODAL: Disable Tailscale -->
 {#if showDisableTailscaleModal}
   <div
-    class="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+    class="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4"
     onclick={(e) => {
       if (e.target === e.currentTarget) showDisableTailscaleModal = false
     }}

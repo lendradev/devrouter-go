@@ -778,8 +778,8 @@
 
 {#if loading}
   <div class="mx-auto flex w-full max-w-5xl flex-col gap-4 px-1 sm:gap-6 sm:px-0">
-    <div class="h-20 rounded-[14px] bg-surface border border-border-subtle animate-pulse"></div>
-    <div class="h-64 rounded-[14px] bg-surface border border-border-subtle animate-pulse"></div>
+    <div class="h-20 rounded-[12px] bg-surface border border-border-subtle animate-pulse"></div>
+    <div class="h-64 rounded-[12px] bg-surface border border-border-subtle animate-pulse"></div>
   </div>
 {:else}
   <div class="mx-auto flex w-full max-w-5xl flex-col gap-4 px-1 sm:gap-6 sm:px-0">
@@ -819,7 +819,7 @@
                 }}
                 class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-text-main transition-colors hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer"
               >
-                <span class="material-symbols-outlined text-[20px] text-orange-500">cloud</span>
+                <span class="material-symbols-outlined text-[20px] text-warning-text">cloud</span>
                 Cloudflare Relay
               </button>
               <button
@@ -830,7 +830,7 @@
                 }}
                 class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-text-main transition-colors hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer"
               >
-                <span class="material-symbols-outlined text-[20px] text-blue-500">cloud_upload</span>
+                <span class="material-symbols-outlined text-[20px] text-info-text">cloud_upload</span>
                 Vercel Relay
               </button>
               <button
@@ -841,7 +841,7 @@
                 }}
                 class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-text-main transition-colors hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer"
               >
-                <span class="material-symbols-outlined text-[20px] text-green-500">terminal</span>
+                <span class="material-symbols-outlined text-[20px] text-success-text">terminal</span>
                 Deno Relay
               </button>
               <button
@@ -1128,7 +1128,7 @@
                 <button
                   type="button"
                   onclick={() => handleDelete(pool)}
-                  class="p-2 rounded hover:bg-red-500/10 text-red-500 cursor-pointer"
+                  class="p-2 rounded hover:bg-danger/10 text-danger-text cursor-pointer"
                   title="Delete"
                 >
                   <span class="material-symbols-outlined text-[18px]">delete</span>
@@ -1142,7 +1142,7 @@
 
     <Modal isOpen={showVercelModal} title="Deploy Vercel Relay" onClose={closeVercelModal}>
       <div class="flex flex-col gap-4">
-        <div class="rounded-lg bg-blue-500/5 border border-blue-500/10 p-3 flex flex-col gap-1.5">
+        <div class="rounded-lg bg-info/5 border border-info/10 p-3 flex flex-col gap-1.5">
           <p class="text-sm text-text-main font-medium">What is Vercel Relay?</p>
           <p class="text-xs text-text-muted">
             Deploys an edge relay function to Vercel. All AI provider requests will be forwarded
@@ -1207,7 +1207,7 @@
       onClose={closeCloudflareModal}
     >
       <div class="flex flex-col gap-4">
-        <div class="rounded-lg bg-orange-500/5 border border-orange-500/10 p-3 flex flex-col gap-1.5">
+        <div class="rounded-lg bg-warning/5 border border-warning/10 p-3 flex flex-col gap-1.5">
           <p class="text-sm text-text-main font-medium">What is Cloudflare Relay?</p>
           <p class="text-xs text-text-muted">
             Deploys a Cloudflare Worker as a proxy relay. All AI provider requests will be forwarded
@@ -1218,7 +1218,7 @@
             <li>Free tier: 100,000 requests per day</li>
             <li>Requires Cloudflare Account ID and a Workers API Token (Edit Workers permission)</li>
           </ul>
-          <div class="mt-2 pt-2 border-t border-orange-500/10 text-xs text-text-muted">
+          <div class="mt-2 pt-2 border-t border-warning/10 text-xs text-text-muted">
             <p class="font-medium text-text-main mb-1">How to generate your API Token:</p>
             <ol class="list-decimal pl-4 space-y-0.5">
               <li>Go to <b>My Profile</b> → <b>API Tokens</b> → <b>Create Token</b></li>
@@ -1442,7 +1442,7 @@
                 onclick={() => (formTab = tab.value as 'single' | 'bulk')}
                 class="flex-1 rounded-md px-3 py-2.5 sm:py-1.5 text-xs font-medium transition-colors {formTab ===
                 tab.value
-                  ? 'bg-brand-500 text-white shadow-sm'
+                  ? 'bg-brand-500'
                   : 'text-text-muted hover:text-text-main'}"
               >
                 {tab.label}
@@ -1473,7 +1473,7 @@
                 id="bulk-proxies"
                 bind:value={batchImportText}
                 placeholder={'http://user:pass@127.0.0.1:7897\n127.0.0.1:7897:user:pass'}
-                class="w-full min-h-[180px] py-2 px-3 text-sm text-text-main bg-surface-2 border border-transparent rounded-[10px] focus:ring-1 focus:ring-primary/30 focus:border-primary/50 focus:outline-none transition-all font-mono"
+                class="w-full min-h-[180px] py-2 px-3 text-sm text-text-main bg-surface-2 border border-transparent rounded-[9px] focus:ring-1 focus:ring-primary/30 focus:border-primary/50 focus:outline-none transition-all font-mono"
               ></textarea>
               <p class="text-xs text-text-muted mt-1">
                 Supported formats: protocol://user:pass@host:port, host:port:user:pass

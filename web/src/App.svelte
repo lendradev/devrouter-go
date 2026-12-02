@@ -456,7 +456,7 @@
     <!-- Mobile sidebar drawer backdrop -->
     {#if isMobileMenuOpen}
       <div
-        class="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden"
+        class="fixed inset-0 z-40 bg-black/50 lg:hidden"
         onclick={() => (isMobileMenuOpen = false)}
         onkeydown={(e) => e.key === 'Escape' && (isMobileMenuOpen = false)}
         role="button"

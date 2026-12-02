@@ -63,7 +63,7 @@
 {#if isOpen}
   <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
     <div
-      class="fixed inset-0 bg-black/40 backdrop-blur-sm"
+      class="fixed inset-0 bg-black/40"
       role="button"
       tabindex="-1"
       aria-label="Close modal"
@@ -102,7 +102,7 @@
                 type="button"
                 onclick={() => copy(item)}
                 title="Copy key"
-                class="shrink-0 rounded p-1.5 hover:bg-black/5 dark:hover:bg-white/5 {copiedId === item.id ? 'text-green-500' : 'text-text-muted hover:text-brand-500'}"
+                class="shrink-0 rounded p-1.5 hover:bg-black/5 dark:hover:bg-white/5 {copiedId === item.id ? 'text-success-text' : 'text-text-muted hover:text-brand-500'}"
               >
                 <span class="material-symbols-outlined text-[18px]">
                   {copiedId === item.id ? 'check' : 'content_copy'}
@@ -118,7 +118,7 @@
           <button
             type="button"
             onclick={copyAll}
-            class="inline-flex items-center gap-1.5 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-brand-500 hover:bg-brand-600 text-white shadow-sm h-8 px-4 text-xs rounded-[8px]"
+            class="inline-flex items-center gap-1.5 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-brand-500 h-8 px-4 text-xs rounded-[9px]"
           >
             <span class="material-symbols-outlined text-[18px]">
               {copiedId === '__all__' ? 'check' : 'content_copy'}
@@ -128,7 +128,7 @@
           <button
             type="button"
             onclick={onClose}
-            class="inline-flex items-center gap-1.5 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-surface-2 hover:bg-surface-3 text-text-main border border-border h-8 px-4 text-xs rounded-[8px]"
+            class="inline-flex items-center gap-1.5 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-surface-2 hover:bg-surface-3 text-text-main border border-border h-8 px-4 text-xs rounded-[9px]"
           >
             Close
           </button>

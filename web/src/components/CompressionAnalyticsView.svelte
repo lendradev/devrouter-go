@@ -241,7 +241,7 @@
        nothing and left an empty column on wide screens (issue #200). -->
   <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
     <!-- Total Requests -->
-    <div class="rounded-2xl border border-border bg-surface p-4 shadow-sm flex flex-col justify-between">
+    <div class="rounded-2xl border border-border bg-surface p-4 flex flex-col justify-between">
       <div class="flex items-center justify-between text-text-muted">
         <span class="text-xs font-medium uppercase tracking-wider">Total Requests</span>
         <span class="material-symbols-outlined text-[20px] text-brand-500">compress</span>
@@ -255,13 +255,13 @@
     </div>
 
     <!-- Tokens Saved -->
-    <div class="rounded-2xl border border-border bg-surface p-4 shadow-sm flex flex-col justify-between">
+    <div class="rounded-2xl border border-border bg-surface p-4 flex flex-col justify-between">
       <div class="flex items-center justify-between text-text-muted">
         <span class="text-xs font-medium uppercase tracking-wider">Tokens Saved</span>
-        <span class="material-symbols-outlined text-[20px] text-emerald-500">token</span>
+        <span class="material-symbols-outlined text-[20px] text-success-text">token</span>
       </div>
       <div class="mt-3">
-        <div class="text-2xl font-bold text-emerald-500">
+        <div class="text-2xl font-bold text-success-text">
           {(stats?.totalTokensSaved ?? 0).toLocaleString()}
         </div>
         <p class="text-xs text-text-subtle mt-1 truncate">Prompt reduction</p>
@@ -269,10 +269,10 @@
     </div>
 
     <!-- Avg Savings -->
-    <div class="rounded-2xl border border-border bg-surface p-4 shadow-sm flex flex-col justify-between">
+    <div class="rounded-2xl border border-border bg-surface p-4 flex flex-col justify-between">
       <div class="flex items-center justify-between text-text-muted">
         <span class="text-xs font-medium uppercase tracking-wider">Avg Savings</span>
-        <span class="material-symbols-outlined text-[20px] text-blue-400">percent</span>
+        <span class="material-symbols-outlined text-[20px] text-info-text">percent</span>
       </div>
       <div class="mt-3">
         <div class="text-2xl font-bold text-text-main">
@@ -283,7 +283,7 @@
     </div>
 
     <!-- Avg Duration -->
-    <div class="rounded-2xl border border-border bg-surface p-4 shadow-sm flex flex-col justify-between">
+    <div class="rounded-2xl border border-border bg-surface p-4 flex flex-col justify-between">
       <div class="flex items-center justify-between text-text-muted">
         <span class="text-xs font-medium uppercase tracking-wider">Avg Duration</span>
         <span class="material-symbols-outlined text-[20px] text-purple-400">timer</span>
@@ -297,7 +297,7 @@
     </div>
 
     <!-- Usage Receipts -->
-    <div class="rounded-2xl border border-border bg-surface p-4 shadow-sm flex flex-col justify-between">
+    <div class="rounded-2xl border border-border bg-surface p-4 flex flex-col justify-between">
       <div class="flex items-center justify-between text-text-muted">
         <span class="text-xs font-medium uppercase tracking-wider">Receipts</span>
         <span class="material-symbols-outlined text-[20px] text-cyan-400">receipt_long</span>
@@ -313,26 +313,26 @@
     </div>
 
     <!-- Est. Cost Saved -->
-    <div class="rounded-2xl border border-border bg-surface p-4 shadow-sm flex flex-col justify-between">
+    <div class="rounded-2xl border border-border bg-surface p-4 flex flex-col justify-between">
       <div class="flex items-center justify-between text-text-muted">
         <span class="text-xs font-medium uppercase tracking-wider">Est. Saved</span>
-        <span class="material-symbols-outlined text-[20px] text-emerald-400">attach_money</span>
+        <span class="material-symbols-outlined text-[20px] text-success-text">attach_money</span>
       </div>
       <div class="mt-3">
-        <div class="text-2xl font-bold text-emerald-500">
+        <div class="text-2xl font-bold text-success-text">
           {costIn(stats?.realUsage?.estimatedUsdSaved ?? 0)}
         </div>
         <p class="text-xs text-text-subtle mt-1 truncate">Estimated USD saved</p>
       </div>
     </div>
     <!-- ROI Speed -->
-    <div class="rounded-2xl border border-border bg-surface p-4 shadow-sm flex flex-col justify-between col-span-2 sm:col-span-1 lg:col-span-2 xl:col-span-1">
+    <div class="rounded-2xl border border-border bg-surface p-4 flex flex-col justify-between col-span-2 sm:col-span-1 lg:col-span-2 xl:col-span-1">
       <div class="flex items-center justify-between text-text-muted">
         <span class="text-xs font-medium uppercase tracking-wider">ROI Speed</span>
-        <span class="material-symbols-outlined text-[20px] text-emerald-400">bolt</span>
+        <span class="material-symbols-outlined text-[20px] text-success-text">bolt</span>
       </div>
       <div class="mt-3">
-        <div class="text-2xl font-bold text-emerald-500">
+        <div class="text-2xl font-bold text-success-text">
           {(stats?.roiTokensPerMs ?? 0).toLocaleString()} <span class="text-xs font-normal text-text-muted">tok/ms</span>
         </div>
         <p class="text-xs text-text-subtle mt-1 truncate">
@@ -344,7 +344,7 @@
 
   <!-- Hourly Trend Chart -->
   {#if isPanelVisible('compression.trend')}
-  <div class="rounded-2xl border border-border bg-surface p-5 shadow-sm">
+  <div class="rounded-2xl border border-border bg-surface p-5">
     <div class="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
         <h3 class="text-sm font-semibold text-text-main flex items-center gap-1.5">
@@ -355,7 +355,7 @@
       </div>
 
       {#if hoveredTrendHour}
-        <div class="flex flex-wrap items-center gap-2.5 px-3 py-1.5 rounded-xl bg-surface-2 border border-border text-xs shadow-sm">
+        <div class="flex flex-wrap items-center gap-2.5 px-3 py-1.5 rounded-xl bg-surface-2 border border-border text-xs">
           <span class="font-semibold text-text-muted flex items-center gap-1 font-mono text-[11px]">
             <span class="material-symbols-outlined text-[14px]">schedule</span>
             {hoveredTrendHour.hour.replace('T', ' ').replace(':00:00Z', ':00')}
@@ -363,7 +363,7 @@
           <span class="text-border">|</span>
           <span class="text-text-muted">Runs: <strong class="text-text-main font-mono">{hoveredTrendHour.count}</strong></span>
           <span class="text-border">|</span>
-          <span class="text-emerald-500">Tokens Saved: <strong class="font-mono">{hoveredTrendHour.tokensSaved.toLocaleString()}</strong></span>
+          <span class="text-success-text">Tokens Saved: <strong class="font-mono">{hoveredTrendHour.tokensSaved.toLocaleString()}</strong></span>
         </div>
       {:else}
         <div class="text-[11px] text-text-subtle hidden sm:block">
@@ -393,7 +393,7 @@
           >
             <!-- Bar -->
             <div
-              class="w-full rounded-t transition-all duration-200 bg-emerald-500 hover:bg-emerald-400 {isHovered ? 'ring-2 ring-brand-500 shadow-md brightness-110' : ''}"
+              class="w-full rounded-t transition-all duration-200 bg-success hover:bg-success {isHovered ? 'ring-2 ring-brand-500 shadow-md brightness-110' : ''}"
               style="height: {heightPct}%"
             ></div>
           </div>
@@ -411,7 +411,7 @@
   <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
     <!-- Breakdown by Mode -->
     {#if isPanelVisible('compression.mode')}
-    <div class="rounded-2xl border border-border bg-surface p-5 shadow-sm space-y-4">
+    <div class="rounded-2xl border border-border bg-surface p-5 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-semibold text-text-main flex items-center gap-1.5">
           <span class="material-symbols-outlined text-[18px] text-brand-500">tune</span>
@@ -432,12 +432,12 @@
                 <span class="font-semibold text-text-main uppercase font-mono">{m.mode}</span>
                 <span class="text-text-muted">
                   <span class="text-text-main font-medium">{m.count}</span> runs •
-                  <span class="text-emerald-500 font-mono">{m.tokensSaved.toLocaleString()}</span> tokens
+                  <span class="text-success-text font-mono">{m.tokensSaved.toLocaleString()}</span> tokens
                   {#if m.avgSavingsPct > 0}
                     • {m.avgSavingsPct}% avg
                   {/if}
                   {#if m.skipped > 0}
-                    • <span class="text-amber-500">{m.skipped} skipped</span>
+                    • <span class="text-warning-text">{m.skipped} skipped</span>
                   {/if}
                 </span>
               </div>
@@ -456,7 +456,7 @@
 
     <!-- Breakdown by Provider -->
     {#if isPanelVisible('compression.provider')}
-    <div class="rounded-2xl border border-border bg-surface p-5 shadow-sm space-y-4">
+    <div class="rounded-2xl border border-border bg-surface p-5 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-semibold text-text-main flex items-center gap-1.5">
           <span class="material-symbols-outlined text-[18px] text-brand-500">dns</span>
@@ -479,7 +479,7 @@
             <div class="space-y-1.5">
               <div class="flex flex-wrap items-center justify-between text-xs gap-1">
                 <span class="font-semibold text-text-main flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                  <span class="w-2 h-2 rounded-full bg-success"></span>
                   {p.provider}
                 </span>
                 <span class="text-text-muted">
@@ -489,7 +489,7 @@
               </div>
               <div class="h-2 w-full rounded-full bg-surface-2 overflow-hidden">
                 <div
-                  class="h-full rounded-full bg-emerald-500 transition-all duration-300"
+                  class="h-full rounded-full bg-success transition-all duration-300"
                   style="width: {p.pct}%"
                 ></div>
               </div>
@@ -502,7 +502,7 @@
 
     <!-- Breakdown by Model -->
     {#if isPanelVisible('compression.model')}
-    <div class="rounded-2xl border border-border bg-surface p-5 shadow-sm space-y-4">
+    <div class="rounded-2xl border border-border bg-surface p-5 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-semibold text-text-main flex items-center gap-1.5">
           <span class="material-symbols-outlined text-[18px] text-brand-500">model_training</span>
@@ -537,7 +537,7 @@
               </div>
               <div class="h-2 w-full rounded-full bg-surface-2 overflow-hidden">
                 <div
-                  class="h-full rounded-full bg-blue-500 transition-all duration-300"
+                  class="h-full rounded-full bg-info transition-all duration-300"
                   style="width: {m.pct}%"
                 ></div>
               </div>
@@ -551,7 +551,7 @@
 
   <!-- Top 10 Biggest Savers Table -->
   {#if isPanelVisible('compression.topSavers')}
-  <div class="rounded-2xl border border-border bg-surface p-5 shadow-sm space-y-4">
+  <div class="rounded-2xl border border-border bg-surface p-5 space-y-4">
     <div class="flex items-center justify-between">
       <div>
         <h3 class="text-sm font-semibold text-text-main flex items-center gap-1.5">
@@ -620,13 +620,13 @@
                 <td class="py-2.5 px-3 text-right font-mono font-semibold text-cyan-400">
                   {s.tokensSaved.toLocaleString()}
                 </td>
-                <td class="py-2.5 px-3 text-right font-medium text-emerald-500">
+                <td class="py-2.5 px-3 text-right font-medium text-success-text">
                   {s.savingsPct}%
                 </td>
                 <td class="py-2.5 px-3 text-right text-purple-400 font-mono">
                   {s.durationMs}ms
                 </td>
-                <td class="py-2.5 px-3 text-right font-medium text-emerald-400">
+                <td class="py-2.5 px-3 text-right font-medium text-success-text">
                   {costIn(s.estimatedUsd, 3)}
                 </td>
               </tr>
@@ -640,7 +640,7 @@
 
   <!-- Real Usage Receipts & Telemetry Details -->
   {#if isPanelVisible('compression.receipts')}
-  <div class="rounded-2xl border border-border bg-surface p-5 shadow-sm">
+  <div class="rounded-2xl border border-border bg-surface p-5">
     <h3 class="text-sm font-semibold text-text-main mb-3 flex items-center gap-1.5">
       <span class="material-symbols-outlined text-[18px] text-brand-500">receipt_long</span>
       Upstream Usage Receipts Telemetry

@@ -57,7 +57,7 @@
     <ul class="flex flex-wrap gap-1.5">
       {#each rules as rule (rule.text + '|' + (rule.mode ?? ''))}
         <li
-          class="inline-flex items-center gap-1.5 px-2 py-1 rounded-[8px] bg-surface-2 border border-border text-xs text-text-main font-code"
+          class="inline-flex items-center gap-1.5 px-2 py-1 rounded-[9px] bg-surface-2 border border-border text-xs text-text-main font-code"
         >
           <span class="break-all">{rule.text}</span>
           <span class="text-[10px] text-text-subtle">{modeLabel(rule.mode)}</span>
@@ -81,11 +81,11 @@
       onkeydown={(e) => {
         if (e.key === 'Enter') add()
       }}
-      class="flex-1 px-3 py-2 rounded-[10px] bg-surface-2 border border-border text-text-main text-sm outline-none focus:border-brand-500"
+      class="flex-1 px-3 py-2 rounded-[9px] bg-surface-2 border border-border text-text-main text-sm outline-none focus:border-brand-500"
     />
     <select
       bind:value={mode}
-      class="px-3 py-2 rounded-[10px] bg-surface-2 border border-border text-text-main text-sm outline-none focus:border-brand-500"
+      class="px-3 py-2 rounded-[9px] bg-surface-2 border border-border text-text-main text-sm outline-none focus:border-brand-500"
     >
       <option value={JAILBREAK_KEYWORD_WORD}>word</option>
       <option value={JAILBREAK_KEYWORD_PARTIAL}>partial</option>
@@ -94,7 +94,7 @@
     <button
       type="button"
       onclick={add}
-      class="px-3 py-2 rounded-[10px] border border-border text-text-main text-sm font-medium hover:bg-surface-2"
+      class="px-3 py-2 rounded-[9px] border border-border text-text-main text-sm font-medium hover:bg-surface-2"
     >
       Add
     </button>

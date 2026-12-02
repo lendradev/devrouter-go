@@ -333,10 +333,10 @@
     <!-- Hero StatCards -->
     <div class="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 lg:grid-cols-5">
       <!-- Cache Rate -->
-      <div class="rounded-2xl border border-border bg-surface p-4 shadow-sm flex flex-col justify-between">
+      <div class="rounded-2xl border border-border bg-surface p-4 flex flex-col justify-between">
         <div class="flex items-center justify-between text-text-muted">
           <span class="text-xs font-medium uppercase tracking-wider">Cache Rate</span>
-          <span class="material-symbols-outlined text-[20px] text-emerald-500">speed</span>
+          <span class="material-symbols-outlined text-[20px] text-success-text">speed</span>
         </div>
         <div class="mt-3">
           <div class="text-2xl font-bold text-text-main">{cacheRate.toFixed(1)}%</div>
@@ -347,10 +347,10 @@
       </div>
 
       <!-- Reuse Ratio -->
-      <div class="rounded-2xl border border-border bg-surface p-4 shadow-sm flex flex-col justify-between">
+      <div class="rounded-2xl border border-border bg-surface p-4 flex flex-col justify-between">
         <div class="flex items-center justify-between text-text-muted">
           <span class="text-xs font-medium uppercase tracking-wider">Reuse Ratio</span>
-          <span class="material-symbols-outlined text-[20px] text-blue-400">savings</span>
+          <span class="material-symbols-outlined text-[20px] text-info-text">savings</span>
         </div>
         <div class="mt-3">
           <div class="text-2xl font-bold text-text-main">{reuseRatio.toFixed(1)}%</div>
@@ -359,7 +359,7 @@
       </div>
 
       <!-- Cached Tokens Read -->
-      <div class="rounded-2xl border border-border bg-surface p-4 shadow-sm flex flex-col justify-between">
+      <div class="rounded-2xl border border-border bg-surface p-4 flex flex-col justify-between">
         <div class="flex items-center justify-between text-text-muted">
           <span class="text-xs font-medium uppercase tracking-wider">Cached Tokens</span>
           <span class="material-symbols-outlined text-[20px] text-cyan-400">token</span>
@@ -373,7 +373,7 @@
       </div>
 
       <!-- Cache Creation Tokens -->
-      <div class="rounded-2xl border border-border bg-surface p-4 shadow-sm flex flex-col justify-between">
+      <div class="rounded-2xl border border-border bg-surface p-4 flex flex-col justify-between">
         <div class="flex items-center justify-between text-text-muted">
           <span class="text-xs font-medium uppercase tracking-wider">Creation Tokens</span>
           <span class="material-symbols-outlined text-[20px] text-purple-400">upload</span>
@@ -387,13 +387,13 @@
       </div>
 
       <!-- Est Cost Saved -->
-      <div class="rounded-2xl border border-border bg-surface p-4 shadow-sm flex flex-col justify-between col-span-2 sm:col-span-1">
+      <div class="rounded-2xl border border-border bg-surface p-4 flex flex-col justify-between col-span-2 sm:col-span-1">
         <div class="flex items-center justify-between text-text-muted">
           <span class="text-xs font-medium uppercase tracking-wider">Cost Saved</span>
-          <span class="material-symbols-outlined text-[20px] text-emerald-400">attach_money</span>
+          <span class="material-symbols-outlined text-[20px] text-success-text">attach_money</span>
         </div>
         <div class="mt-3">
-          <div class="text-2xl font-bold text-emerald-500">
+          <div class="text-2xl font-bold text-success-text">
             {costIn(pc?.estimatedCostSaved ?? 0)}
           </div>
           <p class="text-xs text-text-subtle mt-1 truncate">Estimated savings</p>
@@ -405,7 +405,7 @@
          chooses the period for the cards, the breakdowns and this chart at
          once, so it can no longer sit here scoping only the chart. -->
     {#if isPanelVisible('cache.trend')}
-    <div class="rounded-2xl border border-border bg-surface p-5 shadow-sm">
+    <div class="rounded-2xl border border-border bg-surface p-5">
       <div class="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h3 class="text-sm font-semibold text-text-main flex items-center gap-1.5">
@@ -416,7 +416,7 @@
         </div>
 
         {#if hoveredTrendPoint}
-          <div class="flex flex-wrap items-center gap-2.5 px-3 py-1.5 rounded-xl bg-surface-2 border border-border text-xs shadow-sm">
+          <div class="flex flex-wrap items-center gap-2.5 px-3 py-1.5 rounded-xl bg-surface-2 border border-border text-xs">
             <span class="font-semibold text-text-muted flex items-center gap-1 font-mono text-[11px]">
               <span class="material-symbols-outlined text-[14px]">schedule</span>
               {hoveredTrendPoint.timestamp.replace('T', ' ').replace(':00:00Z', ':00')}
@@ -424,7 +424,7 @@
             <span class="text-border">|</span>
             <span class="text-text-muted">Total: <strong class="text-text-main font-mono">{hoveredTrendPoint.requests}</strong></span>
             <span class="text-border">|</span>
-            <span class="text-emerald-500">Cached: <strong class="font-mono">{hoveredTrendPoint.cachedRequests}</strong> ({hoveredTrendPoint.requests > 0 ? ((hoveredTrendPoint.cachedRequests / hoveredTrendPoint.requests) * 100).toFixed(0) : 0}%)</span>
+            <span class="text-success-text">Cached: <strong class="font-mono">{hoveredTrendPoint.cachedRequests}</strong> ({hoveredTrendPoint.requests > 0 ? ((hoveredTrendPoint.cachedRequests / hoveredTrendPoint.requests) * 100).toFixed(0) : 0}%)</span>
             <span class="text-border">|</span>
             <span class="text-cyan-400">Tokens: <strong class="font-mono">{hoveredTrendPoint.cachedTokens.toLocaleString()}</strong></span>
           </div>
@@ -462,7 +462,7 @@
               >
                 <!-- Filled portion for cached requests -->
                 <div
-                  class="w-full bg-emerald-500 absolute bottom-0 left-0 transition-all duration-200"
+                  class="w-full bg-success absolute bottom-0 left-0 transition-all duration-200"
                   style="height: {cachedRatio}%"
                 ></div>
               </div>
@@ -475,7 +475,7 @@
               <span class="w-2.5 h-2.5 rounded-sm bg-primary/30"></span> Total Requests
             </span>
             <span class="inline-flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span> Cached Requests
+              <span class="w-2.5 h-2.5 rounded-sm bg-success"></span> Cached Requests
             </span>
           </div>
           <span>{periodLabel(period)}</span>
@@ -486,7 +486,7 @@
 
     <!-- Provider Breakdown Table -->
     {#if isPanelVisible('cache.provider')}
-    <div class="rounded-2xl border border-border bg-surface p-5 shadow-sm">
+    <div class="rounded-2xl border border-border bg-surface p-5">
       <h3 class="text-sm font-semibold text-text-main mb-3 flex items-center gap-1.5">
         <span class="material-symbols-outlined text-[18px] text-brand-500">dns</span>
         Breakdown by Provider
@@ -512,7 +512,7 @@
               {#each providerRows as row}
                 <tr class="hover:bg-surface-2/60 transition-colors">
                   <td class="py-2.5 px-3 font-semibold text-text-main flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <span class="w-2 h-2 rounded-full bg-success"></span>
                     {row.name}
                   </td>
                   <td class="py-2.5 px-3 text-right text-text-muted">
@@ -524,7 +524,7 @@
                   <td class="py-2.5 px-3 text-right text-purple-400 font-mono font-medium">
                     {row.cacheCreationTokens.toLocaleString()}
                   </td>
-                  <td class="py-2.5 px-3 text-right font-medium text-emerald-500">
+                  <td class="py-2.5 px-3 text-right font-medium text-success-text">
                     {row.rate.toFixed(1)}%
                   </td>
                 </tr>
@@ -544,7 +544,7 @@
 
     <!-- Model Breakdown Table -->
     {#if isPanelVisible('cache.model')}
-    <div class="rounded-2xl border border-border bg-surface p-5 shadow-sm">
+    <div class="rounded-2xl border border-border bg-surface p-5">
       <h3 class="text-sm font-semibold text-text-main mb-3 flex items-center gap-1.5">
         <span class="material-symbols-outlined text-[18px] text-brand-500">model_training</span>
         Breakdown by Model
@@ -581,7 +581,7 @@
                   <td class="py-2.5 px-3 text-right text-purple-400 font-mono font-medium">
                     {row.cacheCreationTokens.toLocaleString()}
                   </td>
-                  <td class="py-2.5 px-3 text-right font-medium text-emerald-500">
+                  <td class="py-2.5 px-3 text-right font-medium text-success-text">
                     {row.rate.toFixed(1)}%
                   </td>
                 </tr>
@@ -603,10 +603,10 @@
     <!-- Semantic Cache View -->
     <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
       <!-- Memory Entries -->
-      <div class="rounded-2xl border border-border bg-surface p-4 shadow-sm">
+      <div class="rounded-2xl border border-border bg-surface p-4">
         <div class="flex items-center justify-between text-text-muted">
           <span class="text-xs font-medium uppercase tracking-wider">Memory Entries</span>
-          <span class="material-symbols-outlined text-[20px] text-blue-400">memory</span>
+          <span class="material-symbols-outlined text-[20px] text-info-text">memory</span>
         </div>
         <div class="mt-3">
           <div class="text-2xl font-bold text-text-main">{sc?.memoryEntries ?? 0}</div>
@@ -615,19 +615,19 @@
       </div>
 
       <!-- Hit Rate -->
-      <div class="rounded-2xl border border-border bg-surface p-4 shadow-sm">
+      <div class="rounded-2xl border border-border bg-surface p-4">
         <div class="flex items-center justify-between text-text-muted">
           <span class="text-xs font-medium uppercase tracking-wider">Hit Rate</span>
-          <span class="material-symbols-outlined text-[20px] text-emerald-500">percent</span>
+          <span class="material-symbols-outlined text-[20px] text-success-text">percent</span>
         </div>
         <div class="mt-3">
-          <div class="text-2xl font-bold text-emerald-500">{sc?.hitRate ?? '0.0'}%</div>
+          <div class="text-2xl font-bold text-success-text">{sc?.hitRate ?? '0.0'}%</div>
           <p class="text-xs text-text-subtle mt-1">{sc?.hits ?? 0} hits / {(sc?.hits ?? 0) + (sc?.misses ?? 0)} total</p>
         </div>
       </div>
 
       <!-- Cache Hits -->
-      <div class="rounded-2xl border border-border bg-surface p-4 shadow-sm">
+      <div class="rounded-2xl border border-border bg-surface p-4">
         <div class="flex items-center justify-between text-text-muted">
           <span class="text-xs font-medium uppercase tracking-wider">Hits / Misses</span>
           <span class="material-symbols-outlined text-[20px] text-purple-400">sync_alt</span>
@@ -639,13 +639,13 @@
       </div>
 
       <!-- Tokens Saved -->
-      <div class="rounded-2xl border border-border bg-surface p-4 shadow-sm">
+      <div class="rounded-2xl border border-border bg-surface p-4">
         <div class="flex items-center justify-between text-text-muted">
           <span class="text-xs font-medium uppercase tracking-wider">Tokens Saved</span>
-          <span class="material-symbols-outlined text-[20px] text-emerald-400">savings</span>
+          <span class="material-symbols-outlined text-[20px] text-success-text">savings</span>
         </div>
         <div class="mt-3">
-          <div class="text-2xl font-bold text-emerald-400">{(sc?.tokensSaved ?? 0).toLocaleString()}</div>
+          <div class="text-2xl font-bold text-success-text">{(sc?.tokensSaved ?? 0).toLocaleString()}</div>
           <p class="text-xs text-text-subtle mt-1">From cached responses</p>
         </div>
       </div>
@@ -653,7 +653,7 @@
 
     <!-- Management & Actions Bar -->
     {#if isPanelVisible('cache.invalidation')}
-    <div class="rounded-2xl border border-border bg-surface p-5 shadow-sm space-y-4">
+    <div class="rounded-2xl border border-border bg-surface p-5 space-y-4">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h3 class="text-sm font-semibold text-text-main flex items-center gap-1.5">
@@ -667,7 +667,7 @@
           <button
             type="button"
             onclick={handleClearAll}
-            class="flex items-center gap-1.5 rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2 text-xs font-semibold text-red-500 hover:bg-red-500/20 transition-colors"
+            class="flex items-center gap-1.5 rounded-xl border border-danger/30 bg-danger/10 px-3.5 py-2 text-xs font-semibold text-danger-text hover:bg-danger/20 transition-colors"
           >
             <span class="material-symbols-outlined text-[16px]">delete_sweep</span>
             Clear All Cache
@@ -696,7 +696,7 @@
 
     <!-- Entries Table -->
     {#if isPanelVisible('cache.entries')}
-    <div class="rounded-2xl border border-border bg-surface p-5 shadow-sm space-y-4">
+    <div class="rounded-2xl border border-border bg-surface p-5 space-y-4">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div class="flex items-center gap-2">
           <h3 class="text-sm font-semibold text-text-main flex items-center gap-1.5">
@@ -768,7 +768,7 @@
                       {entry.model}
                     </span>
                   </td>
-                  <td class="py-2.5 px-3 text-right font-medium text-emerald-500">
+                  <td class="py-2.5 px-3 text-right font-medium text-success-text">
                     {entry.hit_count}
                   </td>
                   <td class="py-2.5 px-3 text-right font-mono text-cyan-400">
@@ -781,7 +781,7 @@
                     <button
                       type="button"
                       onclick={() => handleDeleteEntry(entry.id)}
-                      class="text-text-subtle hover:text-red-500 transition-colors"
+                      class="text-text-subtle hover:text-danger-text transition-colors"
                       title="Delete entry"
                     >
                       <span class="material-symbols-outlined text-[16px]">delete</span>

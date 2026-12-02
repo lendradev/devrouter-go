@@ -271,7 +271,7 @@
             {#each manageModels as model, idx}
               <div class="flex items-center justify-between px-3 py-1.5 rounded-lg border border-border bg-bg text-xs">
                 <span class="font-mono">{model}</span>
-                <button type="button" onclick={() => removeModelFromManage(idx)} class="text-red-500 hover:text-red-600 cursor-pointer" title="Remove"><X class="w-4 h-4" /></button>
+                <button type="button" onclick={() => removeModelFromManage(idx)} class="text-danger-text hover:text-danger-text cursor-pointer" title="Remove"><X class="w-4 h-4" /></button>
               </div>
             {/each}
           </div>

@@ -25,7 +25,7 @@
 
 <Card class="p-4 flex items-center justify-between gap-3 {conn.isActive === 1 ? 'border-border' : 'border-border opacity-60 bg-surface-2/40'}">
   <div class="flex items-center gap-3 min-w-0">
-    <div class="w-2.5 h-2.5 rounded-full shrink-0 {conn.isActive === 1 ? ((conn.testStatus === 'error' || conn.testStatus === 'failed' || (conn.testStatus !== 'active' && conn.testStatus !== 'passed' && conn.testStatus !== 'success' && conn.lastError)) ? 'bg-red-500' : 'bg-emerald-500') : 'bg-text-muted/40'}"></div>
+    <div class="w-2.5 h-2.5 rounded-full shrink-0 {conn.isActive === 1 ? ((conn.testStatus === 'error' || conn.testStatus === 'failed' || (conn.testStatus !== 'active' && conn.testStatus !== 'passed' && conn.testStatus !== 'success' && conn.lastError)) ? 'bg-danger' : 'bg-success') : 'bg-text-muted/40'}"></div>
     <div class="min-w-0">
       <p class="text-sm font-medium text-text-main truncate">
         {formatEmailLabel(conn.displayName || conn.name || conn.email || conn.id, $emailPrivacy)}
@@ -33,10 +33,10 @@
       <div class="flex items-center gap-2 text-xs text-text-muted mt-0.5">
         <span class="font-mono text-[11px]">{conn.authType}</span>
         {#if latency !== undefined && latency !== null}
-          <span class="text-emerald-600 dark:text-emerald-400 font-mono text-[11px]">• {latency}ms</span>
+          <span class="text-success-text  font-mono text-[11px]">• {latency}ms</span>
         {/if}
         {#if conn.lastError}
-          <span class="text-red-500 truncate max-w-[150px]">• {conn.lastError}</span>
+          <span class="text-danger-text truncate max-w-[150px]">• {conn.lastError}</span>
         {/if}
       </div>
     </div>

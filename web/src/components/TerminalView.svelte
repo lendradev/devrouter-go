@@ -148,7 +148,7 @@
     <label class="text-xs text-text-muted" for="console-log-level">Level</label>
     <select
       id="console-log-level"
-      class="rounded-[8px] border border-border bg-surface px-2 py-1 text-xs text-text-main disabled:opacity-50"
+      class="rounded-[9px] border border-border bg-surface px-2 py-1 text-xs text-text-main disabled:opacity-50"
       bind:value={logLevel}
       disabled={levelBusy}
       onchange={handleLevelChange}

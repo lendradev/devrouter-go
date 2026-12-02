@@ -327,7 +327,7 @@
             <button
               type="button"
               onclick={() => (scope = opt.v as Scope)}
-              class="rounded-[8px] border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer {scope === opt.v
+              class="rounded-[9px] border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer {scope === opt.v
                 ? 'border-brand-500 bg-brand-500/10 text-brand-500'
                 : 'border-border bg-surface-2 text-text-muted hover:text-text-main'}"
             >
@@ -345,7 +345,7 @@
             <button
               type="button"
               onclick={() => (credentialScope = 'none')}
-              class="rounded-[8px] border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer {credentialScope === 'none'
+              class="rounded-[9px] border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer {credentialScope === 'none'
                 ? 'border-brand-500 bg-brand-500/10 text-brand-500'
                 : 'border-border bg-surface-2 text-text-muted hover:text-text-main'}"
             >
@@ -354,7 +354,7 @@
             <button
               type="button"
               onclick={() => (credentialScope = 'single')}
-              class="rounded-[8px] border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer {credentialScope === 'single'
+              class="rounded-[9px] border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer {credentialScope === 'single'
                 ? 'border-brand-500 bg-brand-500/10 text-brand-500'
                 : 'border-border bg-surface-2 text-text-muted hover:text-text-main'}"
             >
@@ -367,7 +367,7 @@
             {:else}
               <select
                 bind:value={pickedKeyId}
-                class="w-full rounded-[10px] border border-transparent bg-surface-2 px-3 py-2 text-sm text-text-main focus:border-brand-500/40 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
+                class="w-full rounded-[9px] border border-transparent bg-surface-2 px-3 py-2 text-sm text-text-main focus:border-brand-500/40 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
               >
                 {#each keyedConnections as c (c.id)}
                   <option value={c.id}>{c.name || c.id}</option>
@@ -391,7 +391,7 @@
               <button
                 type="button"
                 onclick={() => (modelMode = opt.v as typeof modelMode)}
-                class="rounded-[8px] border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer {modelMode === opt.v
+                class="rounded-[9px] border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer {modelMode === opt.v
                   ? 'border-brand-500 bg-brand-500/10 text-brand-500'
                   : 'border-border bg-surface-2 text-text-muted hover:text-text-main'}"
               >
@@ -404,17 +404,17 @@
               <input
                 bind:value={modelFilter.caps}
                 placeholder="capability, e.g. vision"
-                class="rounded-[8px] border border-transparent bg-surface-2 px-3 py-1.5 text-xs text-text-main placeholder:text-text-muted/70 focus:border-brand-500/40 focus:outline-none"
+                class="rounded-[9px] border border-transparent bg-surface-2 px-3 py-1.5 text-xs text-text-main placeholder:text-text-muted/70 focus:border-brand-500/40 focus:outline-none"
               />
               <input
                 bind:value={modelFilter.ctxAtLeast}
                 placeholder="min context, e.g. 128k"
-                class="rounded-[8px] border border-transparent bg-surface-2 px-3 py-1.5 text-xs text-text-main placeholder:text-text-muted/70 focus:border-brand-500/40 focus:outline-none"
+                class="rounded-[9px] border border-transparent bg-surface-2 px-3 py-1.5 text-xs text-text-main placeholder:text-text-muted/70 focus:border-brand-500/40 focus:outline-none"
               />
               <input
                 bind:value={modelFilter.limit}
                 placeholder="limit, e.g. 50"
-                class="rounded-[8px] border border-transparent bg-surface-2 px-3 py-1.5 text-xs text-text-main placeholder:text-text-muted/70 focus:border-brand-500/40 focus:outline-none"
+                class="rounded-[9px] border border-transparent bg-surface-2 px-3 py-1.5 text-xs text-text-main placeholder:text-text-muted/70 focus:border-brand-500/40 focus:outline-none"
               />
             </div>
           {/if}
@@ -423,7 +423,7 @@
               bind:value={modelIDs}
               rows={4}
               placeholder="model-id, model-id (one per line or comma-separated)"
-              class="w-full rounded-[8px] border border-transparent bg-surface-2 px-3 py-2 font-mono text-xs text-text-main placeholder:text-text-muted/70 focus:border-brand-500/40 focus:outline-none"
+              class="w-full rounded-[9px] border border-transparent bg-surface-2 px-3 py-2 font-mono text-xs text-text-main placeholder:text-text-muted/70 focus:border-brand-500/40 focus:outline-none"
             ></textarea>
           {/if}
         </div>
@@ -463,7 +463,7 @@
                   <input
                     bind:value={row.name}
                     aria-label="Connection name"
-                    class="min-w-0 flex-1 rounded-[8px] border border-transparent bg-surface-2 px-2 py-1 text-xs text-text-main focus:border-brand-500/40 focus:outline-none"
+                    class="min-w-0 flex-1 rounded-[9px] border border-transparent bg-surface-2 px-2 py-1 text-xs text-text-main focus:border-brand-500/40 focus:outline-none"
                   />
                   <span class="shrink-0 font-mono text-[10px] text-text-muted">#{index + 1}</span>
                 </div>
@@ -473,7 +473,7 @@
               Each key becomes a connection on the receiver, named as above. The number is its rotation order.
             </p>
             {#if bulkMissingKeys}
-              <p class="text-xs text-warning">Reading the stored keys…</p>
+              <p class="text-xs text-warning-text">Reading the stored keys…</p>
             {/if}
           {/if}
         </div>
@@ -509,7 +509,7 @@
           bind:value={note}
           maxlength="200"
           placeholder="e.g. prod account, do not rotate"
-          class="w-full rounded-[8px] border border-transparent bg-surface-2 px-3 py-1.5 text-xs text-text-main placeholder:text-text-muted/70 focus:border-brand-500/40 focus:outline-none"
+          class="w-full rounded-[9px] border border-transparent bg-surface-2 px-3 py-1.5 text-xs text-text-main placeholder:text-text-muted/70 focus:border-brand-500/40 focus:outline-none"
         />
       </div>
 
@@ -546,7 +546,7 @@
             <button
               type="button"
               onclick={() => (outputFormat = opt.v as typeof outputFormat)}
-              class="rounded-[8px] border px-2 py-1 text-[11px] font-medium transition-colors cursor-pointer {outputFormat === opt.v
+              class="rounded-[9px] border px-2 py-1 text-[11px] font-medium transition-colors cursor-pointer {outputFormat === opt.v
                 ? 'border-brand-500 bg-brand-500/10 text-brand-500'
                 : 'border-border bg-surface-2 text-text-muted hover:text-text-main'}"
             >
@@ -559,13 +559,13 @@
             readonly
             rows={5}
             value={fileBody}
-            class="w-full rounded-[8px] border border-border-subtle bg-surface-2 px-3 py-2 font-mono text-xs text-text-main"
+            class="w-full rounded-[9px] border border-border-subtle bg-surface-2 px-3 py-2 font-mono text-xs text-text-main"
           ></textarea>
         {:else}
           <input
             readonly
             value={shownOutput}
-            class="w-full rounded-[8px] border border-border-subtle bg-surface-2 px-3 py-2 font-mono text-xs text-text-main"
+            class="w-full rounded-[9px] border border-border-subtle bg-surface-2 px-3 py-2 font-mono text-xs text-text-main"
           />
         {/if}
         <div class="flex items-center justify-between gap-2">

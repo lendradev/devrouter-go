@@ -9,7 +9,7 @@
  * padding box instead of the window, so a panel computed as perfectly in-view
  * renders off-screen and receives no clicks.
  *
- * The top bar's `<header>` carries `backdrop-blur-xl`, so the account menu
+ * The top bar's `<header>` establishes a containing block, so the account menu
  * behind it reported `left=1491, top=55` in a 1440px window: the panel was
  * fully off-screen and the menu opened in response to nothing (issue #235).
  * Portalling removes the dependency on the ancestor instead of subtracting its

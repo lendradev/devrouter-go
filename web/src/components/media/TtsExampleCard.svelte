@@ -406,7 +406,7 @@
             type="button"
             onclick={handleRun}
             disabled={running}
-            class="inline-flex items-center justify-center gap-1.5 h-8 px-4 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer shadow-sm"
+            class="inline-flex items-center justify-center gap-1.5 h-8 px-4 rounded-lg bg-primary"
           >
             <span class="material-symbols-outlined text-[16px]">{running ? 'hourglass_empty' : 'play_arrow'}</span>
             {running ? 'Generating...' : 'Run'}
@@ -417,7 +417,7 @@
     </div>
 
     {#if error}
-      <p class="text-xs text-red-500 break-words mt-1">{error}</p>
+      <p class="text-xs text-danger-text break-words mt-1">{error}</p>
     {/if}
 
     <!-- Audio player / Response -->
@@ -500,7 +500,7 @@
       <!-- Language list -->
       <div class="overflow-y-auto flex-1 p-2">
         {#if modalError}
-          <p class="text-xs text-red-500 px-2 py-1">{modalError}</p>
+          <p class="text-xs text-danger-text px-2 py-1">{modalError}</p>
         {/if}
         {#if modalLoading}
           <p class="text-xs text-text-muted px-2 py-3">Loading voices...</p>

@@ -708,15 +708,15 @@
 
   <!-- 2. Notice Banner (Free tier / sign up) -->
   {#if provider.notice?.text}
-    <div class="flex flex-col gap-2 rounded-lg border border-blue-500/30 bg-blue-500/10 px-3 py-2 sm:flex-row sm:items-center">
-      <span class="material-symbols-outlined text-[16px] text-blue-500 shrink-0">info</span>
-      <p class="min-w-0 flex-1 text-xs leading-relaxed text-blue-600 dark:text-blue-400">{provider.notice.text}</p>
+    <div class="flex flex-col gap-2 rounded-lg border border-info/30 bg-info/10 px-3 py-2 sm:flex-row sm:items-center">
+      <span class="material-symbols-outlined text-[16px] text-info-text shrink-0">info</span>
+      <p class="min-w-0 flex-1 text-xs leading-relaxed text-info-text ">{provider.notice.text}</p>
       {#if provider.notice.apiKeyUrl}
         <a
           href={provider.notice.apiKeyUrl}
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex justify-center rounded bg-blue-500 px-2 py-1 text-xs font-medium text-white transition-colors hover:bg-blue-600 sm:py-0.5"
+          class="inline-flex justify-center rounded bg-info px-2 py-1 text-xs font-medium text-white transition-colors hover:bg-info sm:py-0.5"
         >
           Get API Key →
         </a>
@@ -728,7 +728,7 @@
   {#if provider.noAuth}
     <NoAuthProxyCard providerId={provider.id} />
   {:else}
-    <div class="bg-surface border border-border-subtle rounded-[14px] shadow-[var(--shadow-soft)] p-6">
+    <div class="bg-surface border border-border-subtle rounded-[12px] shadow-[var(--shadow-soft)] p-6">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4">
         <h2 class="text-lg font-semibold text-text-main">Connections</h2>
         <div class="flex flex-wrap items-center gap-2">
@@ -805,7 +805,7 @@
                   disabled={isLocked}
                   onclick={() => handleToggleConnActive(conn)}
                   title={isLocked ? 'Disabled for all services on the Providers page' : isKindActive ? `Disable for ${kindTitle}` : `Enable for ${kindTitle}`}
-                  class="px-2 py-0.5 rounded text-[11px] font-semibold cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed {isLocked ? 'bg-surface-2 text-text-muted border border-border' : isKindActive ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' : 'bg-surface-2 text-text-muted border border-border'}"
+                  class="px-2 py-0.5 rounded text-[11px] font-semibold cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed {isLocked ? 'bg-surface-2 text-text-muted border border-border' : isKindActive ? 'bg-success/10 text-success-text  border border-success/20' : 'bg-surface-2 text-text-muted border border-border'}"
                 >
                   {isLocked ? 'locked' : isKindActive ? 'active' : 'disabled'}
                 </button>
@@ -823,7 +823,7 @@
                 <button
                   type="button"
                   onclick={() => handleDeleteConn(conn.id)}
-                  class="inline-flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg border border-red-500/20 text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
+                  class="inline-flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg border border-danger/20 text-danger-text hover:bg-danger/10 transition-colors cursor-pointer"
                 >
                   <span class="material-symbols-outlined text-sm">delete</span>
                   Delete
@@ -848,7 +848,7 @@
 
   <!-- 4. Models Card (for kinds that have models) -->
   {#if kind !== 'tts' && kind !== 'webSearch' && kind !== 'webFetch'}
-    <div class="bg-surface border border-border-subtle rounded-[14px] shadow-[var(--shadow-soft)] p-6">
+    <div class="bg-surface border border-border-subtle rounded-[12px] shadow-[var(--shadow-soft)] p-6">
       <div class="flex items-center justify-between mb-4">
         <h2 class="text-lg font-semibold text-text-main">Models — {kind.toUpperCase()}</h2>
       </div>
@@ -860,7 +860,7 @@
             {@const verdict = modelTestResults[m.id]}
             <div
               class="group px-3 py-2 rounded-lg border flex items-center gap-2 hover:bg-sidebar/50
-                {verdict?.ok ? 'border-green-500/40' : verdict ? 'border-red-500/40' : 'border-border'}"
+                {verdict?.ok ? 'border-success/40' : verdict ? 'border-danger/40' : 'border-border'}"
             >
               <span
                 class="material-symbols-outlined text-base text-text-muted"
@@ -873,7 +873,7 @@
                 <span class="text-[9px] text-text-muted/70 italic pl-1">{m.name || m.id}</span>
                 {#if verdict}
                   <span
-                    class="text-[9px] pl-1 max-w-[220px] truncate {verdict.ok ? 'text-green-600 dark:text-green-400' : 'text-red-500'}"
+                    class="text-[9px] pl-1 max-w-[220px] truncate {verdict.ok ? 'text-success-text' : 'text-danger-text'}"
                     title={verdict.error || verdict.note || ''}
                   >
                     {verdict.ok
@@ -910,7 +910,7 @@
 
   <!-- 5. Config Card -->
   {#if configRows.length > 0 || provider.notice?.text}
-    <div class="bg-surface border border-border-subtle rounded-[14px] shadow-[var(--shadow-soft)] p-6">
+    <div class="bg-surface border border-border-subtle rounded-[12px] shadow-[var(--shadow-soft)] p-6">
       <div class="flex items-center justify-between mb-3">
         <h2 class="text-lg font-semibold text-text-main">{kindTitle} Config</h2>
         {#if provider.notice?.apiKeyUrl || provider.website}
@@ -961,7 +961,7 @@
   {:else if kind === 'stt'}
     <SttExampleCard providerId={provider.id} {apiKeys} {connections} />
   {:else}
-    <div class="bg-surface border border-border-subtle rounded-[14px] shadow-[var(--shadow-soft)] p-6">
+    <div class="bg-surface border border-border-subtle rounded-[12px] shadow-[var(--shadow-soft)] p-6">
     <h2 class="text-lg font-semibold text-text-main mb-4">Example</h2>
     <div class="flex flex-col gap-2.5">
       <!-- Model selector (if media models exist) -->
@@ -1216,11 +1216,11 @@
 {#if showAddConnModal}
   <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
     <div
-      class="absolute inset-0 bg-black/50 backdrop-blur-[2px] transition-opacity"
+      class="absolute inset-0 bg-black/50 transition-opacity"
       onclick={() => (showAddConnModal = false)}
       role="presentation"
     ></div>
-    <div class="relative w-full max-w-md bg-surface border border-border-subtle rounded-[14px] shadow-[var(--shadow-elev)] p-6 z-10 flex flex-col gap-4">
+    <div class="relative w-full max-w-md bg-surface border border-border-subtle rounded-[12px] shadow-[var(--shadow-elev)] p-6 z-10 flex flex-col gap-4">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-semibold text-text-main">Add {provider.name} Connection</h3>
         <button
@@ -1232,7 +1232,7 @@
         </button>
       </div>
       {#if newConnError}
-        <div class="p-2.5 rounded-lg bg-red-500/10 border border-red-500/30 text-red-500 text-xs">
+        <div class="p-2.5 rounded-lg bg-danger/10 border border-danger/30 text-danger-text text-xs">
           {newConnError}
         </div>
       {/if}
@@ -1279,11 +1279,11 @@
 {#if editingConn}
   <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
     <div
-      class="absolute inset-0 bg-black/50 backdrop-blur-[2px] transition-opacity"
+      class="absolute inset-0 bg-black/50 transition-opacity"
       onclick={() => (editingConn = null)}
       role="presentation"
     ></div>
-    <div class="relative w-full max-w-md bg-surface border border-border-subtle rounded-[14px] shadow-[var(--shadow-elev)] p-6 z-10 flex flex-col gap-4">
+    <div class="relative w-full max-w-md bg-surface border border-border-subtle rounded-[12px] shadow-[var(--shadow-elev)] p-6 z-10 flex flex-col gap-4">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-semibold text-text-main">Edit Connection</h3>
         <button

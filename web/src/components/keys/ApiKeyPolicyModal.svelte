@@ -246,9 +246,9 @@
     exhausted: 'Exhausted',
   }
   const statusClasses: Record<ApiKeyBudget['status'], string> = {
-    ok: 'bg-success/10 text-success border border-success/25',
-    approaching: 'bg-warning/10 text-warning border border-warning/25',
-    exhausted: 'bg-danger/10 text-danger border border-danger/25',
+    ok: 'bg-success/10 text-success-text border border-success/25',
+    approaching: 'bg-warning/10 text-warning-text border border-warning/25',
+    exhausted: 'bg-danger/10 text-danger-text border border-danger/25',
   }
 
   async function save(e: SubmitEvent) {
@@ -373,7 +373,7 @@
 <svelte:window onkeydown={onKeydown} />
 
 <div
-  class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4"
+  class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
   onclick={(e) => {
     if (e.target === e.currentTarget) onClose()
   }}
@@ -787,7 +787,7 @@
                   type="button"
                   onclick={() => (models = models.filter((_, idx) => idx !== i))}
                   aria-label="Remove {pattern}"
-                  class="hover:text-danger transition cursor-pointer"
+                  class="hover:text-danger-text transition cursor-pointer"
                 >
                   <X class="w-3 h-3" />
                 </button>
@@ -834,7 +834,7 @@
       </section>
 
       {#if error}
-        <p class="text-danger text-[11px] border border-danger/30 bg-danger/5 rounded-lg px-3 py-2">
+        <p class="text-danger-text text-[11px] border border-danger/30 bg-danger/5 rounded-lg px-3 py-2">
           {error}
         </p>
       {/if}

@@ -109,7 +109,7 @@
       <div class="flex items-center gap-3 text-[11px] text-text-muted font-mono">
         <span>{fmtTokens(totals.promptTokens + totals.completionTokens)} tok</span>
         {#if totals.cachedTokens > 0}
-          <span class="text-info">{fmtTokens(totals.cachedTokens)} cached</span>
+          <span class="text-info-text">{fmtTokens(totals.cachedTokens)} cached</span>
         {/if}
         <span>{costIn(totals.cost || 0)}</span>
       </div>
@@ -169,13 +169,13 @@
               <td class="py-3 px-4 text-right font-mono text-brand-500">
                 {fmtTokens(item.promptTokens || 0)}
               </td>
-              <td class="py-3 px-4 text-right font-mono text-success">
+              <td class="py-3 px-4 text-right font-mono text-success-text">
                 {fmtTokens(item.completionTokens || 0)}
               </td>
-              <td class="py-3 px-4 text-right font-mono text-info">
+              <td class="py-3 px-4 text-right font-mono text-info-text">
                 {fmtTokens(item.cachedTokens || 0)}
               </td>
-              <td class="py-3 px-4 text-right font-mono font-bold text-warning">
+              <td class="py-3 px-4 text-right font-mono font-bold text-warning-text">
                 {costIn(item.cost || 0)}
               </td>
               <td class="py-3 px-4 text-right font-mono text-text-muted">{tokenShare(item)}%</td>

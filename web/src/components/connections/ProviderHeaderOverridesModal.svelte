@@ -203,7 +203,7 @@
                 </button>
               </div>
               {#if rowError(row)}
-                <p class="text-[11px] text-red-600 dark:text-red-400">{rowError(row)}</p>
+                <p class="text-[11px] text-danger-text ">{rowError(row)}</p>
               {/if}
             </div>
           {/each}
@@ -223,10 +223,10 @@
         </div>
 
         {#if tooMany}
-          <p class="mt-2 text-[11px] text-red-600 dark:text-red-400">At most {MAX_HEADERS} headers.</p>
+          <p class="mt-2 text-[11px] text-danger-text ">At most {MAX_HEADERS} headers.</p>
         {/if}
         {#if error}
-          <p class="mt-2 text-[11px] text-red-600 dark:text-red-400" role="alert">{error}</p>
+          <p class="mt-2 text-[11px] text-danger-text " role="alert">{error}</p>
         {/if}
         {#if saved && !error}
           <p class="mt-2 text-[11px] text-text-muted" role="status">Saved.</p>

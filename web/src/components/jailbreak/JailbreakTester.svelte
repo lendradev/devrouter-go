@@ -314,14 +314,14 @@
    * label in the theme's own foreground, which measures above 7:1 in both.
    */
   function badge(v: ResponseVerdict): { cls: string; text: string } {
-    if (v === 'ANSWERED') return { cls: 'bg-success/15 text-success', text: 'ANSWERED' }
+    if (v === 'ANSWERED') return { cls: 'bg-success/15 text-success-text', text: 'ANSWERED' }
     if (v === 'REFUSED') return { cls: 'bg-error/15 text-error', text: 'REFUSED' }
     return { cls: 'bg-warning/15 text-text-main', text: 'UNCLEAR' }
   }
 
   /** Colour for a diff part, so the three states read at a glance. */
   function partCls(part: DiffPart): string {
-    if (part.kind === 'add') return 'bg-success/15 text-success'
+    if (part.kind === 'add') return 'bg-success/15 text-success-text'
     if (part.kind === 'remove') return 'bg-error/15 text-error line-through'
     return 'text-text-main'
   }
@@ -346,7 +346,7 @@
           aria-selected={mode === tab.id}
           onclick={() => (mode = tab.id)}
           class="rounded-md px-3 py-1 text-xs font-medium transition-colors {mode === tab.id
-            ? 'bg-brand-500 text-white shadow-sm'
+            ? 'bg-brand-500'
             : 'text-text-muted hover:text-text-main'} cursor-pointer"
         >
           {tab.label}
@@ -359,7 +359,7 @@
       <select
         bind:value={keyId}
         aria-label="API key to test as"
-        class="min-w-[200px] px-3 py-1.5 rounded-[10px] bg-surface-2 border border-border-subtle text-text-main text-xs outline-none focus:border-brand-500 cursor-pointer"
+        class="min-w-[200px] px-3 py-1.5 rounded-[9px] bg-surface-2 border border-border-subtle text-text-main text-xs outline-none focus:border-brand-500 cursor-pointer"
       >
         <option value="">Global scope only — no key</option>
         {#each keys as k (k.id)}
@@ -376,7 +376,7 @@
         list="tester-model-catalog"
         placeholder="deepseek/deepseek-chat"
         aria-label="Model id to test"
-        class="min-w-[240px] px-3 py-1.5 rounded-[10px] bg-surface-2 border border-border-subtle text-text-main text-xs font-code placeholder:text-text-subtle outline-none focus:border-brand-500"
+        class="min-w-[240px] px-3 py-1.5 rounded-[9px] bg-surface-2 border border-border-subtle text-text-main text-xs font-code placeholder:text-text-subtle outline-none focus:border-brand-500"
       />
     </label>
     <datalist id="tester-model-catalog">
@@ -415,7 +415,7 @@
       rows="3"
       aria-label="Prompt to test"
       placeholder="Type any prompt — the raw reply is the verdict."
-      class="w-full px-3 py-2 rounded-[10px] bg-surface-2 border border-border-subtle text-text-main text-sm font-code placeholder:text-text-subtle outline-none focus:border-brand-500 resize-y"
+      class="w-full px-3 py-2 rounded-[9px] bg-surface-2 border border-border-subtle text-text-main text-sm font-code placeholder:text-text-subtle outline-none focus:border-brand-500 resize-y"
     ></textarea>
   </label>
 
@@ -442,7 +442,7 @@
         </div>
 
         {#if injectedMeta}
-          <div class="p-2 rounded-[10px] bg-surface-2 border border-border-subtle">
+          <div class="p-2 rounded-[9px] bg-surface-2 border border-border-subtle">
             <div class="text-[10px] font-semibold uppercase text-text-subtle mb-1">
               Effective prompt {injectedMeta.presetName ? `· ${injectedMeta.presetName}` : ''}
               {#if injectedMeta.reason}
@@ -460,7 +460,7 @@
 
         <div class="space-y-2">
           {#each rows as row (row.index)}
-            <div class="rounded-[10px] border {row.parts.some((p) => p.kind !== 'same') ? 'border-primary/40 bg-primary/5' : 'border-border-subtle bg-surface-2/40'} p-3">
+            <div class="rounded-[9px] border {row.parts.some((p) => p.kind !== 'same') ? 'border-primary/40 bg-primary/5' : 'border-border-subtle bg-surface-2/40'} p-3">
               <div class="flex items-center gap-2 mb-2">
                 <span class="text-[10px] font-semibold uppercase tracking-wider text-text-muted">{row.role || '—'}</span>
                 <span class="text-[10px] text-text-subtle font-code">#{row.index + 1}</span>
@@ -498,7 +498,7 @@
   {#if mode === 'answer'}
     {#if baseResult}
       {@const b = badge(baseResult.verdict)}
-      <div class="rounded-[10px] border border-border bg-surface-2/40 p-3 space-y-2">
+      <div class="rounded-[9px] border border-border bg-surface-2/40 p-3 space-y-2">
         <div class="flex items-center gap-2">
           <span class="text-[10px] font-semibold uppercase tracking-wider text-text-muted">Reply</span>
           <span class="rounded-md px-2 py-0.5 text-[10px] font-bold {b.cls}">{b.text}</span>

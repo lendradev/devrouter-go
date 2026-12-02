@@ -169,12 +169,12 @@
     </select>
 
     <!-- Toggle: Costs | Tokens -->
-    <div class="inline-flex rounded-xl bg-surface border border-border p-1 shadow-sm self-start sm:self-auto">
+    <div class="inline-flex rounded-xl bg-surface border border-border p-1 self-start sm:self-auto">
       <button
         type="button"
         onclick={() => (viewMode = 'costs')}
         class="rounded-lg px-3 py-1 text-xs font-semibold transition-colors cursor-pointer {viewMode === 'costs'
-          ? 'bg-brand-500 text-white shadow-sm'
+          ? 'bg-brand-500'
           : 'text-text-muted hover:text-text-main'}"
       >
         Costs
@@ -183,7 +183,7 @@
         type="button"
         onclick={() => (viewMode = 'tokens')}
         class="rounded-lg px-3 py-1 text-xs font-semibold transition-colors cursor-pointer {viewMode === 'tokens'
-          ? 'bg-brand-500 text-white shadow-sm'
+          ? 'bg-brand-500'
           : 'text-text-muted hover:text-text-main'}"
       >
         Tokens
@@ -298,17 +298,17 @@
                   {fmt(row.requests)}
                 </td>
                 {#if viewMode === 'costs'}
-                  <td class="py-3 px-4 text-right font-mono font-bold text-warning">
+                  <td class="py-3 px-4 text-right font-mono font-bold text-warning-text">
                     {costIn(row.cost ?? 0)}
                   </td>
                 {:else}
                   <td class="py-3 px-4 text-right font-mono text-brand-500">
                     {fmt(row.promptTokens)}
                   </td>
-                  <td class="py-3 px-4 text-right font-mono text-success">
+                  <td class="py-3 px-4 text-right font-mono text-success-text">
                     {fmt(row.completionTokens)}
                   </td>
-                  <td class="py-3 px-4 text-right font-mono text-info">
+                  <td class="py-3 px-4 text-right font-mono text-info-text">
                     {fmt(row.cachedTokens)}
                   </td>
                 {/if}

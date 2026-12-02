@@ -56,9 +56,9 @@
   }
 
   function rateClass(rate: number): string {
-    if (rate >= 90) return 'text-success'
-    if (rate >= 70) return 'text-warning'
-    return 'text-red-500'
+    if (rate >= 90) return 'text-success-text'
+    if (rate >= 70) return 'text-warning-text'
+    return 'text-danger-text'
   }
 
   function modelsFor(node: UsageNodeHealth): UsageNodeHealth[] {

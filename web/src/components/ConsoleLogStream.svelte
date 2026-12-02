@@ -22,32 +22,33 @@
 
   let { entries }: Props = $props()
 
-  // Paired light/dark values: each pair is checked against the panel surface
-  // for 4.5:1 contrast, so a level stays legible in both themes.
+  // Each level names a status token, and the token has a fill step and a
+  // text step. The text step is checked against the panel surface for
+  // 4.5:1, so a level stays legible in both themes.
   const LEVEL_META: Record<LogLevel, { label: string; text: string; chip: string; dot: string }> = {
     error: {
       label: 'ERR',
-      text: 'text-red-700 dark:text-red-400',
-      chip: 'border-red-500/40 bg-red-500/10 text-red-700 dark:text-red-400',
-      dot: 'bg-red-500',
+      text: 'text-danger-text-text',
+      chip: 'border-danger/40 bg-danger/10 text-danger-text-text',
+      dot: 'bg-danger',
     },
     warn: {
       label: 'WRN',
-      text: 'text-amber-800 dark:text-amber-400',
-      chip: 'border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-400',
-      dot: 'bg-amber-500',
+      text: 'text-warning-text-text',
+      chip: 'border-warning/40 bg-warning/10 text-warning-text-text',
+      dot: 'bg-warning',
     },
     info: {
       label: 'INF',
-      text: 'text-emerald-700 dark:text-emerald-400',
-      chip: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
-      dot: 'bg-emerald-500',
+      text: 'text-success-text-text',
+      chip: 'border-success/40 bg-success/10 text-success-text-text',
+      dot: 'bg-success',
     },
     debug: {
       label: 'DBG',
-      text: 'text-sky-800 dark:text-sky-300',
-      chip: 'border-sky-500/40 bg-sky-500/10 text-sky-800 dark:text-sky-300',
-      dot: 'bg-sky-500',
+      text: 'text-debug-text',
+      chip: 'border-debug/40 bg-debug/10 text-debug-text',
+      dot: 'bg-debug',
     },
   }
 
@@ -147,7 +148,7 @@
         bind:value={query}
         placeholder="Search lines…"
         aria-label="Search console log lines"
-        class="w-full rounded-[8px] border border-border bg-surface py-1.5 pl-8 pr-7 text-xs text-text-main placeholder:text-text-muted focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
+        class="w-full rounded-[9px] border border-border bg-surface py-1.5 pl-8 pr-7 text-xs text-text-main placeholder:text-text-muted focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
       />
       {#if query}
         <button
@@ -166,7 +167,7 @@
       aria-pressed={wrap}
       title={wrap ? 'Disable line wrap' : 'Wrap long lines'}
       onclick={() => (wrap = !wrap)}
-      class="h-11 sm:h-7 cursor-pointer rounded-[8px] border border-border px-3 sm:px-2.5 text-xs text-text-main transition-colors duration-150 hover:bg-surface-2 {wrap
+      class="h-11 sm:h-7 cursor-pointer rounded-[9px] border border-border px-3 sm:px-2.5 text-xs text-text-main transition-colors duration-150 hover:bg-surface-2 {wrap
         ? 'border-brand-500/40 bg-brand-500/10 text-brand-600 dark:text-brand-400'
         : ''}"
     >

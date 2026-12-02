@@ -433,7 +433,7 @@
     </div>
 
     {#if error}
-      <p class="text-xs text-red-500 break-words mt-1">{error}</p>
+      <p class="text-xs text-danger-text break-words mt-1">{error}</p>
     {/if}
 
     <!-- Response preview -->

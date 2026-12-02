@@ -44,13 +44,13 @@
         label: 'Peak Day Tokens',
         value: fmtTokens(l.peakTokens),
         sub: l.peakDate || undefined,
-        valueClass: 'text-info',
+        valueClass: 'text-info-text',
       },
       {
         label: 'Cache Hit Rate',
         value: l.cacheHitRate != null ? `${l.cacheHitRate}%` : '—',
         sub: 'Only real valid data is counted',
-        valueClass: 'text-success',
+        valueClass: 'text-success-text',
       },
       {
         label: 'Success Rate',
@@ -60,10 +60,10 @@
           l.successRate == null
             ? 'text-text-muted'
             : l.successRate >= 95
-              ? 'text-success'
+              ? 'text-success-text'
               : l.successRate >= 80
-                ? 'text-warning'
-                : 'text-red-500',
+                ? 'text-warning-text'
+                : 'text-danger-text',
       },
       {
         label: 'Most Used Model',
@@ -71,7 +71,7 @@
         sub: l.topModel
           ? `Last 7 days ${fmtTokens(l.topModel.tokens, 'en', true)}${l.topModel.provider ? ` · ${l.topModel.provider}` : ''}`
           : undefined,
-        valueClass: 'text-warning',
+        valueClass: 'text-warning-text',
         shrink: true,
       },
     ]
@@ -165,7 +165,7 @@
     {#if cards.length > 0}
       <div class="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 sm:gap-4">
         {#each cards as c (c.label)}
-          <div class="bg-surface border border-border-subtle rounded-[14px] shadow-[var(--shadow-soft)] flex min-w-0 flex-col gap-1 px-4 py-3">
+          <div class="bg-surface border border-border-subtle rounded-[12px] shadow-[var(--shadow-soft)] flex min-w-0 flex-col gap-1 px-4 py-3">
             <span class="truncate text-text-muted text-sm uppercase font-semibold">{c.label}</span>
             <div class="flex h-8 items-center min-w-0">
               <span

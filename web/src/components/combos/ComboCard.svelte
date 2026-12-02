@@ -226,13 +226,13 @@
               {@const res = testData?.results?.[model]}
               {@const isModelActive = isTesting && (testData?.activeModel ? testData.activeModel === model : !res)}
               <code
-                class="inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-xs transition-colors {res ? (res.ok ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-medium' : 'border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-400 font-medium') : 'border-transparent bg-black/5 dark:bg-white/5 text-text-muted'}"
+                class="inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-xs transition-colors {res ? (res.ok ? 'border-success/40 bg-success/10 text-success-text  font-medium' : 'border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-400 font-medium') : 'border-transparent bg-black/5 dark:bg-white/5 text-text-muted'}"
                 title={res ? (res.ok ? `Alive · ${res.latencyMs}ms` : `Dead · ${res.error || 'Failed'}`) : isModelActive ? 'Testing...' : undefined}
               >
                 {#if isModelActive}
                   <span class="material-symbols-outlined animate-spin text-[12px] text-brand-500">progress_activity</span>
                 {:else if res}
-                  <span class="material-symbols-outlined text-[13px] {res.ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+                  <span class="material-symbols-outlined text-[13px] {res.ok ? 'text-success-text' : 'text-rose-600 dark:text-rose-400'}">
                     {res.ok ? 'check_circle' : 'cancel'}
                   </span>
                 {/if}
@@ -247,10 +247,10 @@
                   >auto</span>
                 {/if}
                 {#if hasVision(model)}
-                  <Eye class="w-3 h-3 text-blue-500 shrink-0" role="img" aria-label="Vision — supports image input" />
+                  <Eye class="w-3 h-3 text-info-text shrink-0" role="img" aria-label="Vision — supports image input" />
                 {/if}
                 {#if hasReasoning(model)}
-                  <Sparkles class="w-3 h-3 text-amber-500 shrink-0" role="img" aria-label="Reasoning — supports reasoning / thinking" />
+                  <Sparkles class="w-3 h-3 text-warning-text shrink-0" role="img" aria-label="Reasoning — supports reasoning / thinking" />
                 {/if}
               </code>
             {/each}
@@ -268,7 +268,7 @@
             {/if}
             {#if testData?.summary}
               <span class="inline-flex items-center gap-1 ml-1">
-                <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium {testData.summary.dead > 0 ? 'bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/30' : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30'}">
+                <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium {testData.summary.dead > 0 ? 'bg-danger/10 text-danger-text  border border-danger/30' : 'bg-success/10 text-success-text  border border-success/30'}">
                   {testData.summary.alive}/{testData.summary.total} Alive
                 </span>
               </span>
@@ -293,7 +293,7 @@
               <button
                 type="button"
                 onclick={() => onClearJudge(combo.name)}
-                class="p-0.5 rounded text-text-muted hover:text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
+                class="p-0.5 rounded text-text-muted hover:text-danger-text hover:bg-danger/10 transition-colors cursor-pointer"
                 title="Reset judge to Auto"
               >
                 <X class="w-3 h-3" />

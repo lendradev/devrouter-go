@@ -129,7 +129,7 @@
     aria-expanded={open}
     onclick={() => (open = !open)}
     onkeydown={onKeydown}
-    class="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text-main shadow-sm transition-colors hover:bg-surface-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50 disabled:opacity-50 sm:text-sm"
+    class="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text-main transition-colors hover:bg-surface-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50 disabled:opacity-50 sm:text-sm"
   >
     <span>{selectedLabel}</span>
     {#if !isPreset}
@@ -189,7 +189,7 @@
             </button>
           </div>
           {#if customError}
-            <p id="period-custom-error" class="mt-1.5 text-[11px] text-red-600 dark:text-red-400" role="alert">
+            <p id="period-custom-error" class="mt-1.5 text-[11px] text-danger-text " role="alert">
               {customError}
             </p>
           {:else}

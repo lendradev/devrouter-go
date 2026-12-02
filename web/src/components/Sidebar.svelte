@@ -213,7 +213,7 @@
 <aside
   class="flex h-full max-h-screen {iconRail
     ? 'w-[56px]'
-    : 'w-72'} flex-col overflow-hidden border-r border-border-subtle bg-sidebar backdrop-blur-xl transition-all duration-300 flex-shrink-0 select-none z-30"
+    : 'w-72'} flex-col overflow-hidden border-r border-border-subtle bg-sidebar transition-all duration-300 flex-shrink-0 select-none z-30"
 >
   <!-- Brand header: devrouter-go with official favicon.svg logo -->
   <div class="{iconRail ? 'px-2 py-4' : 'px-6 py-4'} flex flex-col gap-2 shrink-0">
@@ -224,7 +224,7 @@
       title={iconRail ? displayBrandName : undefined}
     >
       <div
-        class="flex items-center justify-center size-9 rounded-[10px] bg-surface-2 border border-border-subtle shadow-[var(--shadow-warm)] flex-shrink-0 group-hover:scale-105 transition-transform overflow-hidden p-1.5"
+        class="flex items-center justify-center size-9 rounded-[9px] bg-surface-2 border border-border-subtle shadow-[var(--shadow-warm)] flex-shrink-0 group-hover:scale-105 transition-transform overflow-hidden p-1.5"
       >
         <img
           src={displayBrandLogo}
@@ -247,9 +247,9 @@
     <!-- Update notification banner below version (matches upstream 9router) -->
     {#if updateInfo && updateInfo.hasUpdate}
       <div
-        class="flex flex-col gap-1.5 rounded-lg p-2 bg-green-500/10 dark:bg-amber-500/10 border border-green-500/30 dark:border-amber-500/30 text-green-700 dark:text-amber-400 mt-0.5 animate-in fade-in duration-200"
+        class="flex flex-col gap-1.5 rounded-lg p-2 bg-success/10 dark:bg-warning/10 border border-success/30 dark:border-warning/30 text-success-text  mt-0.5 animate-in fade-in duration-200"
       >
-        <span class="text-[11px] font-semibold text-green-700 dark:text-amber-400 flex items-center gap-1">
+        <span class="text-[11px] font-semibold text-success-text  flex items-center gap-1">
           <span class="material-symbols-outlined text-[14px]">arrow_upward</span>
           <span class="truncate">New version available: v{updateInfo.latestVersion}</span>
         </span>
@@ -257,7 +257,7 @@
           <button
             type="button"
             onclick={() => (showUpdateModal = true)}
-            class="px-2 py-0.5 rounded bg-green-600 hover:bg-green-700 dark:bg-amber-500 dark:hover:bg-amber-600 text-white text-[11px] font-semibold transition-colors cursor-pointer shrink-0"
+            class="px-2 py-0.5 rounded bg-success hover:bg-success dark:bg-warning dark:hover:bg-warning text-white text-[11px] font-semibold transition-colors cursor-pointer shrink-0"
           >
             Update now
           </button>
@@ -267,7 +267,7 @@
             title="Copy install command"
             class="flex-1 text-left hover:opacity-80 transition-opacity cursor-pointer min-w-0"
           >
-            <code class="block text-[10px] text-green-700 dark:text-amber-300 font-mono truncate bg-surface/70 px-1 py-0.5 rounded">
+            <code class="block text-[10px] text-success-text  font-mono truncate bg-surface/70 px-1 py-0.5 rounded">
               {copied ? '✓ copied!' : INSTALL_CMD}
             </code>
           </button>
@@ -313,7 +313,7 @@
                 title={pinBadge.title}
                 class="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums {pinBadge.tone ===
                 'warn'
-                  ? 'bg-warning/15 text-warning'
+                  ? 'bg-warning/15 text-warning-text'
                   : 'bg-surface-2 text-text-subtle'}">{pinBadge.text}</span
               >
             {/if}
@@ -443,7 +443,7 @@
                   title={badge.title}
                   class="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums {badge.tone ===
                   'warn'
-                    ? 'bg-warning/15 text-warning'
+                    ? 'bg-warning/15 text-warning-text'
                     : 'bg-surface-2 text-text-subtle'}">{badge.text}</span
                 >
               {/if}
@@ -459,7 +459,7 @@
   {#if !iconRail}
     <div class="p-4 border-t border-border-subtle shrink-0">
       <div
-        class="p-2.5 rounded-[10px] bg-surface border border-border-subtle flex items-center justify-between"
+        class="p-2.5 rounded-[9px] bg-surface border border-border-subtle flex items-center justify-between"
       >
         <div class="min-w-0">
           <p class="text-[11px] text-text-muted uppercase tracking-wide">Providers</p>

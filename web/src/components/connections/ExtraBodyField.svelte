@@ -28,7 +28,7 @@
     class="w-full px-3 py-2 text-sm font-mono border border-border rounded-lg bg-background focus:outline-none focus:border-primary"
   ></textarea>
   {#if error}
-    <p id="add-custom-model-extra-body-error" class="text-xs text-red-600 dark:text-red-400 mt-1" role="alert">
+    <p id="add-custom-model-extra-body-error" class="text-xs text-danger-text  mt-1" role="alert">
       {error}
     </p>
   {/if}

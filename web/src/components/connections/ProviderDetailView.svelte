@@ -3842,9 +3842,9 @@
 
   <!-- 1. Risk Notice (for OAuth / subscription providers) -->
   {#if hasRiskNotice}
-    <div class="flex items-center gap-2 px-3 py-2 rounded-lg bg-yellow-500/10 border border-yellow-500/30">
-      <span class="material-symbols-outlined text-[16px] text-yellow-500 mt-0.5 shrink-0">warning</span>
-      <p class="text-xs text-red-600 dark:text-yellow-400 leading-relaxed">
+    <div class="flex items-center gap-2 px-3 py-2 rounded-lg bg-warning/10 border border-warning/30">
+      <span class="material-symbols-outlined text-[16px] text-warning-text mt-0.5 shrink-0">warning</span>
+      <p class="text-xs text-danger-text  leading-relaxed">
         ⚠️ Risk Notice: This provider uses a subscription/OAuth session not officially licensed for proxy/router use. Account may be restricted or banned. Use at your own risk.
       </p>
     </div>
@@ -3852,15 +3852,15 @@
 
   <!-- 1b. Provider notice from upstream registry (apiKeyUrl → Get API Key button) -->
   {#if providerNoticeText}
-    <div class="flex flex-col gap-2 rounded-lg border border-blue-500/30 bg-blue-500/10 px-3 py-2 sm:flex-row sm:items-center">
-      <span class="material-symbols-outlined text-[16px] text-blue-500 shrink-0">info</span>
-      <p class="min-w-0 flex-1 text-xs leading-relaxed text-blue-600 dark:text-blue-400">{providerNoticeText}</p>
+    <div class="flex flex-col gap-2 rounded-lg border border-info/30 bg-info/10 px-3 py-2 sm:flex-row sm:items-center">
+      <span class="material-symbols-outlined text-[16px] text-info-text shrink-0">info</span>
+      <p class="min-w-0 flex-1 text-xs leading-relaxed text-info-text ">{providerNoticeText}</p>
       {#if providerNoticeApiKeyUrl}
         <a
           href={providerNoticeApiKeyUrl}
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex justify-center rounded bg-blue-500 px-2 py-1 text-xs font-medium text-white transition-colors hover:bg-blue-600 sm:py-0.5"
+          class="inline-flex justify-center rounded bg-info px-2 py-1 text-xs font-medium text-white transition-colors hover:bg-info sm:py-0.5"
         >
           Get API Key →
         </a>
@@ -3870,7 +3870,7 @@
 
   <!-- 2. Compatible Node details (if custom node) — upstream parity: endpoint line + Add API Key / Edit / Delete -->
   {#if selectedNode}
-    <div class="bg-surface border border-border-subtle rounded-[14px] shadow-[var(--shadow-soft)] p-6">
+    <div class="bg-surface border border-border-subtle rounded-[12px] border border-border bg-surface p-6">
       <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div class="min-w-0">
           <h2 class="text-lg font-semibold">
@@ -3886,7 +3886,7 @@
           <button
             type="button"
             onclick={openAddKeyModal}
-            class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-brand-500 hover:bg-brand-600 text-white shadow-sm h-7 px-3 text-xs rounded-[8px] w-full sm:w-auto"
+            class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-brand-500 h-7 px-3 text-xs rounded-[9px] w-full sm:w-auto"
           >
             <span class="material-symbols-outlined text-[18px]">add</span>
             Add API Key
@@ -3894,7 +3894,7 @@
           <button
             type="button"
             onclick={() => (showExportKeysModal = true)}
-            class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-surface-2 hover:bg-surface-3 text-text-main border border-border h-7 px-3 text-xs rounded-[8px] w-full sm:w-auto"
+            class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-surface-2 hover:bg-surface-3 text-text-main border border-border h-7 px-3 text-xs rounded-[9px] w-full sm:w-auto"
           >
             <span class="material-symbols-outlined text-[18px]">download</span>
             Export Keys
@@ -3902,7 +3902,7 @@
           <button
             type="button"
             onclick={() => (showShareProviderModal = true)}
-            class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-surface-2 hover:bg-surface-3 text-text-main border border-border h-7 px-3 text-xs rounded-[8px] w-full sm:w-auto"
+            class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-surface-2 hover:bg-surface-3 text-text-main border border-border h-7 px-3 text-xs rounded-[9px] w-full sm:w-auto"
           >
             <span class="material-symbols-outlined text-[18px]">link</span>
             Share
@@ -3910,7 +3910,7 @@
           <button
             type="button"
             onclick={() => (showEditNodeModal = true)}
-            class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-surface-2 hover:bg-surface-3 text-text-main border border-border h-7 px-3 text-xs rounded-[8px] w-full sm:w-auto"
+            class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-surface-2 hover:bg-surface-3 text-text-main border border-border h-7 px-3 text-xs rounded-[9px] w-full sm:w-auto"
           >
             <span class="material-symbols-outlined text-[18px]">edit</span>
             Edit
@@ -3918,7 +3918,7 @@
           <button
             type="button"
             onclick={() => handleDeleteProviderNode(selectedNode!.id)}
-            class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-surface-2 hover:bg-surface-3 text-text-main border border-border h-7 px-3 text-xs rounded-[8px] w-full sm:w-auto"
+            class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-surface-2 hover:bg-surface-3 text-text-main border border-border h-7 px-3 text-xs rounded-[9px] w-full sm:w-auto"
           >
             <span class="material-symbols-outlined text-[18px]">delete</span>
             Delete
@@ -3946,7 +3946,7 @@
 
   {#if isNoAuth}
     <!-- Free Provider: NoAuthProxyCard -->
-    <div class="bg-surface border border-border-subtle rounded-[14px] shadow-[var(--shadow-soft)] p-6 flex flex-col gap-4">
+    <div class="bg-surface border border-border-subtle rounded-[12px] border border-border bg-surface p-6 flex flex-col gap-4">
       <div class="flex items-start gap-3">
         <span class="material-symbols-outlined text-[20px] text-primary mt-0.5">lock_open</span>
         <div class="flex-1 min-w-0">
@@ -3956,7 +3956,7 @@
           </p>
         </div>
         {#if savedFreeProxy}
-          <span class="px-2 py-0.5 rounded text-xs bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+          <span class="px-2 py-0.5 rounded text-xs bg-success/10 text-success-text  border border-success/30">
             Saved
           </span>
         {/if}
@@ -4036,7 +4036,7 @@
         <button
           type="button"
           onclick={() => (showHeaderOverrides = true)}
-          class="inline-flex h-7 items-center gap-1.5 rounded-[8px] px-3 text-xs font-medium text-text-muted transition-colors hover:bg-surface-2 hover:text-text-main"
+          class="inline-flex h-7 items-center gap-1.5 rounded-[9px] px-3 text-xs font-medium text-text-muted transition-colors hover:bg-surface-2 hover:text-text-main"
         >
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">tune</span>
           Custom headers
@@ -4048,7 +4048,7 @@
     </div>
   {:else}
   <!-- 3. Connections Card -->
-  <div class="bg-surface border border-border-subtle rounded-[14px] shadow-[var(--shadow-soft)] p-6">
+  <div class="bg-surface border border-border-subtle rounded-[12px] border border-border bg-surface p-6">
     <!-- Header -->
     <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <h2 class="text-lg font-semibold">Connections</h2>
@@ -4057,7 +4057,7 @@
           <button
             type="button"
             onclick={handleDeleteSelected}
-            class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 h-7 px-3 text-xs rounded-[8px]"
+            class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-danger/10 hover:bg-danger/20 text-danger-text  border border-danger/30 h-7 px-3 text-xs rounded-[9px]"
           >
             <span class="material-symbols-outlined text-[18px]">delete</span>
             Delete Selected ({selectedConnIds.length})
@@ -4068,7 +4068,7 @@
           <button
             type="button"
             onclick={() => (showApplyProxyModal = true)}
-            class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed bg-surface-2 hover:bg-surface-3 text-text-main border border-border h-7 px-3 text-xs rounded-[8px]"
+            class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed bg-surface-2 hover:bg-surface-3 text-text-main border border-border h-7 px-3 text-xs rounded-[9px]"
           >
             <span class="material-symbols-outlined text-[18px]">lan</span>
             Apply Proxy
@@ -4079,7 +4079,7 @@
           type="button"
           onclick={runOneByOneTest}
           disabled={isTestingOneByOne || providerConnections.length === 0}
-          class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed bg-surface-2 hover:bg-surface-3 text-text-main border border-border h-7 px-3 text-xs rounded-[8px]"
+          class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed bg-surface-2 hover:bg-surface-3 text-text-main border border-border h-7 px-3 text-xs rounded-[9px]"
         >
           <span class="material-symbols-outlined text-[18px] {isTestingOneByOne ? 'animate-spin text-primary' : ''}">sync</span>
           {isTestingOneByOne ? 'Testing Connection One-by-One...' : 'Test Connection One-by-One'}
@@ -4090,7 +4090,7 @@
             type="button"
             onclick={stopOneByOneTest}
             disabled={isStoppingOneByOne}
-            class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed bg-transparent hover:bg-surface-2 text-text-muted hover:text-text-main h-7 px-3 text-xs rounded-[8px]"
+            class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed bg-transparent hover:bg-surface-2 text-text-muted hover:text-text-main h-7 px-3 text-xs rounded-[9px]"
           >
             <span class="material-symbols-outlined text-[18px]">stop</span>
             {isStoppingOneByOne ? 'Stopping...' : 'Stop'}
@@ -4128,7 +4128,7 @@
           <button
             type="button"
             onclick={() => (showHeaderOverrides = true)}
-            class="inline-flex h-7 items-center gap-1.5 rounded-[8px] px-3 text-xs font-medium text-text-muted transition-colors hover:bg-surface-2 hover:text-text-main"
+            class="inline-flex h-7 items-center gap-1.5 rounded-[9px] px-3 text-xs font-medium text-text-muted transition-colors hover:bg-surface-2 hover:text-text-main"
           >
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">tune</span>
             Custom headers
@@ -4146,7 +4146,7 @@
           <span>Passed: {oneByOneSummary.passed}</span>
           <span>Failed: {oneByOneSummary.failed}</span>
           {#if oneByOneSummary.stopped}
-            <span class="text-amber-600 dark:text-amber-400">Stopped</span>
+            <span class="text-warning-text ">Stopped</span>
           {/if}
           {#if isTestingOneByOne && oneByOneCurrentId}
             <span>
@@ -4204,7 +4204,7 @@
         type="button"
         onclick={() => (connTab = 'error')}
         class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors {connTab === 'error'
-          ? 'bg-red-500/10 text-red-600 dark:text-red-400 shadow-[var(--shadow-warm)]'
+          ? 'bg-danger/10 text-danger-text  shadow-[var(--shadow-warm)]'
           : tabCounts.error === 0
             ? 'text-text-muted/40 pointer-events-none'
             : 'text-text-main hover:text-text-main hover:bg-surface-2'}"
@@ -4216,7 +4216,7 @@
         type="button"
         onclick={() => (connTab = 'banned')}
         class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors {connTab === 'banned'
-          ? 'bg-orange-500/10 text-orange-600 dark:text-orange-400 shadow-[var(--shadow-warm)]'
+          ? 'bg-warning/10 text-warning-text  shadow-[var(--shadow-warm)]'
           : tabCounts.banned === 0
             ? 'text-text-muted/40 pointer-events-none'
             : 'text-text-main hover:text-text-main hover:bg-surface-2'}"
@@ -4249,7 +4249,7 @@
             type="button"
             onclick={startFreebuffFlow}
             disabled={isAuthorizingFreebuff}
-            class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-brand-500 hover:bg-brand-600 text-white shadow-sm h-8 px-4 text-xs rounded-[8px]"
+            class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-brand-500 h-8 px-4 text-xs rounded-[9px]"
           >
             <span class="material-symbols-outlined text-[18px]">vpn_key</span>
             {isAuthorizingFreebuff ? 'Polling Authorization...' : 'Authorize Freebuff CLI'}
@@ -4258,7 +4258,7 @@
           <button
             type="button"
             onclick={handleAddConnectionClick}
-            class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-brand-500 hover:bg-brand-600 text-white shadow-sm h-8 px-4 text-xs rounded-[8px]"
+            class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-brand-500 h-8 px-4 text-xs rounded-[9px]"
           >
             <span class="material-symbols-outlined text-[18px]">login</span>
             Connect Google Account
@@ -4267,7 +4267,7 @@
           <button
             type="button"
             onclick={handleAddConnectionClick}
-            class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-brand-500 hover:bg-brand-600 text-white shadow-sm h-8 px-4 text-xs rounded-[8px]"
+            class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-brand-500 h-8 px-4 text-xs rounded-[9px]"
           >
             <span class="material-symbols-outlined text-[18px]">login</span>
             Connect Kiro
@@ -4276,7 +4276,7 @@
           <button
             type="button"
             onclick={handleAddConnectionClick}
-            class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-surface-2 hover:bg-surface-3 text-text-main border border-border h-8 px-4 text-xs rounded-[8px]"
+            class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-surface-2 hover:bg-surface-3 text-text-main border border-border h-8 px-4 text-xs rounded-[9px]"
           >
             <span class="material-symbols-outlined text-[18px]">lock</span>
             {oauthButtonLabel}
@@ -4284,7 +4284,7 @@
           <button
             type="button"
             onclick={openAddKeyModal}
-            class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-brand-500 hover:bg-brand-600 text-white shadow-sm h-8 px-4 text-xs rounded-[8px]"
+            class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-brand-500 h-8 px-4 text-xs rounded-[9px]"
           >
             <span class="material-symbols-outlined text-[18px]">key</span>
             {apiKeyButtonLabel}
@@ -4293,7 +4293,7 @@
           <button
             type="button"
             onclick={handleAddConnectionClick}
-            class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-brand-500 hover:bg-brand-600 text-white shadow-sm h-8 px-4 text-xs rounded-[8px]"
+            class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-brand-500 h-8 px-4 text-xs rounded-[9px]"
           >
             <span class="material-symbols-outlined text-[18px]">add</span>
             Add Connection
@@ -4380,7 +4380,7 @@
                             VIBE CODE
                           </span>
                         {:else if specificData?.usageLane === 'api' || (conn.name && conn.name.toLowerCase().includes('api'))}
-                          <span class="inline-flex items-center gap-1 rounded font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 px-1.5 py-0.5 text-[10px]">
+                          <span class="inline-flex items-center gap-1 rounded font-semibold bg-info/10 text-info-text  border border-info/20 px-1.5 py-0.5 text-[10px]">
                             API PAYG
                           </span>
                         {/if}
@@ -4402,38 +4402,38 @@
                           queued
                         </span>
                       {:else if connBadge === 'testing'}
-                        <span class="inline-flex items-center gap-1.5 rounded-full font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 px-2 py-0.5 text-[10px]">
+                        <span class="inline-flex items-center gap-1.5 rounded-full font-semibold bg-info/10 text-info-text  px-2 py-0.5 text-[10px]">
                           <span class="material-symbols-outlined text-[10px] animate-spin">progress_activity</span>
                           testing
                         </span>
                       {:else if connBadge === 'error'}
                         <span
-                          class="inline-flex items-center gap-1.5 rounded-full font-semibold bg-red-500/10 text-red-600 dark:text-red-400 px-2 py-0.5 text-[10px]"
+                          class="inline-flex items-center gap-1.5 rounded-full font-semibold bg-danger/10 text-danger-text  px-2 py-0.5 text-[10px]"
                           title={status?.state === 'failed' && status.error ? `failed: ${status.error}` : undefined}
                         >
-                          <span class="size-1.5 rounded-full bg-red-500"></span>
+                          <span class="size-1.5 rounded-full bg-danger"></span>
                           error
                         </span>
                       {:else}
                         <span
-                          class="inline-flex items-center gap-1.5 rounded-full font-semibold bg-green-500/10 text-green-600 dark:text-green-400 px-2 py-0.5 text-[10px]"
+                          class="inline-flex items-center gap-1.5 rounded-full font-semibold bg-success/10 text-success-text  px-2 py-0.5 text-[10px]"
                           title={status?.state === 'success' ? 'last probe passed' : undefined}
                         >
-                          <span class="size-1.5 rounded-full bg-green-500"></span>
+                          <span class="size-1.5 rounded-full bg-success"></span>
                           active
                         </span>
                       {/if}
                       <!-- Cooldown & Exhausted Quota badge with live timer -->
                       {#if cooldownInfo}
                         {#if cooldownInfo.isLock}
-                          <span class="text-xs text-orange-500 font-mono" title={cooldownInfo.title}>
+                          <span class="text-xs text-warning-text font-mono" title={cooldownInfo.title}>
                             {cooldownInfo.label}
                           </span>
                         {:else}
                           <span
                             class="inline-flex items-center gap-1 rounded-full font-semibold px-2 py-0.5 text-[10px] border {cooldownInfo.isExhausted
                               ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30'
-                              : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30'}"
+                              : 'bg-warning/10 text-warning-text  border-warning/30'}"
                             title={cooldownInfo.title}
                           >
                             <span class="material-symbols-outlined text-[12px] animate-pulse">hourglass_top</span>
@@ -4468,7 +4468,7 @@
                         {@const boundModel = fbSess?.currentModel || (specificData?.freebuffModel as string) || (specificData?.assignedModel as string)}
                         {#if fbSess?.status === 'active' || boundModel}
                           <span
-                            class="inline-flex items-center gap-1 rounded-full font-semibold px-2 py-0.5 text-[10px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
+                            class="inline-flex items-center gap-1 rounded-full font-semibold px-2 py-0.5 text-[10px] bg-success/10 text-success-text  border border-success/20"
                             title="Active session bound to {boundModel}"
                           >
                             <span>🔒</span>
@@ -4476,14 +4476,14 @@
                           </span>
                         {:else if fbSess?.status === 'queued'}
                           <span
-                            class="inline-flex items-center gap-1 rounded-full font-semibold px-2 py-0.5 text-[10px] bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20"
+                            class="inline-flex items-center gap-1 rounded-full font-semibold px-2 py-0.5 text-[10px] bg-warning/10 text-warning-text  border border-warning/20"
                             title="Waiting in queue"
                           >
                             <span>⏳</span> queued
                           </span>
                         {:else if fbSess?.status === 'banned'}
                           <span
-                            class="inline-flex items-center gap-1 rounded-full font-semibold px-2 py-0.5 text-[10px] bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20"
+                            class="inline-flex items-center gap-1 rounded-full font-semibold px-2 py-0.5 text-[10px] bg-danger/10 text-danger-text  border border-danger/20"
                             title="Account banned"
                           >
                             <span>🚫</span> banned
@@ -4502,11 +4502,11 @@
                       {#if proxyBadge.hasAnyProxy}
                         <span
                           class="inline-flex items-center gap-1.5 rounded-full font-semibold px-2 py-0.5 text-[10px] {proxyBadge.variant === 'success'
-                            ? 'bg-green-500/10 text-green-600 dark:text-green-400'
-                            : 'bg-red-500/10 text-red-600 dark:text-red-400'}"
+                            ? 'bg-success/10 text-success-text'
+                            : 'bg-danger/10 text-danger-text'}"
                           title={proxyBadge.displayText}
                         >
-                          <span class="size-1.5 rounded-full {proxyBadge.variant === 'success' ? 'bg-green-500' : 'bg-red-500'}"></span>
+                          <span class="size-1.5 rounded-full {proxyBadge.variant === 'success' ? 'bg-success' : 'bg-danger'}"></span>
                           Proxy
                         </span>
                       {/if}
@@ -4521,7 +4521,7 @@
                           {#if isModelScoped}
                             <span class="font-mono text-[11px] text-text-muted shrink-0">[{conn.lastErrorModel}]</span>
                           {/if}
-                          <span class="truncate text-xs {isHealthy ? 'text-text-muted' : 'text-red-500'}">
+                          <span class="truncate text-xs {isHealthy ? 'text-text-muted' : 'text-danger-text'}">
                             {lastErr.length > 50 ? lastErr.slice(0, 50) + '...' : lastErr}
                           </span>
                         </div>
@@ -4532,7 +4532,7 @@
                     </div>
                     <!-- Error message block -->
                     {#if lastErr && lastErr !== 'Provider test not supported' && (status?.state === 'failed' || conn.testStatus === 'failed' || conn.testStatus === 'error')}
-                      <div class="mt-1.5 flex items-start gap-1.5 text-xs text-red-500 bg-red-500/10 px-2.5 py-1.5 rounded-md border border-red-500/20 max-w-full">
+                      <div class="mt-1.5 flex items-start gap-1.5 text-xs text-danger-text bg-danger/10 px-2.5 py-1.5 rounded-md border border-danger/20 max-w-full">
                         <span class="material-symbols-outlined text-sm shrink-0 mt-0.5">error</span>
                         <span class="break-words font-medium leading-relaxed">
                           {#if conn.lastErrorModel}
@@ -4728,7 +4728,7 @@
           type="button"
           onclick={startFreebuffFlow}
           disabled={isAuthorizingFreebuff}
-          class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-brand-500 hover:bg-brand-600 text-white shadow-sm h-7 px-3 text-xs rounded-[8px] w-full sm:w-auto"
+          class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-brand-500 h-7 px-3 text-xs rounded-[9px] w-full sm:w-auto"
         >
           <span class="material-symbols-outlined text-[18px]">vpn_key</span>
           {isAuthorizingFreebuff ? 'Polling Authorization...' : 'Authorize Freebuff CLI'}
@@ -4737,7 +4737,7 @@
         <button
           type="button"
           onclick={handleAddConnectionClick}
-          class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-brand-500 hover:bg-brand-600 text-white shadow-sm h-7 px-3 text-xs rounded-[8px] w-full sm:w-auto"
+          class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-brand-500 h-7 px-3 text-xs rounded-[9px] w-full sm:w-auto"
         >
           <span class="material-symbols-outlined text-[18px]">login</span>
           Connect Kiro
@@ -4746,7 +4746,7 @@
         <button
           type="button"
           onclick={handleAddConnectionClick}
-          class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-surface-2 hover:bg-surface-3 text-text-main border border-border h-7 px-3 text-xs rounded-[8px] w-full sm:w-auto"
+          class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-surface-2 hover:bg-surface-3 text-text-main border border-border h-7 px-3 text-xs rounded-[9px] w-full sm:w-auto"
         >
           <span class="material-symbols-outlined text-[18px]">login</span>
           Sign In
@@ -4756,7 +4756,7 @@
           onclick={handleLeaseConnect}
           disabled={isLeaseConnecting}
           title="Borrow the signed-in MiniMax Code desktop app's login — no second sign-in, refresh stays with the desktop app"
-          class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-brand-500 hover:bg-brand-600 text-white shadow-sm h-7 px-3 text-xs rounded-[8px] w-full sm:w-auto disabled:opacity-60 disabled:cursor-not-allowed"
+          class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-brand-500 h-7 px-3 text-xs rounded-[9px] w-full sm:w-auto disabled:opacity-60 disabled:cursor-not-allowed"
         >
           <span class="material-symbols-outlined text-[18px]">desktop_windows</span>
           {isLeaseConnecting ? 'Connecting...' : 'Use Desktop App'}
@@ -4768,7 +4768,7 @@
         <button
           type="button"
           onclick={handleAddConnectionClick}
-          class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-surface-2 hover:bg-surface-3 text-text-main border border-border h-7 px-3 text-xs rounded-[8px] w-full sm:w-auto"
+          class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-surface-2 hover:bg-surface-3 text-text-main border border-border h-7 px-3 text-xs rounded-[9px] w-full sm:w-auto"
         >
           <span class="material-symbols-outlined text-[18px]">lock</span>
           {oauthButtonLabel}
@@ -4776,7 +4776,7 @@
         <button
           type="button"
           onclick={openAddKeyModal}
-          class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-brand-500 hover:bg-brand-600 text-white shadow-sm h-7 px-3 text-xs rounded-[8px] w-full sm:w-auto"
+          class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-brand-500 h-7 px-3 text-xs rounded-[9px] w-full sm:w-auto"
         >
           <span class="material-symbols-outlined text-[18px]">key</span>
           {apiKeyButtonLabel}
@@ -4785,7 +4785,7 @@
         <button
           type="button"
           onclick={handleAddConnectionClick}
-          class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-brand-500 hover:bg-brand-600 text-white shadow-sm h-7 px-3 text-xs rounded-[8px] w-full sm:w-auto"
+          class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-brand-500 h-7 px-3 text-xs rounded-[9px] w-full sm:w-auto"
         >
           <span class="material-symbols-outlined text-[18px]">add</span>
           Add
@@ -4795,7 +4795,7 @@
         <button
           type="button"
           onclick={() => (showExportKeysModal = true)}
-          class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-surface-2 hover:bg-surface-3 text-text-main border border-border h-7 px-3 text-xs rounded-[8px] w-full sm:w-auto"
+          class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-surface-2 hover:bg-surface-3 text-text-main border border-border h-7 px-3 text-xs rounded-[9px] w-full sm:w-auto"
         >
           <span class="material-symbols-outlined text-[18px]">download</span>
           Export Keys
@@ -4803,7 +4803,7 @@
         <button
           type="button"
           onclick={() => (showShareProviderModal = true)}
-          class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-surface-2 hover:bg-surface-3 text-text-main border border-border h-7 px-3 text-xs rounded-[8px] w-full sm:w-auto"
+          class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-surface-2 hover:bg-surface-3 text-text-main border border-border h-7 px-3 text-xs rounded-[9px] w-full sm:w-auto"
         >
           <span class="material-symbols-outlined text-[18px]">link</span>
           Share
@@ -4816,7 +4816,7 @@
 
   <!-- 4. Models Card: compatible nodes use upstream CompatibleModelsSection layout -->
   {#if isCompatibleNode}
-  <div class="bg-surface border border-border-subtle rounded-[14px] shadow-[var(--shadow-soft)] p-6">
+  <div class="bg-surface border border-border-subtle rounded-[12px] border border-border bg-surface p-6">
     <div class="flex flex-col gap-4">
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div class="flex flex-wrap items-center gap-3">
@@ -4874,7 +4874,7 @@
             type="button"
             onclick={handleAddCompatibleModel}
             disabled={!newCompatibleModel.trim() || isAddingCompatibleModel}
-            class="inline-flex h-8 items-center justify-center gap-1.5 rounded-[8px] bg-brand-500 px-3 text-xs font-semibold text-white shadow-sm transition-all duration-150 ease-out hover:bg-brand-600 active:scale-[0.97] disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+            class="inline-flex h-8 items-center justify-center gap-1.5 rounded-[9px] bg-brand-500 transition-all duration-150 ease-out hover:bg-brand-600 active:scale-[0.97] disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
           >
             <span class="material-symbols-outlined text-[16px]">add</span>
             {isAddingCompatibleModel ? 'Adding...' : 'Add'}
@@ -4886,7 +4886,7 @@
             onclick={() => handleImportCompatibleModels(false)}
             disabled={!canImportCompatible || isImportingCompatibleModels}
             title="Fetch this endpoint's /models into a preview panel; add models one by one from there"
-            class="inline-flex h-8 items-center justify-center gap-1.5 rounded-[8px] border border-border bg-surface-2 px-3 text-xs font-medium text-text-main transition-colors hover:bg-surface-3 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+            class="inline-flex h-8 items-center justify-center gap-1.5 rounded-[9px] border border-border bg-surface-2 px-3 text-xs font-medium text-text-main transition-colors hover:bg-surface-3 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
           >
             <span class="material-symbols-outlined text-[16px]">download</span>
             {isImportingCompatibleModels ? 'Fetching...' : 'Import from /models'}
@@ -4896,7 +4896,7 @@
             onclick={() => handleImportCompatibleModels(true)}
             disabled={!canImportCompatible || isImportingCompatibleModels}
             title="Same fetch as Import, but the preview panel only lists the provider's free-tier ids"
-            class="inline-flex h-8 items-center justify-center gap-1.5 rounded-[8px] border border-border bg-surface-2 px-3 text-xs font-medium text-text-main transition-colors hover:bg-surface-3 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+            class="inline-flex h-8 items-center justify-center gap-1.5 rounded-[9px] border border-border bg-surface-2 px-3 text-xs font-medium text-text-main transition-colors hover:bg-surface-3 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
           >
             <span class="material-symbols-outlined text-[16px]">savings</span>
             Import free only
@@ -4906,7 +4906,7 @@
             onclick={handleTestAllCompatibleModels}
             disabled={compatibleRows.length === 0 || compatibleTestAllRunning}
             title="Test all sends a real completion per model and consumes account quota"
-            class="inline-flex h-8 items-center justify-center gap-1.5 rounded-[8px] border border-border bg-surface-2 px-3 text-xs font-medium text-text-main transition-colors hover:bg-surface-3 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+            class="inline-flex h-8 items-center justify-center gap-1.5 rounded-[9px] border border-border bg-surface-2 px-3 text-xs font-medium text-text-main transition-colors hover:bg-surface-3 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
           >
             <span class="material-symbols-outlined text-[16px]">{compatibleTestAllRunning ? 'progress_activity' : 'science'}</span>
             {compatibleTestAllRunning ? `Testing ${compatibleTestSummary.total}/${compatibleRows.length}...` : 'Test all models'}
@@ -4916,7 +4916,7 @@
             onclick={handleRemoveAllCompatibleModels}
             disabled={compatibleRows.length === 0 || isRemovingCompatibleModels || compatibleTestAllRunning}
             title="Remove all deletes this node's imported models and the aliases pointing at them; models that ship with the build stay"
-            class="inline-flex h-8 items-center justify-center gap-1.5 rounded-[8px] border border-border bg-surface-2 px-3 text-xs font-medium text-text-main transition-colors hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-500 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+            class="inline-flex h-8 items-center justify-center gap-1.5 rounded-[9px] border border-border bg-surface-2 px-3 text-xs font-medium text-text-main transition-colors hover:border-danger/40 hover:bg-danger/10 hover:text-danger-text disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
           >
             <span class="material-symbols-outlined text-[16px]">{isRemovingCompatibleModels ? 'progress_activity' : 'delete_sweep'}</span>
             {isRemovingCompatibleModels ? 'Removing...' : 'Remove all models'}
@@ -4926,7 +4926,7 @@
             onclick={handleAutoDisableDeadModels}
             disabled={compatibleRows.length === 0}
             title="Disable every model whose last probe failed or whose account is in cooldown. They stop appearing in /v1/models and every model picker, and leave the combos they were in."
-            class="inline-flex h-8 items-center justify-center gap-1.5 rounded-[8px] border border-amber-500/40 bg-amber-500/10 px-3 text-xs font-medium text-amber-600 transition-colors hover:bg-amber-500/20 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed dark:text-amber-400"
+            class="inline-flex h-8 items-center justify-center gap-1.5 rounded-[9px] border border-warning/40 bg-warning/10 px-3 text-xs font-medium text-warning-text transition-colors hover:bg-warning/20 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed "
           >
             <span class="material-symbols-outlined text-[16px]">heart_broken</span>
             Disable dead models
@@ -4972,7 +4972,7 @@
             {@const tStatus = compatibleTestResults[row.id]}
             {@const tError = compatibleTestErrors[row.id]}
             {@const isTestingRow = compatibleTesting[row.id]}
-            <div class="flex items-start gap-3 p-3 rounded-lg border {tStatus === 'ok' ? 'border-green-500/40' : tStatus === 'blocked' ? 'border-amber-500/40' : tStatus === 'error' ? 'border-red-500/40' : 'border-border'} hover:bg-sidebar/50">
+            <div class="flex items-start gap-3 p-3 rounded-lg border {tStatus === 'ok' ? 'border-success/40' : tStatus === 'blocked' ? 'border-warning/40' : tStatus === 'error' ? 'border-danger/40' : 'border-border'} hover:bg-sidebar/50">
               <input
                 type="checkbox"
                 checked={selectedModelIds.has(row.id)}
@@ -5012,7 +5012,7 @@
                   {/if}
                   {#if row.caps.jailbreak}
                     <div class="relative inline-flex group/tt">
-                      <span class="material-symbols-outlined leading-none cursor-help text-red-500/80" style="font-size: 12px;">local_fire_department</span>
+                      <span class="material-symbols-outlined leading-none cursor-help text-danger-text/80" style="font-size: 12px;">local_fire_department</span>
                       <div class="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-50 w-max max-w-56 rounded px-2 py-1 text-[11px] leading-snug bg-gray-900 text-white opacity-0 group-hover/tt:opacity-100 transition-opacity duration-150 whitespace-normal shadow-lg">
                         Jailbreak — Uncensored / unrestricted
                       </div>
@@ -5059,7 +5059,7 @@
                     <button
                       type="button"
                       onclick={() => (row.disabled ? handleEnableModel(row.id) : handleDisableModel(row.id))}
-                      class="p-0.5 rounded text-text-muted transition-colors hover:text-primary cursor-pointer {row.disabled ? 'text-amber-500' : ''}"
+                      class="p-0.5 rounded text-text-muted transition-colors hover:text-primary cursor-pointer {row.disabled ? 'text-warning-text' : ''}"
                       title={row.disabled ? 'Enable this model — it returns to /v1/models and the pickers' : 'Disable this model — it stops appearing in /v1/models and the pickers'}
                     >
                       <span class="material-symbols-outlined text-sm">{row.disabled ? 'visibility_off' : 'visibility'}</span>
@@ -5070,13 +5070,13 @@
                   </div>
                 </div>
                 {#if row.disabled}
-                  <div class="mt-2 flex items-start gap-1.5 text-xs text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2.5 py-1.5 rounded-md border border-amber-500/20">
+                  <div class="mt-2 flex items-start gap-1.5 text-xs text-warning-text  bg-warning/10 px-2.5 py-1.5 rounded-md border border-warning/20">
                     <span class="material-symbols-outlined text-sm shrink-0 mt-0.5">visibility_off</span>
                     <span class="font-medium leading-relaxed">Disabled — hidden from <code class="font-mono">/v1/models</code> and every model picker. The row stays here so you can enable it again.</span>
                   </div>
                 {/if}
                 {#if tError}
-                  <div class="mt-2 flex items-start gap-1.5 text-xs text-red-500 bg-red-500/10 px-2.5 py-1.5 rounded-md border border-red-500/20">
+                  <div class="mt-2 flex items-start gap-1.5 text-xs text-danger-text bg-danger/10 px-2.5 py-1.5 rounded-md border border-danger/20">
                     <span class="material-symbols-outlined text-sm shrink-0 mt-0.5">error</span>
                     <span class="break-words font-medium leading-relaxed">{tError}</span>
                   </div>
@@ -5085,7 +5085,7 @@
               <button
                 type="button"
                 onclick={() => handleDeleteCompatibleModel(row)}
-                class="p-1 hover:bg-red-50 rounded text-red-500 cursor-pointer"
+                class="p-1 hover:bg-danger rounded text-danger-text cursor-pointer"
                 title="Remove model"
               >
                 <span class="material-symbols-outlined text-sm">delete</span>
@@ -5097,14 +5097,14 @@
     </div>
   </div>
   {:else}
-  <div class="bg-surface border border-border-subtle rounded-[14px] shadow-[var(--shadow-soft)] p-6">
+  <div class="bg-surface border border-border-subtle rounded-[12px] border border-border bg-surface p-6">
     <!-- Header -->
     <div class="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
       <div class="flex items-center gap-3">
         <h2 class="text-lg font-semibold">Available Models</h2>
         {#if modelDeprecationCount > 0}
           <span
-            class="inline-flex items-center gap-1 rounded-full bg-warning/10 px-2 py-0.5 text-[11px] font-medium text-warning border border-warning/25"
+            class="inline-flex items-center gap-1 rounded-full bg-warning/10 px-2 py-0.5 text-[11px] font-medium text-warning-text border border-warning/25"
             title="These models were retired by the provider and cannot serve a request"
           >
             <span class="material-symbols-outlined text-[13px] leading-none" aria-hidden="true">error</span>
@@ -5130,7 +5130,7 @@
         <button
           type="button"
           onclick={handleToggleAllModels}
-          class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-surface-2 hover:bg-surface-3 text-text-main border border-border h-7 px-3 text-xs rounded-[8px]"
+          class="inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 ease-out cursor-pointer active:scale-[0.97] bg-surface-2 hover:bg-surface-3 text-text-main border border-border h-7 px-3 text-xs rounded-[9px]"
         >
           <span class="material-symbols-outlined text-[18px]">block</span>
           {allDisabled ? 'Enable All' : 'Disable All'}
@@ -5141,7 +5141,7 @@
     {#if activeModelTestError}
       {@const isBlockedSeverity = checkAllSummary?.severity === 'blocked'}
       {@const blockedCount = getBlockedModelIds(modelTestStatuses).length}
-      <div class="mb-3 flex items-start gap-2.5 rounded-lg border {isBlockedSeverity ? 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400' : 'border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400'} p-3 text-xs">
+      <div class="mb-3 flex items-start gap-2.5 rounded-lg border {isBlockedSeverity ? 'border-warning/30 bg-warning/10 text-warning-text' : 'border-danger/30 bg-danger/10 text-danger-text'} p-3 text-xs">
         <span class="material-symbols-outlined shrink-0 text-base">{isBlockedSeverity ? 'schedule' : 'error'}</span>
         <div class="flex-1 font-medium leading-relaxed flex items-center justify-between gap-2 flex-wrap">
           <span>{activeModelTestError}</span>
@@ -5150,7 +5150,7 @@
               type="button"
               onclick={handleRetryBlockedModels}
               disabled={isCheckingAll}
-              class="px-2 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 text-amber-700 dark:text-amber-300 font-semibold text-xs cursor-pointer disabled:opacity-50"
+              class="px-2 py-0.5 rounded bg-warning/20 hover:bg-warning/30 text-warning-text  font-semibold text-xs cursor-pointer disabled:opacity-50"
             >
               Retry blocked ({blockedCount})
             </button>
@@ -5169,7 +5169,7 @@
     {#if isFreePi && freePiConn}
       <div class="mb-4">
         <FreePiAdBanner connectionId={freePiConn.id} />
-        <div class="flex flex-wrap items-center gap-2 rounded-[10px] border border-border-subtle bg-surface-2 px-3 py-2">
+        <div class="flex flex-wrap items-center gap-2 rounded-[9px] border border-border-subtle bg-surface-2 px-3 py-2">
           <span class="material-symbols-outlined text-[16px] text-text-muted" aria-hidden="true">layers_clear</span>
           <span class="text-[11px] text-text-muted">Clear this account's other sessions if a stale one blocks a request.</span>
           <button type="button" onclick={clearFreePiSession} disabled={freePiResetBusy}
@@ -5242,7 +5242,7 @@
         {@const isTestingThis = testStatus === 'testing'}
         {@const isSessionActive = checkIsActiveSession(model.id)}
         <div
-          class="group min-w-0 max-w-full rounded-lg border px-3 py-2 {testStatus === 'ok' ? 'border-green-500/40' : testStatus === 'blocked' ? 'border-amber-500/40' : testStatus === 'error' ? 'border-red-500/40' : 'border-border'} hover:bg-sidebar/50 transition-colors"
+          class="group min-w-0 max-w-full rounded-lg border px-3 py-2 {testStatus === 'ok' ? 'border-success/40' : testStatus === 'blocked' ? 'border-warning/40' : testStatus === 'error' ? 'border-danger/40' : 'border-border'} hover:bg-sidebar/50 transition-colors"
         >
           <div class="flex min-w-0 items-start gap-2 sm:items-center">
             <input
@@ -5259,13 +5259,13 @@
                   {fullModelId}
                 </code>
                 {#if rowCaps?.free}
-                  <span class="inline-flex items-center text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                  <span class="inline-flex items-center text-[10px] font-semibold px-1.5 py-0.5 rounded bg-success/15 text-success-text  border border-success/30">
                     FREE
                   </span>
                 {/if}
                 {#if isSessionActive}
-                  <span class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                  <span class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-success/15 text-success-text  border border-success/30">
+                    <span class="w-1.5 h-1.5 rounded-full bg-success animate-pulse"></span>
                     Active Session
                   </span>
                 {/if}
@@ -5292,7 +5292,7 @@
                   {/if}
                   {#if rowCaps?.jailbreak}
                     <div class="relative inline-flex group/tt">
-                      <span class="material-symbols-outlined leading-none cursor-help text-red-500/80" style="font-size: 12px;">local_fire_department</span>
+                      <span class="material-symbols-outlined leading-none cursor-help text-danger-text/80" style="font-size: 12px;">local_fire_department</span>
                       <div class="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-50 w-max max-w-56 rounded px-2 py-1 text-[11px] leading-snug bg-gray-900 text-white opacity-0 group-hover/tt:opacity-100 transition-opacity duration-150 whitespace-normal shadow-lg">
                         Jailbreak — Uncensored / unrestricted
                       </div>
@@ -5302,7 +5302,7 @@
               </span>
             </div>
               {#if modelTestErrors[model.id]}
-                <span class="text-[9px] {testStatus === 'blocked' ? 'text-amber-500 dark:text-amber-400' : 'text-red-500 dark:text-red-400'} font-medium pl-1 truncate max-w-[280px]" title={modelTestErrors[model.id]}>
+                <span class="text-[9px] {testStatus === 'blocked' ? 'text-warning-text' : 'text-danger-text'} font-medium pl-1 truncate max-w-[280px]" title={modelTestErrors[model.id]}>
                   {modelTestErrors[model.id]}
                 </span>
               {/if}
@@ -5319,11 +5319,11 @@
                 {#if isTestingThis}
                   <span class="material-symbols-outlined text-sm animate-spin text-primary">progress_activity</span>
                 {:else if testStatus === 'ok'}
-                  <span class="material-symbols-outlined text-sm text-green-500">check</span>
+                  <span class="material-symbols-outlined text-sm text-success-text">check</span>
                 {:else if testStatus === 'blocked'}
-                  <span class="material-symbols-outlined text-sm text-amber-500">schedule</span>
+                  <span class="material-symbols-outlined text-sm text-warning-text">schedule</span>
                 {:else if testStatus === 'error'}
-                  <span class="material-symbols-outlined text-sm text-red-500">error</span>
+                  <span class="material-symbols-outlined text-sm text-danger-text">error</span>
                 {:else}
                   <span class="material-symbols-outlined text-sm">science</span>
                 {/if}
@@ -5350,7 +5350,7 @@
                 class="rounded p-0.5 text-text-muted hover:bg-sidebar hover:text-primary cursor-pointer"
               >
                 {#if copiedModelId === model.id}
-                  <span class="material-symbols-outlined text-sm text-green-500">check</span>
+                  <span class="material-symbols-outlined text-sm text-success-text">check</span>
                 {:else}
                   <span class="material-symbols-outlined text-sm">content_copy</span>
                 {/if}
@@ -5393,7 +5393,7 @@
             <button
               type="button"
               onclick={() => (model.isCustom ? handleDeleteModel(model.id) : handleDisableModel(model.id))}
-              class="ml-auto rounded p-0.5 text-text-muted opacity-100 transition-opacity hover:bg-red-500/10 hover:text-red-500 sm:opacity-0 sm:group-hover:opacity-100 cursor-pointer"
+              class="ml-auto rounded p-0.5 text-text-muted opacity-100 transition-opacity hover:bg-danger/10 hover:text-danger-text sm:opacity-0 sm:group-hover:opacity-100 cursor-pointer"
               title={model.isCustom ? 'Delete this custom model' : 'Disable this model'}
             >
               <span class="material-symbols-outlined text-sm">close</span>
@@ -5405,7 +5405,7 @@
               <button
                 type="button"
                 onclick={() => handleDeleteModel(model.id)}
-                class="rounded p-0.5 text-red-500 opacity-100 transition-opacity hover:bg-red-500/10 hover:text-red-600 sm:opacity-0 sm:group-hover:opacity-100 cursor-pointer"
+                class="rounded p-0.5 text-danger-text opacity-100 transition-opacity hover:bg-danger/10 hover:text-danger-text sm:opacity-0 sm:group-hover:opacity-100 cursor-pointer"
                 title={model.isCustom ? 'Delete unusable model' : 'Unusable — disable this registry model'}
               >
                 <span class="material-symbols-outlined text-sm">delete</span>
@@ -5463,7 +5463,7 @@
           type="button"
           onclick={handleAutoDisableDeadModels}
           disabled={isCheckingAll}
-          class="flex w-full items-center justify-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 px-3 py-2 text-xs text-amber-600 transition-colors sm:w-auto cursor-pointer disabled:opacity-50 dark:text-amber-400"
+          class="flex w-full items-center justify-center gap-1.5 rounded-lg border border-warning/40 bg-warning/10 hover:bg-warning/20 px-3 py-2 text-xs text-warning-text transition-colors sm:w-auto cursor-pointer disabled:opacity-50 "
           title="Disable every model whose last probe failed or whose account is in cooldown. They stop appearing in /v1/models and every model picker, and leave the combos they were in."
         >
           <span class="material-symbols-outlined text-sm">heart_broken</span>
@@ -5595,11 +5595,11 @@
 {#if showRiskNoticeModal}
   <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
     <div
-      class="absolute inset-0 bg-black/50 backdrop-blur-[2px] fade-in"
+      class="absolute inset-0 bg-black/50 fade-in"
       onclick={() => (showRiskNoticeModal = false)}
       role="presentation"
     ></div>
-    <div class="relative w-full bg-surface border border-border-subtle rounded-[14px] shadow-[var(--shadow-elev)] fade-in max-w-md p-6">
+    <div class="relative w-full bg-surface border border-border-subtle rounded-[15px] shadow-[var(--shadow-elev)] fade-in max-w-md p-6">
       <div class="flex items-center justify-between pb-3 border-b border-border-subtle mb-4">
         <h2 class="text-lg font-semibold text-text-main">Risk Notice</h2>
         <button
@@ -5610,21 +5610,21 @@
           <span class="material-symbols-outlined text-lg">close</span>
         </button>
       </div>
-      <p class="text-xs text-red-600 dark:text-yellow-400 leading-relaxed mb-6">
+      <p class="text-xs text-danger-text  leading-relaxed mb-6">
         ⚠️ Risk Notice: This provider uses a subscription/OAuth session not officially licensed for proxy/router use. Account may be restricted or banned. Use at your own risk.
       </p>
       <div class="flex gap-2 justify-end">
         <button
           type="button"
           onclick={() => (showRiskNoticeModal = false)}
-          class="px-3 py-1.5 text-xs font-semibold rounded-[8px] bg-surface-2 hover:bg-surface-3 text-text-main border border-border cursor-pointer"
+          class="px-3 py-1.5 text-xs font-semibold rounded-[9px] bg-surface-2 hover:bg-surface-3 text-text-main border border-border cursor-pointer"
         >
           Cancel
         </button>
         <button
           type="button"
           onclick={confirmRiskAndProceed}
-          class="px-3 py-1.5 text-xs font-semibold rounded-[8px] bg-red-600 hover:bg-red-700 text-white shadow-sm cursor-pointer"
+          class="px-3 py-1.5 text-xs font-semibold rounded-[9px] bg-danger hover:bg-danger/80 text-white cursor-pointer"
         >
           I Understand, Continue
         </button>
@@ -5637,11 +5637,11 @@
 {#if showOAuthModal}
   <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
-        class="absolute inset-0 bg-black/50 backdrop-blur-[2px] fade-in"
+        class="absolute inset-0 bg-black/50 fade-in"
         onclick={closeOAuthModal}
         role="presentation"
       ></div>
-    <div class="relative w-full bg-surface border border-border-subtle rounded-[14px] shadow-[var(--shadow-elev)] fade-in max-w-lg p-6">
+    <div class="relative w-full bg-surface border border-border-subtle rounded-[15px] shadow-[var(--shadow-elev)] fade-in max-w-lg p-6">
       <div class="flex items-center justify-between pb-3 border-b border-border-subtle mb-4">
         <h2 class="text-lg font-semibold text-text-main">Connect {providerName}</h2>
         <button
@@ -5702,7 +5702,7 @@
       {#if providerId === 'kiro' && kiroMethod === 'idc' && !deviceUserCode}
         <div class="space-y-3 p-3 border border-border rounded-md bg-sidebar/50 mb-4">
           <div>
-            <p class="text-xs font-medium mb-1">IDC Start URL <span class="text-red-500">*</span></p>
+            <p class="text-xs font-medium mb-1">IDC Start URL <span class="text-danger-text">*</span></p>
             <input bind:value={kiroIdcStartUrl} placeholder="https://your-org.awsapps.com/start" class="w-full px-2.5 py-1.5 text-xs border border-border rounded-md bg-background focus:outline-none focus:border-primary font-mono" />
           </div>
           <div>
@@ -5727,7 +5727,7 @@
       {/if}
       {#if providerId === 'kiro' && kiroMethod === 'import'}
         <div class="space-y-3 p-3 border border-border rounded-md bg-sidebar/50 mb-4">
-          <button type="button" onclick={startKiroAutoImport} disabled={isConnecting} class="w-full py-1.5 text-xs font-semibold rounded-[8px] bg-surface-2 hover:bg-surface-3 border border-border disabled:opacity-50 cursor-pointer">{isConnecting ? 'Reading…' : 'Auto-detect from this host'}</button>
+          <button type="button" onclick={startKiroAutoImport} disabled={isConnecting} class="w-full py-1.5 text-xs font-semibold rounded-[9px] bg-surface-2 hover:bg-surface-3 border border-border disabled:opacity-50 cursor-pointer">{isConnecting ? 'Reading…' : 'Auto-detect from this host'}</button>
           <input bind:value={kiroRefreshToken} placeholder="Refresh token (aorAAAAAG…)" class="w-full px-2.5 py-1.5 text-xs border border-border rounded-md bg-background focus:outline-none focus:border-primary font-mono" />
           <div class="flex gap-2">
             <button type="button" onclick={() => { kiroMethod = null }} class="px-3 py-1.5 text-xs rounded-md border border-border bg-surface-2 hover:bg-surface-3 cursor-pointer">Back</button>
@@ -5814,7 +5814,7 @@
               type="button"
               onclick={cursorAutoImportNow}
               disabled={isConnecting}
-              class="w-full py-1.5 text-xs font-semibold rounded-[8px] bg-surface-2 hover:bg-surface-3 text-text-main border border-border disabled:opacity-50 cursor-pointer"
+              class="w-full py-1.5 text-xs font-semibold rounded-[9px] bg-surface-2 hover:bg-surface-3 text-text-main border border-border disabled:opacity-50 cursor-pointer"
             >
               {isConnecting ? 'Reading…' : 'Auto-import from Cursor on this host'}
             </button>
@@ -5935,7 +5935,7 @@
         {/if}
 
         {#if oauthError}
-          <p class="text-xs text-red-500">{oauthError}</p>
+          <p class="text-xs text-danger-text">{oauthError}</p>
         {/if}
 
         <div class="flex gap-2 pt-2">
@@ -5949,7 +5949,7 @@
               }
             }}
             disabled={isConnecting || isPollingDevice}
-            class="flex-1 py-1.5 text-xs font-semibold rounded-[8px] bg-brand-500 hover:bg-brand-600 text-white shadow-sm disabled:opacity-50 cursor-pointer"
+            class="flex-1 py-1.5 text-xs font-semibold rounded-[9px] bg-brand-500 disabled:opacity-50 cursor-pointer"
           >
             {isConnecting || isPollingDevice ? 'Checking…' : deviceUserCode ? 'Check now' : providerId === 'freebuff' ? 'Check & Connect' : 'Connect'}
           </button>
@@ -5964,7 +5964,7 @@
               }
               isAuthorizingFreebuff = false
             }}
-            class="flex-1 py-1.5 text-xs font-semibold rounded-[8px] bg-surface-2 hover:bg-surface-3 text-text-main border border-border cursor-pointer"
+            class="flex-1 py-1.5 text-xs font-semibold rounded-[9px] bg-surface-2 hover:bg-surface-3 text-text-main border border-border cursor-pointer"
           >
             Cancel
           </button>
@@ -5979,11 +5979,11 @@
 {#if showApplyProxyModal}
   <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
     <div
-      class="absolute inset-0 bg-black/50 backdrop-blur-[2px] fade-in"
+      class="absolute inset-0 bg-black/50 fade-in"
       onclick={cancelApplyProxy}
       role="presentation"
     ></div>
-    <div class="relative flex max-h-[85vh] w-full flex-col bg-surface border border-border-subtle rounded-[14px] shadow-[var(--shadow-elev)] fade-in max-w-lg">
+    <div class="relative flex max-h-[85vh] w-full flex-col bg-surface border border-border-subtle rounded-[15px] shadow-[var(--shadow-elev)] fade-in max-w-lg">
       <div class="flex shrink-0 items-center justify-between px-6 pt-5 pb-3 border-b border-border-subtle">
         <h2 class="text-lg font-semibold text-text-main">
           Apply Proxy ({providerConnections.length} connections)
@@ -6022,7 +6022,7 @@
           disabled={isApplyingProxy}
           class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left border border-border hover:bg-surface-2 transition-colors cursor-pointer"
         >
-          <span class="material-symbols-outlined text-red-500 text-lg">link_off</span>
+          <span class="material-symbols-outlined text-danger-text text-lg">link_off</span>
           <div>
             <div class="text-xs font-medium text-text-main">None (unbind all)</div>
             <div class="text-[11px] text-text-muted">Remove proxy pool from connections</div>
@@ -6071,7 +6071,7 @@
         <button
           type="button"
           onclick={cancelApplyProxy}
-          class="px-3 py-1.5 text-xs font-semibold rounded-[8px] bg-surface-2 hover:bg-surface-3 text-text-main border border-border cursor-pointer"
+          class="px-3 py-1.5 text-xs font-semibold rounded-[9px] bg-surface-2 hover:bg-surface-3 text-text-main border border-border cursor-pointer"
         >
           {isApplyingProxy ? 'Stop' : 'Cancel'}
         </button>

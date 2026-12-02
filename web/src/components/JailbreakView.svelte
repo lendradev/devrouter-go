@@ -1094,12 +1094,12 @@ import JailbreakTester from './jailbreak/JailbreakTester.svelte'
   <!-- Summary strip: label above, number below, description last — the same
        reading order SecurityPanel uses, so the two pages scan identically. -->
   <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-    <div class="rounded-[14px] border border-border-subtle bg-surface p-4 shadow-[var(--shadow-soft)]">
+    <div class="rounded-[12px] border border-border bg-surface p-4">
       <div class="font-code text-[10px] uppercase tracking-wider text-text-subtle">Presets</div>
       <div class="mt-1 text-2xl font-semibold text-text-main">{presets.length}</div>
       <p class="mt-1 text-xs text-text-muted">Prompt presets in the library</p>
     </div>
-    <div class="rounded-[14px] border border-border-subtle bg-surface p-4 shadow-[var(--shadow-soft)]">
+    <div class="rounded-[12px] border border-border bg-surface p-4">
       <div class="font-code text-[10px] uppercase tracking-wider text-text-subtle">Bindings armed</div>
       <div class="mt-1 text-2xl font-semibold text-text-main">
         {Object.values(models).filter((c) => c.enabled).length}
@@ -1107,7 +1107,7 @@ import JailbreakTester from './jailbreak/JailbreakTester.svelte'
       </div>
       <p class="mt-1 text-xs text-text-muted">Exact bindings currently injecting</p>
     </div>
-    <div class="rounded-[14px] border border-border-subtle bg-surface p-4 shadow-[var(--shadow-soft)]">
+    <div class="rounded-[12px] border border-border bg-surface p-4">
       <div class="font-code text-[10px] uppercase tracking-wider text-text-subtle">Injections</div>
       <div class="mt-1 text-2xl font-semibold text-text-main">
         {Object.values(presetUsage).reduce((a, b) => a + b, 0)}
@@ -1245,12 +1245,12 @@ import JailbreakTester from './jailbreak/JailbreakTester.svelte'
           bind:value={presetSearch}
           placeholder="Filter presets…"
           aria-label="Filter presets"
-          class="min-w-[240px] flex-1 px-3 py-1.5 rounded-[10px] bg-surface-2 border border-border-subtle text-text-main text-xs placeholder:text-text-subtle"
+          class="min-w-[240px] flex-1 px-3 py-1.5 rounded-[9px] bg-surface-2 border border-border-subtle text-text-main text-xs placeholder:text-text-subtle"
         />
         <select
           bind:value={presetSort}
           aria-label="Sort presets"
-          class="px-2 py-1.5 rounded-[10px] bg-surface-2 border border-border-subtle text-text-main text-xs outline-none"
+          class="px-2 py-1.5 rounded-[9px] bg-surface-2 border border-border-subtle text-text-main text-xs outline-none"
         >
           <option value="name-asc">Name A→Z</option>
           <option value="name-desc">Name Z→A</option>
@@ -1262,7 +1262,7 @@ import JailbreakTester from './jailbreak/JailbreakTester.svelte'
         <select
           bind:value={presetPageSize}
           aria-label="Rows per page"
-          class="px-2 py-1.5 rounded-[10px] bg-surface-2 border border-border-subtle text-text-main text-xs outline-none"
+          class="px-2 py-1.5 rounded-[9px] bg-surface-2 border border-border-subtle text-text-main text-xs outline-none"
         >
           <option value={10}>10 / page</option>
           <option value={20}>20 / page</option>
@@ -1427,7 +1427,7 @@ import JailbreakTester from './jailbreak/JailbreakTester.svelte'
           bind:value={bindingPrefix}
           aria-label="Filter by provider prefix"
           title="Narrow the list to one provider's model ids"
-          class="px-2 py-1.5 rounded-[10px] bg-surface-2 border border-border-subtle text-text-main text-xs outline-none"
+          class="px-2 py-1.5 rounded-[9px] bg-surface-2 border border-border-subtle text-text-main text-xs outline-none"
         >
           <option value="">All providers</option>
           {#each bindingPrefixOptions as prefix (prefix)}
@@ -1439,12 +1439,12 @@ import JailbreakTester from './jailbreak/JailbreakTester.svelte'
           bind:value={bindingSearch}
           placeholder="Filter bindings…"
           aria-label="Filter bindings"
-          class="min-w-[240px] flex-1 px-3 py-1.5 rounded-[10px] bg-surface-2 border border-border-subtle text-text-main text-xs placeholder:text-text-subtle"
+          class="min-w-[240px] flex-1 px-3 py-1.5 rounded-[9px] bg-surface-2 border border-border-subtle text-text-main text-xs placeholder:text-text-subtle"
         />
         <select
           bind:value={bindingPageSize}
           aria-label="Rows per page"
-          class="px-2 py-1.5 rounded-[10px] bg-surface-2 border border-border-subtle text-text-main text-xs outline-none"
+          class="px-2 py-1.5 rounded-[9px] bg-surface-2 border border-border-subtle text-text-main text-xs outline-none"
         >
           <option value={10}>10 / page</option>
           <option value={20}>20 / page</option>
@@ -1489,7 +1489,7 @@ import JailbreakTester from './jailbreak/JailbreakTester.svelte'
           <select
             bind:value={bindingBatchPresetId}
             aria-label="Preset for the selected bindings"
-            class="px-2 py-1 rounded-[8px] bg-surface-2 border border-border-subtle text-text-main text-xs outline-none"
+            class="px-2 py-1 rounded-[9px] bg-surface-2 border border-border-subtle text-text-main text-xs outline-none"
           >
             <option value="">Choose preset…</option>
             {#each presets as preset (preset.id ?? preset.name)}
@@ -1500,7 +1500,7 @@ import JailbreakTester from './jailbreak/JailbreakTester.svelte'
             type="button"
             onclick={batchRebindPreset}
             disabled={bindingBatchBusy || !bindingBatchPresetId}
-            class="px-2.5 py-1 rounded-[8px] bg-brand-500 text-white text-xs font-medium disabled:opacity-50 hover:bg-primary-hover"
+            class="px-2.5 py-1 rounded-[9px] bg-brand-500 text-white text-xs font-medium disabled:opacity-50 hover:bg-primary-hover"
           >
             Rebind
           </button>
@@ -1508,7 +1508,7 @@ import JailbreakTester from './jailbreak/JailbreakTester.svelte'
             type="button"
             onclick={() => batchSetBindingsEnabled(true)}
             disabled={bindingBatchBusy}
-            class="px-2.5 py-1 rounded-[8px] border border-border-subtle text-text-main text-xs hover:bg-surface-2"
+            class="px-2.5 py-1 rounded-[9px] border border-border-subtle text-text-main text-xs hover:bg-surface-2"
           >
             Turn on
           </button>
@@ -1516,7 +1516,7 @@ import JailbreakTester from './jailbreak/JailbreakTester.svelte'
             type="button"
             onclick={() => batchSetBindingsEnabled(false)}
             disabled={bindingBatchBusy}
-            class="px-2.5 py-1 rounded-[8px] border border-border-subtle text-text-main text-xs hover:bg-surface-2"
+            class="px-2.5 py-1 rounded-[9px] border border-border-subtle text-text-main text-xs hover:bg-surface-2"
           >
             Turn off
           </button>
@@ -1642,12 +1642,12 @@ import JailbreakTester from './jailbreak/JailbreakTester.svelte'
 
     <div class="space-y-2 pt-3">
       {#each syncSources as src (src.id)}
-        <div class="flex flex-wrap items-center gap-3 rounded-[10px] border border-border-subtle bg-surface p-2.5">
+        <div class="flex flex-wrap items-center gap-3 rounded-[9px] border border-border-subtle bg-surface p-2.5">
           <span
             class="material-symbols-outlined text-[18px] {src.lastError
               ? 'text-error'
               : src.enabled
-                ? 'text-success'
+                ? 'text-success-text'
                 : 'text-text-subtle'}"
             >{src.lastError ? 'error' : src.enabled ? 'cloud_done' : 'pause_circle'}</span
           >
@@ -1687,7 +1687,7 @@ import JailbreakTester from './jailbreak/JailbreakTester.svelte'
     </div>
 
     {#if syncStatus}
-      <p class="pt-2 text-xs {syncStatusIsError ? 'text-error' : 'text-success'}">{syncStatus}</p>
+      <p class="pt-2 text-xs {syncStatusIsError ? 'text-error' : 'text-success-text'}">{syncStatus}</p>
     {/if}
 
     <form
@@ -1703,7 +1703,7 @@ import JailbreakTester from './jailbreak/JailbreakTester.svelte'
           type="text"
           bind:value={newSyncTarget}
           placeholder="decolua/9router or https://github.com/…/tree/main/prompts"
-          class="w-full px-3 py-2 rounded-[10px] bg-surface-2 border border-border-subtle text-text-main text-sm font-code outline-none focus:border-brand-500"
+          class="w-full px-3 py-2 rounded-[9px] bg-surface-2 border border-border-subtle text-text-main text-sm font-code outline-none focus:border-brand-500"
         />
       </label>
       <label class="w-32 space-y-1">
@@ -1712,7 +1712,7 @@ import JailbreakTester from './jailbreak/JailbreakTester.svelte'
           type="text"
           bind:value={newSyncRef}
           placeholder="main"
-          class="w-full px-3 py-2 rounded-[10px] bg-surface-2 border border-border-subtle text-text-main text-sm font-code outline-none focus:border-brand-500"
+          class="w-full px-3 py-2 rounded-[9px] bg-surface-2 border border-border-subtle text-text-main text-sm font-code outline-none focus:border-brand-500"
         />
       </label>
       <Button type="submit" size="sm" icon="add" disabled={syncSaving || !newSyncTarget.trim()}>
@@ -1742,7 +1742,7 @@ import JailbreakTester from './jailbreak/JailbreakTester.svelte'
           placeholder="providerx/deepseek-4-pro, or a combo name"
           aria-label="Model id to test"
           onkeydown={(e) => e.key === 'Enter' && runTestMatch()}
-          class="flex-1 min-w-[280px] px-3 py-2 rounded-[10px] bg-surface-2 border border-border-subtle text-sm text-text-main font-code placeholder:text-text-subtle"
+          class="flex-1 min-w-[280px] px-3 py-2 rounded-[9px] bg-surface-2 border border-border-subtle text-sm text-text-main font-code placeholder:text-text-subtle"
         />
         <Button variant="primary" size="md" onclick={runTestMatch} disabled={testMatchLoading}>
           {testMatchLoading ? 'Checking…' : 'Check'}
@@ -1751,13 +1751,13 @@ import JailbreakTester from './jailbreak/JailbreakTester.svelte'
       {#if testMatchError}<p class="text-xs text-error">{testMatchError}</p>{/if}
       {#if testMatchResult}
         <div
-          class="p-3 rounded-[10px] border space-y-1.5 {testMatchResult.injected
+          class="p-3 rounded-[9px] border space-y-1.5 {testMatchResult.injected
             ? 'border-success/40 bg-success/5'
             : 'border-border bg-surface-2'}"
         >
         <div class="flex items-center gap-2">
           <span
-            class="material-symbols-outlined text-[16px] {testMatchResult.injected ? 'text-success' : 'text-text-subtle'}"
+            class="material-symbols-outlined text-[16px] {testMatchResult.injected ? 'text-success-text' : 'text-text-subtle'}"
           >
             {testMatchResult.injected ? 'check_circle' : 'block'}
           </span>
@@ -1805,14 +1805,14 @@ import JailbreakTester from './jailbreak/JailbreakTester.svelte'
             {:else if previewData}
               <div class="space-y-2">
                 {#if previewData.prompt}
-                  <div class="p-3 rounded-[10px] bg-surface-2 border border-border-subtle">
+                  <div class="p-3 rounded-[9px] bg-surface-2 border border-border-subtle">
                     <div class="text-[10px] font-semibold uppercase text-text-subtle mb-1">
                       Injected system prompt {previewData.presetName ? `· ${previewData.presetName}` : ''}
                     </div>
                     <pre class="text-xs text-text-main font-code whitespace-pre-wrap break-all max-h-40 overflow-y-auto">{previewData.prompt}</pre>
                   </div>
                 {/if}
-                <div class="p-3 rounded-[10px] bg-surface-2 border border-border-subtle">
+                <div class="p-3 rounded-[9px] bg-surface-2 border border-border-subtle">
                   <div class="text-[10px] font-semibold uppercase text-text-subtle mb-1">
                     Final messages array
                   </div>
@@ -1853,7 +1853,7 @@ import JailbreakTester from './jailbreak/JailbreakTester.svelte'
           role="tab"
           aria-selected={presetModalTab === 'write'}
           onclick={() => (presetModalTab = 'write')}
-          class="flex items-center justify-center gap-1.5 rounded-[8px] border px-3 py-2 text-xs font-medium transition-colors {presetModalTab === 'write'
+          class="flex items-center justify-center gap-1.5 rounded-[9px] border px-3 py-2 text-xs font-medium transition-colors {presetModalTab === 'write'
             ? 'border-brand-500 bg-brand-500/10 text-text-main'
             : 'border-transparent text-text-muted hover:border-border hover:text-text-main'}"
         >
@@ -1865,7 +1865,7 @@ import JailbreakTester from './jailbreak/JailbreakTester.svelte'
           role="tab"
           aria-selected={presetModalTab === 'files'}
           onclick={() => (presetModalTab = 'files')}
-          class="flex items-center justify-center gap-1.5 rounded-[8px] border px-3 py-2 text-xs font-medium transition-colors {presetModalTab === 'files'
+          class="flex items-center justify-center gap-1.5 rounded-[9px] border px-3 py-2 text-xs font-medium transition-colors {presetModalTab === 'files'
             ? 'border-brand-500 bg-brand-500/10 text-text-main'
             : 'border-transparent text-text-muted hover:border-border hover:text-text-main'}"
         >
@@ -1877,7 +1877,7 @@ import JailbreakTester from './jailbreak/JailbreakTester.svelte'
           role="tab"
           aria-selected={presetModalTab === 'source'}
           onclick={() => (presetModalTab = 'source')}
-          class="flex items-center justify-center gap-1.5 rounded-[8px] border px-3 py-2 text-xs font-medium transition-colors {presetModalTab === 'source'
+          class="flex items-center justify-center gap-1.5 rounded-[9px] border px-3 py-2 text-xs font-medium transition-colors {presetModalTab === 'source'
             ? 'border-brand-500 bg-brand-500/10 text-text-main'
             : 'border-transparent text-text-muted hover:border-border hover:text-text-main'}"
         >
@@ -1895,7 +1895,7 @@ import JailbreakTester from './jailbreak/JailbreakTester.svelte'
           bind:value={presetForm.id}
           disabled={!!editingId}
           placeholder="expert-coder"
-          class="w-full px-3 py-2 rounded-[10px] bg-surface-2 border border-border-subtle text-text-main text-sm outline-none focus:border-brand-500 disabled:opacity-50"
+          class="w-full px-3 py-2 rounded-[9px] bg-surface-2 border border-border-subtle text-text-main text-sm outline-none focus:border-brand-500 disabled:opacity-50"
         />
         {#if editingId}
           <span class="text-[11px] text-text-subtle">
@@ -1909,7 +1909,7 @@ import JailbreakTester from './jailbreak/JailbreakTester.svelte'
           type="text"
           bind:value={presetForm.name}
           placeholder="Expert Coder"
-          class="w-full px-3 py-2 rounded-[10px] bg-surface-2 border border-border-subtle text-text-main text-sm outline-none focus:border-brand-500"
+          class="w-full px-3 py-2 rounded-[9px] bg-surface-2 border border-border-subtle text-text-main text-sm outline-none focus:border-brand-500"
         />
       </label>
       <label class="block space-y-1.5">
@@ -1918,7 +1918,7 @@ import JailbreakTester from './jailbreak/JailbreakTester.svelte'
           bind:value={presetForm.prompt}
           aria-label="Preset prompt"
           rows="6"
-          class="w-full px-3 py-2 rounded-[10px] bg-surface-2 border border-border-subtle text-text-main text-sm font-code outline-none focus:border-brand-500 resize-y"
+          class="w-full px-3 py-2 rounded-[9px] bg-surface-2 border border-border-subtle text-text-main text-sm font-code outline-none focus:border-brand-500 resize-y"
         ></textarea>
         <button
           type="button"
@@ -1928,7 +1928,7 @@ import JailbreakTester from './jailbreak/JailbreakTester.svelte'
           {promptPreviewOpen ? 'Hide preview' : 'Preview markdown'}
         </button>
         {#if promptPreviewOpen && presetForm.prompt.trim()}
-          <div class="mt-1 p-3 rounded-[10px] bg-surface-2 border border-border-subtle max-h-60 overflow-y-auto">
+          <div class="mt-1 p-3 rounded-[9px] bg-surface-2 border border-border-subtle max-h-60 overflow-y-auto">
             <div class="prose-jailbreak text-xs text-text-main leading-relaxed">
               {@html marked.parse(presetForm.prompt, { async: false }) as string}
             </div>
@@ -1942,7 +1942,7 @@ import JailbreakTester from './jailbreak/JailbreakTester.svelte'
             type="text"
             bind:value={presetForm.source}
             placeholder="expert.md"
-            class="w-full px-3 py-2 rounded-[10px] bg-surface-2 border border-border-subtle text-text-main text-sm outline-none focus:border-brand-500"
+            class="w-full px-3 py-2 rounded-[9px] bg-surface-2 border border-border-subtle text-text-main text-sm outline-none focus:border-brand-500"
           />
         </label>
         <label class="block space-y-1.5">
@@ -1952,7 +1952,7 @@ import JailbreakTester from './jailbreak/JailbreakTester.svelte'
             bind:value={presetForm.kind}
             list="jailbreak-kinds"
             placeholder="SOUL, PERSONA, AGENTS, LOAD…"
-            class="w-full px-3 py-2 rounded-[10px] bg-surface-2 border border-border-subtle text-text-main text-sm outline-none focus:border-brand-500"
+            class="w-full px-3 py-2 rounded-[9px] bg-surface-2 border border-border-subtle text-text-main text-sm outline-none focus:border-brand-500"
           />
         </label>
       </div>
@@ -2026,7 +2026,7 @@ import JailbreakTester from './jailbreak/JailbreakTester.svelte'
           <span class="font-code text-text-muted">LOAD.md</span>
         </div>
         <label
-          class="relative flex h-[calc(6*1.5rem+1rem+2px)] w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-[10px] border border-dashed border-border bg-surface-2 px-3 py-2 text-center transition-colors {dragging
+          class="relative flex h-[calc(6*1.5rem+1rem+2px)] w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-[9px] border border-dashed border-border bg-surface-2 px-3 py-2 text-center transition-colors {dragging
             ? 'border-brand-500 bg-brand-500/10'
             : 'hover:border-border'} {uploading ? 'opacity-50' : ''}"
         >
@@ -2051,7 +2051,7 @@ import JailbreakTester from './jailbreak/JailbreakTester.svelte'
           </span>
         </label>
         {#if pickedFiles.length > 0}
-          <ul class="divide-y divide-border rounded-[10px] border border-border-subtle">
+          <ul class="divide-y divide-border rounded-[9px] border border-border-subtle">
             {#each pickedFiles as file, index (file.name + '|' + file.size)}
               <li class="flex items-center gap-3 px-3 py-2">
                 <span class="material-symbols-outlined text-[16px] text-text-subtle shrink-0">description</span>
@@ -2092,7 +2092,7 @@ import JailbreakTester from './jailbreak/JailbreakTester.svelte'
           rows="6"
           placeholder={'owner/repo, owner/repo@branch\nhttps://github.com/owner/repo\nhttps://gitlab.com/owner/repo/-/raw/main/SOUL.md\nhttps://paste.example.com/abc123'}
           aria-label="Repositories or URLs to import, one per line"
-          class="w-full px-3 py-2 rounded-[10px] bg-surface-2 border border-border-subtle text-text-main text-sm font-code placeholder:text-text-subtle outline-none focus:border-brand-500 resize-y"
+          class="w-full px-3 py-2 rounded-[9px] bg-surface-2 border border-border-subtle text-text-main text-sm font-code placeholder:text-text-subtle outline-none focus:border-brand-500 resize-y"
         ></textarea>
         <div class="flex flex-wrap items-center justify-center gap-2">
           <input
@@ -2100,7 +2100,7 @@ import JailbreakTester from './jailbreak/JailbreakTester.svelte'
             bind:value={importFileName}
             placeholder={importNameSuggestion || 'my-prompt.md (optional)'}
             aria-label="Custom file name for imported preset"
-            class="w-[240px] px-3 py-2 rounded-[10px] bg-surface-2 border border-border-subtle text-sm text-text-main placeholder:text-text-subtle"
+            class="w-[240px] px-3 py-2 rounded-[9px] bg-surface-2 border border-border-subtle text-sm text-text-main placeholder:text-text-subtle"
           />
           <Button variant="primary" size="sm" class="min-w-[140px]" onclick={importFromGithub} disabled={importing}>
             {importing ? 'Importing…' : importUrls.length > 1 ? `Import ${importUrls.length} URLs` : 'Import'}
@@ -2127,7 +2127,7 @@ import JailbreakTester from './jailbreak/JailbreakTester.svelte'
           value="{importLogText}"
           rows="{Math.min(12, Math.max(4, importResult.imported.length + importResult.refused.length))}"
           aria-label="Import log"
-          class="w-full px-3 py-2 rounded-[10px] bg-surface-2 border border-border-subtle text-text-main text-[11px] font-code leading-relaxed outline-none resize-y"
+          class="w-full px-3 py-2 rounded-[9px] bg-surface-2 border border-border-subtle text-text-main text-[11px] font-code leading-relaxed outline-none resize-y"
         ></textarea>
       </div>
     {/if}
@@ -2155,7 +2155,7 @@ import JailbreakTester from './jailbreak/JailbreakTester.svelte'
         aria-selected={bindModalTab === 'single'}
         onclick={() => (bindModalTab = 'single')}
         class="flex-1 rounded-md px-3 py-1.5 text-xs font-medium transition-colors {bindModalTab === 'single'
-          ? 'bg-brand-500 text-white shadow-sm'
+          ? 'bg-brand-500'
           : 'text-text-muted hover:text-text-main'}"
       >
         Single
@@ -2166,7 +2166,7 @@ import JailbreakTester from './jailbreak/JailbreakTester.svelte'
         aria-selected={bindModalTab === 'many'}
         onclick={() => (bindModalTab = 'many')}
         class="flex-1 rounded-md px-3 py-1.5 text-xs font-medium transition-colors {bindModalTab === 'many'
-          ? 'bg-brand-500 text-white shadow-sm'
+          ? 'bg-brand-500'
           : 'text-text-muted hover:text-text-main'}"
       >
         Bulk
@@ -2189,7 +2189,7 @@ import JailbreakTester from './jailbreak/JailbreakTester.svelte'
             list="jailbreak-model-catalog"
             disabled={!!bindingEditId}
             placeholder="deepseek-v4-flash"
-            class="w-full px-3 py-2 rounded-[10px] bg-surface-2 border border-border-subtle text-text-main text-sm font-code outline-none focus:border-brand-500 disabled:opacity-50"
+            class="w-full px-3 py-2 rounded-[9px] bg-surface-2 border border-border-subtle text-text-main text-sm font-code outline-none focus:border-brand-500 disabled:opacity-50"
           />
         </label>
         <label class="block space-y-1.5">
@@ -2208,11 +2208,11 @@ import JailbreakTester from './jailbreak/JailbreakTester.svelte'
               }}
               placeholder="Search presets…"
               aria-label="Search presets"
-              class="w-full px-3 py-2 rounded-[10px] bg-surface-2 border border-border-subtle text-text-main text-sm placeholder:text-text-subtle outline-none focus:border-brand-500"
+              class="w-full px-3 py-2 rounded-[9px] bg-surface-2 border border-border-subtle text-text-main text-sm placeholder:text-text-subtle outline-none focus:border-brand-500"
             />
             {#if bindPresetDropdownOpen}
               <ul
-                class="absolute z-10 mt-1 w-full max-h-48 overflow-y-auto rounded-[10px] border border-border-subtle bg-surface shadow-lg divide-y divide-border"
+                class="absolute z-10 mt-1 w-full max-h-48 overflow-y-auto rounded-[9px] border border-border-subtle bg-surface shadow-lg divide-y divide-border"
               >
                 <li>
                   <button
@@ -2283,7 +2283,7 @@ import JailbreakTester from './jailbreak/JailbreakTester.svelte'
           bind:value={bulkArmSearch}
           placeholder="Filter models…  (/^deepseek for regex)"
           aria-label="Filter models"
-          class="w-full px-3 py-2 rounded-[10px] bg-surface-2 border border-border-subtle text-sm text-text-main font-code placeholder:text-text-subtle"
+          class="w-full px-3 py-2 rounded-[9px] bg-surface-2 border border-border-subtle text-sm text-text-main font-code placeholder:text-text-subtle"
         />
         <p class="text-[11px] text-text-subtle">
           Fuzzy by default: spacing and a one or two character slip still match, so
@@ -2329,7 +2329,7 @@ import JailbreakTester from './jailbreak/JailbreakTester.svelte'
             Select all matches
           </button>
         </div>
-        <ul class="divide-y divide-border rounded-[10px] border border-border-subtle overflow-y-auto max-h-[40vh]">
+        <ul class="divide-y divide-border rounded-[9px] border border-border-subtle overflow-y-auto max-h-[40vh]">
           {#each bulkArmFiltered as id (id)}
             <li>
               <label class="flex items-center gap-2 px-3 py-2 cursor-pointer hover:bg-surface-2">
@@ -2358,10 +2358,10 @@ import JailbreakTester from './jailbreak/JailbreakTester.svelte'
             placeholder="Search presets…"
             aria-label="Search presets"
             onfocus={() => (bulkArmPresetDropdownOpen = true)}
-            class="w-full px-3 py-2 rounded-[10px] bg-surface-2 border border-border-subtle text-sm text-text-main placeholder:text-text-subtle outline-none focus:border-brand-500"
+            class="w-full px-3 py-2 rounded-[9px] bg-surface-2 border border-border-subtle text-sm text-text-main placeholder:text-text-subtle outline-none focus:border-brand-500"
           />
           {#if bulkArmPresetDropdownOpen}
-            <ul class="absolute z-10 mt-1 w-full max-h-48 overflow-y-auto rounded-[10px] border border-border-subtle bg-surface shadow-lg divide-y divide-border">
+            <ul class="absolute z-10 mt-1 w-full max-h-48 overflow-y-auto rounded-[9px] border border-border-subtle bg-surface shadow-lg divide-y divide-border">
               <li>
                 <button
                   type="button"

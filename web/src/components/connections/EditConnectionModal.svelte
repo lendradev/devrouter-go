@@ -240,12 +240,12 @@
 
 <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
   <div
-    class="absolute inset-0 bg-black/50 backdrop-blur-[2px] fade-in"
+    class="absolute inset-0 bg-black/50 fade-in"
     onclick={onClose}
     role="presentation"
   ></div>
   <div
-    class="relative w-full bg-surface border border-border-subtle rounded-[14px] shadow-[var(--shadow-elev)] fade-in max-w-md p-6"
+    class="relative w-full bg-surface border border-border-subtle rounded-[15px] shadow-[var(--shadow-elev)] fade-in max-w-md p-6"
   >
     <div class="flex items-center justify-between pb-3 border-b border-border-subtle mb-4">
       <h2 class="text-lg font-semibold text-text-main">Edit Connection</h2>
@@ -295,19 +295,19 @@
               type="button"
               onclick={checkReplacementKey}
               disabled={!apiKey.trim() || isCheckingKey || isSaving}
-              class="shrink-0 px-2.5 py-1.5 text-xs font-semibold rounded-[8px] bg-surface-2 hover:bg-surface-3 text-text-main border border-border disabled:opacity-50 cursor-pointer"
+              class="shrink-0 px-2.5 py-1.5 text-xs font-semibold rounded-[9px] bg-surface-2 hover:bg-surface-3 text-text-main border border-border disabled:opacity-50 cursor-pointer"
             >
               {isCheckingKey ? 'Checking' : 'Check'}
             </button>
           </div>
           {#if keyCheck === 'valid'}
-            <p class="mt-1.5 text-xs text-emerald-600 dark:text-emerald-400">The provider accepted this key.</p>
+            <p class="mt-1.5 text-xs text-success-text ">The provider accepted this key.</p>
           {:else if keyCheck === 'unsupported'}
             <p class="mt-1.5 text-xs text-text-subtle">
               This provider has no key check, so the new key is saved unverified.
             </p>
           {:else if keyError}
-            <p class="mt-1.5 text-xs text-red-500">{keyError}</p>
+            <p class="mt-1.5 text-xs text-danger-text">{keyError}</p>
           {/if}
         </div>
       {/if}
@@ -366,7 +366,7 @@
       {/if}
 
       {#if testStatus}
-        <div class="text-xs {testStatus === 'ok' ? 'text-green-500' : 'text-red-500'}">
+        <div class="text-xs {testStatus === 'ok' ? 'text-success-text' : 'text-danger-text'}">
           {testStatus === 'ok' ? 'Connection valid!' : testError || 'Test failed'}
         </div>
       {/if}
@@ -376,7 +376,7 @@
           type="button"
           onclick={testConnection}
           disabled={isTesting}
-          class="px-3 py-1.5 text-xs font-semibold rounded-[8px] bg-surface-2 hover:bg-surface-3 text-text-main border border-border flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+          class="px-3 py-1.5 text-xs font-semibold rounded-[9px] bg-surface-2 hover:bg-surface-3 text-text-main border border-border flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
         >
           {#if testSpinner}
             <span class="material-symbols-outlined text-sm {isTesting ? 'animate-spin' : ''}">
@@ -390,7 +390,7 @@
           <button
             type="button"
             onclick={onClose}
-            class="px-3 py-1.5 text-xs font-semibold rounded-[8px] bg-surface-2 hover:bg-surface-3 text-text-main border border-border cursor-pointer"
+            class="px-3 py-1.5 text-xs font-semibold rounded-[9px] bg-surface-2 hover:bg-surface-3 text-text-main border border-border cursor-pointer"
           >
             Cancel
           </button>
@@ -398,7 +398,7 @@
             type="button"
             onclick={save}
             disabled={isSaving}
-            class="px-3 py-1.5 text-xs font-semibold rounded-[8px] bg-brand-500 hover:bg-brand-600 text-white shadow-sm disabled:opacity-50 cursor-pointer"
+            class="px-3 py-1.5 text-xs font-semibold rounded-[9px] bg-brand-500 disabled:opacity-50 cursor-pointer"
           >
             {isSaving ? 'Saving...' : 'Save'}
           </button>

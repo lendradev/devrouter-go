@@ -417,7 +417,7 @@
                 <button
                   type="button"
                   onclick={() => (endpointChoice = { ...endpointChoice, [link.prov]: 'stored' })}
-                  class="rounded-[8px] border px-2 py-1 text-[11px] font-medium transition-colors cursor-pointer {(endpointChoice[link.prov] ?? 'link') === 'stored'
+                  class="rounded-[9px] border px-2 py-1 text-[11px] font-medium transition-colors cursor-pointer {(endpointChoice[link.prov] ?? 'link') === 'stored'
                     ? 'border-brand-500 bg-brand-500/10 text-brand-500'
                     : 'border-border bg-surface-2 text-text-muted'}"
                 >
@@ -426,7 +426,7 @@
                 <button
                   type="button"
                   onclick={() => (endpointChoice = { ...endpointChoice, [link.prov]: 'link' })}
-                  class="rounded-[8px] border px-2 py-1 text-[11px] font-medium transition-colors cursor-pointer {(endpointChoice[link.prov] ?? 'link') === 'link'
+                  class="rounded-[9px] border px-2 py-1 text-[11px] font-medium transition-colors cursor-pointer {(endpointChoice[link.prov] ?? 'link') === 'link'
                     ? 'border-brand-500 bg-brand-500/10 text-brand-500'
                     : 'border-border bg-surface-2 text-text-muted'}"
                 >
@@ -443,14 +443,14 @@
                 <input
                   bind:value={form.baseURL}
                   placeholder="https://api.example.com/v1"
-                  class="rounded-[8px] border border-transparent bg-surface-2 px-2 py-1.5 font-mono text-xs text-text-main placeholder:text-text-muted/70 focus:border-brand-500/40 focus:outline-none"
+                  class="rounded-[9px] border border-transparent bg-surface-2 px-2 py-1.5 font-mono text-xs text-text-main placeholder:text-text-muted/70 focus:border-brand-500/40 focus:outline-none"
                 />
               </label>
               <label class="flex flex-col gap-1">
                 <span class="text-xs text-text-muted">Prefix</span>
                 <input
                   bind:value={form.prefix}
-                  class="rounded-[8px] border border-transparent bg-surface-2 px-2 py-1.5 font-mono text-xs text-text-main focus:border-brand-500/40 focus:outline-none"
+                  class="rounded-[9px] border border-transparent bg-surface-2 px-2 py-1.5 font-mono text-xs text-text-main focus:border-brand-500/40 focus:outline-none"
                 />
               </label>
               <label class="flex flex-col gap-1 sm:col-span-2">
@@ -459,7 +459,7 @@
                   <input
                     type={form.revealed ? 'text' : 'password'}
                     bind:value={form.apiKey}
-                    class="min-w-0 flex-1 rounded-[8px] border border-transparent bg-surface-2 px-2 py-1.5 font-mono text-xs text-text-main focus:border-brand-500/40 focus:outline-none"
+                    class="min-w-0 flex-1 rounded-[9px] border border-transparent bg-surface-2 px-2 py-1.5 font-mono text-xs text-text-main focus:border-brand-500/40 focus:outline-none"
                   />
                   <button
                     type="button"
@@ -475,7 +475,7 @@
                 <span class="text-xs text-text-muted">Connection name</span>
                 <input
                   bind:value={form.name}
-                  class="rounded-[8px] border border-transparent bg-surface-2 px-2 py-1.5 text-xs text-text-main focus:border-brand-500/40 focus:outline-none"
+                  class="rounded-[9px] border border-transparent bg-surface-2 px-2 py-1.5 text-xs text-text-main focus:border-brand-500/40 focus:outline-none"
                 />
               </label>
             </div>
@@ -488,7 +488,7 @@
                   <button
                     type="button"
                     onclick={() => (form.modelMode = opt.v as typeof form.modelMode)}
-                    class="rounded-[8px] border px-2 py-1 text-[11px] font-medium transition-colors cursor-pointer {form.modelMode === opt.v
+                    class="rounded-[9px] border px-2 py-1 text-[11px] font-medium transition-colors cursor-pointer {form.modelMode === opt.v
                       ? 'border-brand-500 bg-brand-500/10 text-brand-500'
                       : 'border-border bg-surface-2 text-text-muted hover:text-text-main'}"
                   >
@@ -505,7 +505,7 @@
                 <textarea
                   bind:value={form.modelIDs}
                   rows={3}
-                  class="w-full rounded-[8px] border border-transparent bg-surface-2 px-2 py-1.5 font-mono text-xs text-text-main focus:border-brand-500/40 focus:outline-none"
+                  class="w-full rounded-[9px] border border-transparent bg-surface-2 px-2 py-1.5 font-mono text-xs text-text-main focus:border-brand-500/40 focus:outline-none"
                 ></textarea>
               {/if}
             </div>
@@ -532,7 +532,7 @@
                 {validateState[link.prov] === 'checking' ? 'Checking…' : 'Validate'}
               </Button>
               {#if validateState[link.prov] === 'valid'}
-                <span class="text-xs text-success">Endpoint and key accepted</span>
+                <span class="text-xs text-success-text">Endpoint and key accepted</span>
               {:else if validateState[link.prov] === 'invalid'}
                 <span class="text-xs text-error">{validateError[link.prov] || 'Rejected'}</span>
               {/if}

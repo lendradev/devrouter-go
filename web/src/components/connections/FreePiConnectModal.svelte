@@ -280,7 +280,7 @@
       </div>
 
       {#if error}
-        <div class="mb-3 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-400">
+        <div class="mb-3 rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-xs text-danger-text">
           {error}
         </div>
       {/if}
@@ -356,7 +356,7 @@
           </a>
           <p class="flex items-center gap-2 text-xs text-text-muted">
             <span class="material-symbols-outlined animate-spin text-[16px]" aria-hidden="true">progress_activity</span>
-            Waiting for authorisation… {#if waitedSeconds > 45}<span class="text-amber-500">({waitedSeconds}s — make sure you approved code {userCode}, not an earlier one)</span>{/if}
+            Waiting for authorisation… {#if waitedSeconds > 45}<span class="text-warning-text">({waitedSeconds}s — make sure you approved code {userCode}, not an earlier one)</span>{/if}
           </p>
           <div class="flex justify-end">
             <button
@@ -371,7 +371,7 @@
       {:else}
         <div class="space-y-3">
           <p class="flex items-center gap-2 text-sm font-medium text-text-main">
-            <span class="material-symbols-outlined text-[18px] text-emerald-500" aria-hidden="true">check_circle</span>
+            <span class="material-symbols-outlined text-[18px] text-success-text" aria-hidden="true">check_circle</span>
             Connected
           </p>
           <p class="text-xs text-text-muted">

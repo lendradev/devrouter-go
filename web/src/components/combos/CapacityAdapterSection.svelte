@@ -94,12 +94,12 @@
                     <span>{model}</span>
                     {#if vcaps.vision}
                       <span class="inline-flex shrink-0" title="Vision — Supports image input">
-                        <Eye class="w-3 h-3 text-blue-500" />
+                        <Eye class="w-3 h-3 text-info-text" />
                       </span>
                     {/if}
                     {#if vcaps.reasoning}
                       <span class="inline-flex shrink-0" title="Reasoning — Supports reasoning / thinking">
-                        <Brain class="w-3 h-3 text-amber-500" />
+                        <Brain class="w-3 h-3 text-warning-text" />
                       </span>
                     {/if}
                     <button
@@ -128,7 +128,7 @@
                     <button
                       type="button"
                       onclick={() => removeAdapterModel('vision', idx)}
-                      class="leading-none opacity-0 group-hover/chip:opacity-100 text-text-muted hover:text-red-500 cursor-pointer"
+                      class="leading-none opacity-0 group-hover/chip:opacity-100 text-text-muted hover:text-danger-text cursor-pointer"
                       title="Remove model"
                     >
                       <X class="w-3 h-3" />
@@ -219,7 +219,7 @@
                     <button
                       type="button"
                       onclick={() => removeAdapterModel('audioInput', idx)}
-                      class="leading-none opacity-0 group-hover/chip:opacity-100 text-text-muted hover:text-red-500 cursor-pointer"
+                      class="leading-none opacity-0 group-hover/chip:opacity-100 text-text-muted hover:text-danger-text cursor-pointer"
                       title="Remove model"
                     >
                       <X class="w-3 h-3" />

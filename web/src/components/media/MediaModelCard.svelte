@@ -56,7 +56,7 @@
         class="p-1.5 rounded-md border border-border hover:bg-surface-2 text-text-muted hover:text-text-main transition-colors cursor-pointer"
       >
         {#if isCopied}
-          <Check class="w-3.5 h-3.5 text-success" />
+          <Check class="w-3.5 h-3.5 text-success-text" />
         {:else}
           <Copy class="w-3.5 h-3.5" />
         {/if}

@@ -95,17 +95,17 @@
       <div class="space-y-3">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2">
-            <Database class="w-4 h-4 text-success" />
+            <Database class="w-4 h-4 text-success-text" />
             <h3 class="font-headline text-sm font-bold text-text-main">Runtime Storage</h3>
           </div>
-          <span class="font-code text-[10px] text-success bg-success/10 px-2 py-0.5 rounded border border-success/20">
+          <span class="font-code text-[10px] text-success-text bg-success/10 px-2 py-0.5 rounded border border-success/20">
             Server managed
           </span>
         </div>
 
         <div class="p-3 rounded-lg bg-bg border border-border space-y-1 font-code text-xs">
           <div class="text-[10px] text-text-muted uppercase">Default Database Location</div>
-          <div class="text-info font-semibold">~/.9router/db/data.sqlite</div>
+          <div class="text-info-text font-semibold">~/.9router/db/data.sqlite</div>
           <div class="text-[10px] text-text-subtle pt-1">SQLite WAL • Configurable with DB_PATH or DATA_DIR</div>
           <div class="text-[10px] text-text-subtle pt-1">No automatic versioned schema migration; initialize a fresh database from a compatible upstream schema.</div>
         </div>
@@ -116,7 +116,7 @@
           type="button"
           class="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg bg-surface-2 hover:bg-surface-3 text-text-main font-body text-xs font-semibold border border-border transition cursor-pointer"
         >
-          <Download class="w-3.5 h-3.5 text-info" />
+          <Download class="w-3.5 h-3.5 text-info-text" />
           <span>Download Backup</span>
         </button>
 
@@ -137,7 +137,7 @@
           <Zap class="w-4 h-4 text-brand-500" />
           <h3 class="font-headline text-sm font-bold text-text-main">Routing Strategy & Token Saver</h3>
         </div>
-        <span class="font-code text-[10px] text-info bg-info/10 px-2 py-0.5 rounded border border-info/20">
+        <span class="font-code text-[10px] text-info-text bg-info/10 px-2 py-0.5 rounded border border-info/20">
           Active Engine
         </span>
       </div>
@@ -148,7 +148,7 @@
           <div>
             <div class="font-bold text-text-main flex items-center gap-1.5">
               <span>RTK Compression</span>
-              <span class="text-[9px] px-1.5 py-0.2 rounded bg-success/15 text-success font-code">60-80% Savings</span>
+              <span class="text-[9px] px-1.5 py-0.2 rounded bg-success/15 text-success-text font-code">60-80% Savings</span>
             </div>
             <div class="text-[11px] text-text-muted">Filters repetitive CLI, build, and git output</div>
           </div>
@@ -211,7 +211,7 @@
     <div class="p-6 rounded-xl bg-surface border border-border space-y-4 shadow-xl">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
-          <Shield class="w-4 h-4 text-info" />
+          <Shield class="w-4 h-4 text-info-text" />
           <h3 class="font-headline text-sm font-bold text-text-main">Security & Master Access</h3>
         </div>
         <div class="flex items-center gap-2 font-code text-xs">
@@ -226,7 +226,7 @@
       </div>
 
       <p class="font-body text-xs text-text-muted">
-        When enabled, client requests to <code class="font-code text-info">/v1/chat/completions</code> must provide a valid Bearer token from the CLI & Remote Access table.
+        When enabled, client requests to <code class="font-code text-info-text">/v1/chat/completions</code> must provide a valid Bearer token from the CLI & Remote Access table.
       </p>
     </div>
 
@@ -260,9 +260,9 @@
           class="px-4 py-2 rounded-lg bg-surface-2 hover:bg-surface-3 text-text-main font-body text-xs font-bold flex items-center gap-1.5 transition cursor-pointer border border-border"
         >
           {#if isResetting}
-            <Loader2 class="w-3.5 h-3.5 animate-spin text-info" />
+            <Loader2 class="w-3.5 h-3.5 animate-spin text-info-text" />
           {:else}
-            <Check class="w-3.5 h-3.5 text-success" />
+            <Check class="w-3.5 h-3.5 text-success-text" />
           {/if}
           <span>Reset Cooldown</span>
         </button>

@@ -32,7 +32,7 @@
     {#if parsed.isRegex}
       <span class="text-[10px] px-1 py-0.2 rounded bg-brand-500/10 text-brand-500 font-mono font-medium">regex</span>
     {:else if parsed.negativeTerms.length > 0}
-      <span class="text-[10px] px-1 py-0.2 rounded bg-amber-500/10 text-amber-500 font-mono font-medium">!exclude</span>
+      <span class="text-[10px] px-1 py-0.2 rounded bg-warning/10 text-warning-text font-mono font-medium">!exclude</span>
     {/if}
     {#if value}
       <button

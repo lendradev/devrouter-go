@@ -87,24 +87,24 @@
     }
     if (remaining > 70) {
       return {
-        text: 'text-green-600 dark:text-green-400',
-        bg: 'bg-green-500',
-        bgLight: 'bg-green-500/10',
+        text: 'text-success-text',
+        bg: 'bg-success',
+        bgLight: 'bg-success/10',
         emoji: '🟢',
       }
     }
     if (remaining >= 30) {
       return {
-        text: 'text-yellow-600 dark:text-yellow-400',
-        bg: 'bg-yellow-500',
-        bgLight: 'bg-yellow-500/10',
+        text: 'text-warning-text',
+        bg: 'bg-warning',
+        bgLight: 'bg-warning/10',
         emoji: '🟡',
       }
     }
     return {
-      text: 'text-red-600 dark:text-red-400',
-      bg: 'bg-red-500',
-      bgLight: 'bg-red-500/10',
+      text: 'text-danger-text',
+      bg: 'bg-danger',
+      bgLight: 'bg-danger/10',
       emoji: '🔴',
     }
   }
@@ -143,9 +143,9 @@
         {@const isUnknown = quota.remainingPct === null}
         {@const colors = isCreditBalance
           ? {
-              text: 'text-blue-600 dark:text-blue-400',
-              bg: 'bg-blue-500',
-              bgLight: 'bg-blue-500/10',
+              text: 'text-info-text',
+              bg: 'bg-info',
+              bgLight: 'bg-info/10',
               emoji: '💰',
             }
           : colorClassesFor((quota.colorPercentage as number | undefined) ?? quota.remainingPct)}
@@ -202,9 +202,9 @@
               </span>
               <span
                 class="font-medium shrink-0 {isUnlimited
-                  ? 'text-green-600 dark:text-green-400'
+                  ? 'text-success-text'
                   : isCreditBalance
-                    ? 'text-blue-600 dark:text-blue-400'
+                    ? 'text-info-text'
                     : colors.text}"
               >
                 {isUnlimited ? 'Unlimited' : isCreditBalance ? '' : isUnknown ? '—' : `${quota.remainingPct}%`}

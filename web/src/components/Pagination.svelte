@@ -22,7 +22,7 @@
       onclick={() => onPage(Math.max(1, page - 1))}
       disabled={page <= 1}
       aria-label="Previous page"
-      class="px-3 py-1.5 rounded-[8px] bg-surface-3 border border-border-subtle text-text-main text-sm font-medium disabled:opacity-40 hover:bg-brand-500 hover:text-white transition-colors"
+      class="px-3 py-1.5 rounded-[9px] bg-surface-3 border border-border-subtle text-text-main text-sm font-medium disabled:opacity-40 hover:bg-brand-500 hover:text-white transition-colors"
     >
       ‹
     </button>
@@ -31,7 +31,7 @@
       onclick={() => onPage(Math.min(pageCount, page + 1))}
       disabled={page >= pageCount}
       aria-label="Next page"
-      class="px-3 py-1.5 rounded-[8px] bg-surface-3 border border-border-subtle text-text-main text-sm font-medium disabled:opacity-40 hover:bg-brand-500 hover:text-white transition-colors"
+      class="px-3 py-1.5 rounded-[9px] bg-surface-3 border border-border-subtle text-text-main text-sm font-medium disabled:opacity-40 hover:bg-brand-500 hover:text-white transition-colors"
     >
       ›
     </button>

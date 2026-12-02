@@ -83,7 +83,7 @@
 
 <Card>
   <div class="flex items-center gap-3 mb-4">
-    <div class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-green-500/10 text-green-500">
+    <div class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-success/10 text-success-text">
       <span class="material-symbols-outlined text-[20px]">lock_open</span>
     </div>
     <div class="flex-1">

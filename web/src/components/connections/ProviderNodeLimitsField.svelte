@@ -166,14 +166,14 @@
           {/if}
         </div>
         {#if usage.expired}
-          <p class="text-xs text-red-500">The contract has ended, so this node is skipped until the date is moved forward.</p>
+          <p class="text-xs text-danger-text">The contract has ended, so this node is skipped until the date is moved forward.</p>
         {:else if usage.tokenQuota > 0 && usage.usedTokens >= usage.tokenQuota}
-          <p class="text-xs text-red-500">The lifetime quota is spent; requests to this node answer 403.</p>
+          <p class="text-xs text-danger-text">The lifetime quota is spent; requests to this node answer 403.</p>
         {/if}
       {/if}
 
       {#if resetError}
-        <p class="text-xs text-red-500" role="alert">{resetError}</p>
+        <p class="text-xs text-danger-text" role="alert">{resetError}</p>
       {/if}
     </div>
   {/if}

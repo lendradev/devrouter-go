@@ -1335,7 +1335,7 @@
   <!-- Expiring-first notice -->
   {#if expiringFirst}
     <div
-      class="rounded-xl border border-amber-500/20 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300"
+      class="rounded-xl border border-warning/20 bg-warning/10 px-3 py-2 text-xs text-warning-text "
     >
       Expiring-first currently reorders accounts inside the current page. Cross-page ordering still
       follows backend pagination.
@@ -1409,7 +1409,7 @@
         {@const hiddenQuotaRows = getHiddenQuotaRows(conn.provider, rawQuotas, quotaVisibility)}
 
         <div
-          class="flex min-w-0 flex-col overflow-hidden rounded-[14px] border border-border-subtle bg-surface shadow-[var(--shadow-soft)] {isActive
+          class="flex min-w-0 flex-col overflow-hidden rounded-[12px] border border-border-subtle bg-surface shadow-[var(--shadow-soft)] {isActive
             ? ''
             : 'opacity-60'}"
         >
@@ -1492,7 +1492,7 @@
                         {kiroMethodLabel(conn)}
                       </span>
                       {#if kiroRegion(conn)}
-                        <span class="rounded-full bg-blue-500/10 px-2 py-0.5 text-[10px] font-semibold text-blue-600 dark:text-blue-400">
+                        <span class="rounded-full bg-info/10 px-2 py-0.5 text-[10px] font-semibold text-info-text ">
                           {kiroRegion(conn)}
                         </span>
                       {/if}
@@ -1500,11 +1500,11 @@
                         class="rounded-full px-2 py-0.5 text-[10px] font-semibold {!isActive
                           ? 'bg-surface-3 text-text-muted'
                           : conn.testStatus === 'active' || conn.testStatus === 'success'
-                            ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                            ? 'bg-success/10 text-success-text'
                             : conn.testStatus === 'error' ||
                                 conn.testStatus === 'expired' ||
                                 conn.testStatus === 'unavailable'
-                              ? 'bg-red-500/10 text-red-600 dark:text-red-400'
+                              ? 'bg-danger/10 text-danger-text'
                               : 'bg-surface-3 text-text-muted'}"
                       >
                         {!isActive ? 'disabled' : conn.testStatus || 'unknown'}
@@ -1583,7 +1583,7 @@
                     class="flex h-11 sm:h-8 min-w-10 items-center justify-center gap-1 rounded-lg border px-2 text-[11px] font-medium tabular-nums transition-colors disabled:cursor-not-allowed disabled:opacity-60 {ci && (ci.outcome === 'claimed' || ci.outcome === 'done')
                       ? 'border-primary/30 bg-primary/5 text-primary hover:bg-primary/10'
                       : ci && ci.outcome === 'failed'
-                        ? 'border-red-500/30 bg-red-500/5 text-red-600 dark:text-red-400'
+                        ? 'border-danger/30 bg-danger/5 text-danger-text'
                         : 'border-border-subtle bg-surface-2 text-text-muted'}"
                   >
                     <span class="material-symbols-outlined text-[15px] {ciBusy ? 'animate-spin' : ''}">
@@ -1659,7 +1659,7 @@
                   disabled={rowBusy}
                   aria-label="Delete connection"
                   title="Delete connection"
-                  class="tap-target flex h-11 sm:h-8 w-8 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-red-500/10 hover:text-red-500 disabled:opacity-50 cursor-pointer"
+                  class="tap-target flex h-11 sm:h-8 w-8 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-danger/10 hover:text-danger-text disabled:opacity-50 cursor-pointer"
                 >
                   <span
                     class="material-symbols-outlined text-[18px] {deletingId === conn.id
@@ -1852,11 +1852,11 @@
 {#if resetCreditConn}
   <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
     <div
-      class="absolute inset-0 bg-black/50 backdrop-blur-[2px]"
+      class="absolute inset-0 bg-black/50"
       onclick={closeResetCredits}
       role="presentation"
     ></div>
-    <div class="relative w-full max-w-md bg-surface border border-border-subtle rounded-[14px] shadow-[var(--shadow-elev)] p-6">
+    <div class="relative w-full max-w-md bg-surface border border-border-subtle rounded-[12px] shadow-[var(--shadow-elev)] p-6">
       <div class="flex items-center justify-between pb-3 border-b border-border-subtle mb-4">
         <h2 class="text-lg font-semibold text-text-main">Redeem a {resetCreditConn?.provider === 'claude' ? 'Claude' : 'Codex'} reset credit</h2>
         <button
@@ -1871,9 +1871,9 @@
       </div>
 
       {#if resetCreditConfirming && resetCreditPending}
-        <div class="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4">
+        <div class="rounded-lg border border-warning/30 bg-warning/10 p-4">
           <div class="flex items-start gap-3">
-            <span class="material-symbols-outlined text-amber-500">warning</span>
+            <span class="material-symbols-outlined text-warning-text">warning</span>
             <div class="min-w-0">
               <p class="font-semibold text-text-main">Redeem this reset credit?</p>
               <p class="mt-1 text-sm text-text-muted">{getResetCreditConfirmation(resetCreditPending)}</p>
@@ -1889,7 +1889,7 @@
           {/if}
         </div>
         {#if resetCreditError}
-          <p class="mt-3 text-xs text-red-500">{resetCreditError}</p>
+          <p class="mt-3 text-xs text-danger-text">{resetCreditError}</p>
         {/if}
       {:else}
       <p class="text-xs text-text-muted mb-4">
@@ -1900,7 +1900,7 @@
       {#if resetCreditLoading}
         <p class="text-sm text-text-muted py-4 text-center">Loading reset credits…</p>
       {:else if resetCreditError && resetCreditList.length === 0}
-        <p class="text-sm text-red-500 py-4 text-center">{resetCreditError}</p>
+        <p class="text-sm text-danger-text py-4 text-center">{resetCreditError}</p>
       {:else if resetCreditList.length === 0 && resetCreditCount > 0}
         <p class="text-sm text-text-muted py-4 text-center">
           Credit details are currently unavailable. Refresh and try again.
@@ -1947,7 +1947,7 @@
         </div>
 
         {#if resetCreditError}
-          <p class="mt-3 text-xs text-red-500">{resetCreditError}</p>
+          <p class="mt-3 text-xs text-danger-text">{resetCreditError}</p>
         {/if}
       {/if}
       {/if}
@@ -1988,11 +1988,11 @@
 {#if glmResetCardConn}
   <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
     <div
-      class="absolute inset-0 bg-black/50 backdrop-blur-[2px]"
+      class="absolute inset-0 bg-black/50"
       onclick={closeGlmResetCards}
       role="presentation"
     ></div>
-    <div class="relative w-full max-w-md bg-surface border border-border-subtle rounded-[14px] shadow-[var(--shadow-elev)] p-6">
+    <div class="relative w-full max-w-md bg-surface border border-border-subtle rounded-[12px] shadow-[var(--shadow-elev)] p-6">
       <div class="flex items-center justify-between pb-3 border-b border-border-subtle mb-4">
         <h2 class="text-lg font-semibold text-text-main">Redeem a GLM reset card</h2>
         <button
@@ -2007,9 +2007,9 @@
       </div>
 
       {#if glmResetCardConfirming && glmResetCardPending}
-        <div class="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4">
+        <div class="rounded-lg border border-warning/30 bg-warning/10 p-4">
           <div class="flex items-start gap-3">
-            <span class="material-symbols-outlined text-amber-500">warning</span>
+            <span class="material-symbols-outlined text-warning-text">warning</span>
             <div class="min-w-0">
               <p class="font-semibold text-text-main">Redeem this reset card?</p>
               <p class="mt-1 text-sm text-text-muted">
@@ -2027,7 +2027,7 @@
           </p>
         </div>
         {#if glmResetCardError}
-          <p class="mt-3 text-xs text-red-500">{glmResetCardError}</p>
+          <p class="mt-3 text-xs text-danger-text">{glmResetCardError}</p>
         {/if}
       {:else}
       <p class="text-xs text-text-muted mb-4">
@@ -2038,7 +2038,7 @@
       {#if glmResetCardLoading}
         <p class="text-sm text-text-muted py-4 text-center">Loading reset cards…</p>
       {:else if glmResetCardError && glmResetCardList.length === 0}
-        <p class="text-sm text-red-500 py-4 text-center">{glmResetCardError}</p>
+        <p class="text-sm text-danger-text py-4 text-center">{glmResetCardError}</p>
       {:else if glmResetCardList.length === 0 && glmResetCardCount > 0}
         <p class="text-sm text-text-muted py-4 text-center">
           Card details are currently unavailable. Refresh and try again.
@@ -2078,7 +2078,7 @@
         </div>
 
         {#if glmResetCardError}
-          <p class="mt-3 text-xs text-red-500">{glmResetCardError}</p>
+          <p class="mt-3 text-xs text-danger-text">{glmResetCardError}</p>
         {/if}
       {/if}
       {/if}

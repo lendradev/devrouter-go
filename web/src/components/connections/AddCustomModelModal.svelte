@@ -260,7 +260,7 @@
           </div>
         {/if}
         {#if plan.invalid.length > 0}
-          <ul class="text-xs text-red-500 mt-1 space-y-0.5">
+          <ul class="text-xs text-danger-text mt-1 space-y-0.5">
             {#each plan.invalid as id (id)}
               <li><code class="font-mono">{id}</code> — not a usable id (pipe, quotes or angle brackets)</li>
             {/each}
@@ -275,7 +275,7 @@
     </div>
 
     {#if bulkResult}
-      <div class="text-sm font-medium {bulkResult.skipped.length > 0 ? 'text-yellow-400' : 'text-green-400'}">
+      <div class="text-sm font-medium {bulkResult.skipped.length > 0 ? 'text-warning-text' : 'text-success-text'}">
         ✓ {summarizeBulkModels(plan, bulkResult.added.length)}
       </div>
       {#if bulkResult.skipped.length > 0}
@@ -290,7 +290,7 @@
       {/if}
     {/if}
     {#if bulkError}
-      <p class="text-xs text-red-600 dark:text-red-400" role="alert">{bulkError}</p>
+      <p class="text-xs text-danger-text " role="alert">{bulkError}</p>
     {/if}
 
     {#if modelType === 'llm'}
@@ -355,7 +355,7 @@
           value. Leave blank to keep the default.
         </p>
         {#if limitsError}
-          <p id="add-custom-model-limits-error" class="text-xs text-red-600 dark:text-red-400 mt-1" role="alert">
+          <p id="add-custom-model-limits-error" class="text-xs text-danger-text  mt-1" role="alert">
             {limitsError}
           </p>
         {/if}
@@ -367,13 +367,13 @@
     {/if}
 
     {#if testStatus === 'ok'}
-      <div class="flex items-center gap-2 text-sm text-green-600">
+      <div class="flex items-center gap-2 text-sm text-success-text">
         <span class="material-symbols-outlined text-base">check_circle</span>
         Model is reachable
       </div>
     {/if}
     {#if testStatus === 'error'}
-      <div class="flex items-start gap-2 text-sm text-red-500">
+      <div class="flex items-start gap-2 text-sm text-danger-text">
         <span class="material-symbols-outlined text-base shrink-0">cancel</span>
         <span>{testError || 'Model not reachable'}</span>
       </div>

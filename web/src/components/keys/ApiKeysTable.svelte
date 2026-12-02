@@ -605,7 +605,7 @@
           : 'border-border bg-surface-2/60 hover:bg-surface-2'}"
       >
         <span class="block text-[11px] text-text-muted">Unused</span>
-        <span class="mt-0.5 block text-sm font-semibold font-mono {unusedCount > 0 ? 'text-warning' : 'text-text-subtle'}">
+        <span class="mt-0.5 block text-sm font-semibold font-mono {unusedCount > 0 ? 'text-warning-text' : 'text-text-subtle'}">
           {unusedCount}
         </span>
       </button>
@@ -695,7 +695,7 @@
             type="button"
             disabled={isBatchBusy(batchBusy, selectedIds)}
             onclick={() => runBatchAction('enabled', (id) => api.setApiKeyActive(id, true))}
-            class="flex items-center gap-1 rounded-lg border border-emerald-500/30 px-2.5 py-2 sm:py-1 text-[11px] text-emerald-600 transition-colors hover:bg-emerald-500/10 disabled:opacity-50 dark:text-emerald-400"
+            class="flex items-center gap-1 rounded-lg border border-success/30 px-2.5 py-2 sm:py-1 text-[11px] text-success-text transition-colors hover:bg-success/10 disabled:opacity-50 "
           >
             <span class="material-symbols-outlined text-[14px]">check_circle</span>
             Enable
@@ -704,7 +704,7 @@
             type="button"
             disabled={isBatchBusy(batchBusy, selectedIds)}
             onclick={() => runBatchAction('paused', (id) => api.setApiKeyActive(id, false))}
-            class="flex items-center gap-1 rounded-lg border border-amber-500/30 px-2.5 py-2 sm:py-1 text-[11px] text-amber-600 transition-colors hover:bg-amber-500/10 disabled:opacity-50 dark:text-amber-400"
+            class="flex items-center gap-1 rounded-lg border border-warning/30 px-2.5 py-2 sm:py-1 text-[11px] text-warning-text transition-colors hover:bg-warning/10 disabled:opacity-50 "
           >
             <span class="material-symbols-outlined text-[14px]">pause</span>
             Pause
@@ -713,7 +713,7 @@
             type="button"
             disabled={isBatchBusy(batchBusy, selectedIds)}
             onclick={batchDelete}
-            class="flex items-center gap-1 rounded-lg border border-red-500/30 px-2.5 py-2 sm:py-1 text-[11px] text-red-500 transition-colors hover:bg-red-500/10 disabled:opacity-50"
+            class="flex items-center gap-1 rounded-lg border border-danger/30 px-2.5 py-2 sm:py-1 text-[11px] text-danger-text transition-colors hover:bg-danger/10 disabled:opacity-50"
           >
             <Trash2 class="w-3 h-3" />
             Delete
@@ -856,7 +856,7 @@
           title="Copy key"
         >
           {#if copiedId === k.id}
-            <Check class="w-3.5 h-3.5 text-success" />
+            <Check class="w-3.5 h-3.5 text-success-text" />
           {:else}
             <Copy class="w-3.5 h-3.5" />
           {/if}
@@ -872,8 +872,8 @@
           {#each badges as badge (badge.label)}
             <span
               class="px-1.5 py-0.5 rounded text-[10px] border {badge.tone === 'danger'
-                ? 'bg-danger/10 text-danger border-danger/20'
-                : 'bg-info/10 text-info border-info/20'}"
+                ? 'bg-danger/10 text-danger-text border-danger/20'
+                : 'bg-info/10 text-info-text border-info/20'}"
             >
               {badge.label}
             </span>
@@ -914,7 +914,7 @@
       {@const active = isActive(k)}
       <span
         class="inline-flex items-center gap-1.5 text-[11px] font-medium {active
-          ? 'text-success'
+          ? 'text-success-text'
           : 'text-text-muted'}"
       >
         <span class="w-1.5 h-1.5 rounded-full {active ? 'bg-success' : 'bg-danger opacity-60'}"></span>
@@ -980,7 +980,7 @@
                  column on it. -->
             <span
               class="inline-flex shrink-0 items-center gap-1.5 text-[11px] font-medium {active
-                ? 'text-success'
+                ? 'text-success-text'
                 : 'text-text-muted'}"
             >
               <span class="w-1.5 h-1.5 rounded-full {active ? 'bg-success' : 'bg-danger opacity-60'}"></span>

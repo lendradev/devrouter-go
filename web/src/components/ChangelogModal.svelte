@@ -58,7 +58,7 @@
   <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
     <!-- Backdrop -->
     <div
-      class="absolute inset-0 bg-black/50 backdrop-blur-sm"
+      class="absolute inset-0 bg-black/50"
       onclick={onClose}
       onkeydown={(e) => e.key === 'Escape' && onClose()}
       role="button"
@@ -108,7 +108,7 @@
           </div>
         {:else if error}
           <div class="flex flex-col items-center justify-center py-12 text-center gap-4">
-            <div class="w-12 h-12 rounded-full bg-red-500/10 text-red-500 flex items-center justify-center">
+            <div class="w-12 h-12 rounded-full bg-danger/10 text-danger-text flex items-center justify-center">
               <span class="material-symbols-outlined text-[24px]">error</span>
             </div>
             <div class="max-w-md">

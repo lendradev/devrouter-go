@@ -573,10 +573,10 @@
   {#if section === 'overview' && statsError}
     <div
       role="alert"
-      class="flex flex-col gap-2 rounded-[14px] border border-red-500/30 bg-surface px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+      class="flex flex-col gap-2 rounded-[12px] border border-danger/30 bg-surface px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
     >
       <div class="flex min-w-0 items-start gap-2">
-        <span class="material-symbols-outlined mt-px text-[18px] text-red-600 dark:text-red-400" aria-hidden="true">error</span>
+        <span class="material-symbols-outlined mt-px text-[18px] text-danger-text " aria-hidden="true">error</span>
         <div class="min-w-0">
           <p class="text-sm font-medium text-text-main">Usage could not be loaded. The figures below are from the last successful read.</p>
           <p class="mt-0.5 break-words text-[11px] text-text-muted">{statsError}</p>
@@ -667,7 +667,7 @@
             </div>
             <div class="flex items-center gap-2 self-start sm:self-auto">
               <div
-                class="inline-flex rounded-xl bg-surface border border-border p-1 shadow-sm"
+                class="inline-flex rounded-xl bg-surface border border-border p-1"
                 role="group"
                 aria-label="Chart metric"
               >
@@ -676,7 +676,7 @@
                   onclick={() => (trendMode = 'costs')}
                   class="rounded-lg px-3 py-1 text-xs font-semibold transition-colors cursor-pointer {trendMode ===
                   'costs'
-                    ? 'bg-brand-500 text-white shadow-sm'
+                    ? 'bg-brand-500'
                     : 'text-text-muted hover:text-text-main'}"
                 >
                   Costs
@@ -686,7 +686,7 @@
                   onclick={() => (trendMode = 'tokens')}
                   class="rounded-lg px-3 py-1 text-xs font-semibold transition-colors cursor-pointer {trendMode ===
                   'tokens'
-                    ? 'bg-brand-500 text-white shadow-sm'
+                    ? 'bg-brand-500'
                     : 'text-text-muted hover:text-text-main'}"
                 >
                   Tokens
@@ -746,7 +746,7 @@
 
 {#snippet recentRequestsCard()}
   <div
-    class="bg-surface border border-border-subtle rounded-[14px] shadow-[var(--shadow-soft)] p-4 flex min-w-0 flex-col overflow-hidden"
+    class="bg-surface border border-border-subtle rounded-[12px] shadow-[var(--shadow-soft)] p-4 flex min-w-0 flex-col overflow-hidden"
     style="height: 480px"
   >
     <div class="px-1 py-2 border-b border-border shrink-0">
@@ -783,20 +783,20 @@
                       ? 'bg-success'
                       : req.status === 'canceled'
                         ? 'bg-text-muted'
-                        : 'bg-red-500'}"
+                        : 'bg-danger'}"
                   ></span>
                 </td>
                 <td class="py-1.5 pr-2 min-w-0">
                   <span class="inline-flex items-center gap-1 max-w-full truncate font-mono text-[11px]" title={req.loopWarning ? `⚠️ ${req.loopWarning} · ${req.model}` : req.model}>
                     {#if req.loopWarning}
-                      <span class="text-amber-500 text-[11px] shrink-0">⚠️</span>
+                      <span class="text-warning-text text-[11px] shrink-0">⚠️</span>
                     {/if}
                     <span class="truncate">{req.model}</span>
                   </span>
                 </td>
                 <td class="py-1.5 pr-3 text-right whitespace-nowrap">
                   <span class="text-primary">{fmt(req.promptTokens)}↑</span>
-                  <span class="text-success">{fmt(req.completionTokens)}↓</span>
+                  <span class="text-success-text">{fmt(req.completionTokens)}↓</span>
                 </td>
                 <td class="py-1.5 pr-3 text-right text-text-muted whitespace-nowrap text-[10px]">
                   {timeAgo(req.timestamp)}

@@ -178,7 +178,7 @@
       {#if loading}
         <p class="py-6 text-center text-sm text-text-muted">Loading…</p>
       {:else if error && fields.length === 0}
-        <p class="py-4 text-sm text-red-500">{error}</p>
+        <p class="py-4 text-sm text-danger-text">{error}</p>
       {:else}
         <div class="max-h-[60vh] space-y-2 overflow-y-auto pr-1">
           {#each fields as field (field.key)}
@@ -233,13 +233,13 @@
         </div>
 
         {#if anyNumberError}
-          <p class="mt-2 text-xs text-red-500">A token value must be a whole number between 1 and {maxTokens.toLocaleString()}.</p>
+          <p class="mt-2 text-xs text-danger-text">A token value must be a whole number between 1 and {maxTokens.toLocaleString()}.</p>
         {/if}
         {#if error}
-          <p class="mt-2 text-xs text-red-500">{error}</p>
+          <p class="mt-2 text-xs text-danger-text">{error}</p>
         {/if}
         {#if saved && !error}
-          <p class="mt-2 text-xs text-emerald-600 dark:text-emerald-400">Saved.</p>
+          <p class="mt-2 text-xs text-success-text ">Saved.</p>
         {/if}
 
         <div class="mt-4 flex items-center justify-end gap-2">

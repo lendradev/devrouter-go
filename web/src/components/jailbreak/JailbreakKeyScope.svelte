@@ -153,7 +153,7 @@
       <select
         bind:value={keyId}
         aria-label="API key"
-        class="min-w-[220px] px-3 py-1.5 rounded-[10px] bg-surface-2 border border-border-subtle text-text-main text-xs outline-none focus:border-brand-500"
+        class="min-w-[220px] px-3 py-1.5 rounded-[9px] bg-surface-2 border border-border-subtle text-text-main text-xs outline-none focus:border-brand-500"
       >
         {#each keys as k (k.id)}
           <option value={k.id}>{k.name || k.keyDisplay || k.id}</option>
@@ -168,7 +168,7 @@
         list="jailbreak-model-catalog"
         placeholder="providerx/deepseek-4-pro"
         aria-label="Model id for this key"
-        class="min-w-[240px] px-3 py-1.5 rounded-[10px] bg-surface-2 border border-border-subtle text-text-main text-xs font-code placeholder:text-text-subtle outline-none focus:border-brand-500"
+        class="min-w-[240px] px-3 py-1.5 rounded-[9px] bg-surface-2 border border-border-subtle text-text-main text-xs font-code placeholder:text-text-subtle outline-none focus:border-brand-500"
       />
     </label>
     <label class="block space-y-1.5">
@@ -176,7 +176,7 @@
       <select
         bind:value={presetId}
         aria-label="Preset for this key"
-        class="min-w-[200px] px-3 py-1.5 rounded-[10px] bg-surface-2 border border-border-subtle text-text-main text-xs outline-none focus:border-brand-500"
+        class="min-w-[200px] px-3 py-1.5 rounded-[9px] bg-surface-2 border border-border-subtle text-text-main text-xs outline-none focus:border-brand-500"
       >
         <option value="">Default document</option>
         {#each presets as preset (preset.id ?? preset.name)}
@@ -199,7 +199,7 @@
       No key-scoped binding yet — every model this key sends follows the global binding.
     </p>
   {:else}
-    <ul class="divide-y divide-border-subtle rounded-[10px] border border-border-subtle bg-surface-2/40">
+    <ul class="divide-y divide-border-subtle rounded-[9px] border border-border-subtle bg-surface-2/40">
       {#each rows as [id, cfg] (id)}
         <li class="flex items-center gap-3 px-3 py-2.5">
           <div class="min-w-0 flex-1">

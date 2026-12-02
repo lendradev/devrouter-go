@@ -129,15 +129,15 @@
       mode.
     </p>
 
-    <div class="grid grid-cols-3 gap-1 rounded-[10px] bg-surface-2 p-1">
+    <div class="grid grid-cols-3 gap-1 rounded-[9px] bg-surface-2 p-1">
       {#each MODE_OPTIONS as option (option.value)}
         {@const isSelected = mode === option.value}
         <button
           type="button"
           onclick={() => (mode = option.value)}
           aria-pressed={isSelected}
-          class="flex h-9 items-center justify-center gap-1.5 rounded-[8px] px-3 text-sm font-medium transition-all cursor-pointer {isSelected
-            ? 'bg-surface text-text-main shadow-sm'
+          class="flex h-9 items-center justify-center gap-1.5 rounded-[9px] px-3 text-sm font-medium transition-all cursor-pointer {isSelected
+            ? 'bg-surface text-text-main'
             : 'text-text-muted hover:text-text-main'}"
         >
           <span class="material-symbols-outlined text-[15px] leading-none">{option.icon}</span>
@@ -184,7 +184,7 @@
       </div>
 
       {#if previewSlots.length > 0}
-        <div class="rounded-[10px] bg-surface-2 px-3 py-2.5">
+        <div class="rounded-[9px] bg-surface-2 px-3 py-2.5">
           <p class="text-xs font-medium uppercase tracking-wide text-text-muted">
             Daily slots ({timezone})
           </p>

@@ -56,7 +56,7 @@
     </select>
   </div>
   {#if error}
-    <p class="mt-2 text-[11px] text-red-500">{error}</p>
+    <p class="mt-2 text-[11px] text-danger-text">{error}</p>
   {/if}
   <div class="mt-3 grid gap-2 text-[11px] leading-relaxed sm:grid-cols-2">
     <div

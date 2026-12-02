@@ -174,7 +174,7 @@
   <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
-      class="absolute inset-0 bg-black/50 backdrop-blur-sm"
+      class="absolute inset-0 bg-black/50"
       onclick={dismiss}
       onkeydown={(e) => e.key === 'Escape' && dismiss()}
       role="button"
@@ -187,7 +187,7 @@
     >
       <div class="flex items-center justify-between pb-3 border-b border-border-subtle">
         <div class="flex items-center gap-2.5">
-          <div class="size-9 rounded-full flex items-center justify-center bg-amber-500/10 text-amber-500">
+          <div class="size-9 rounded-full flex items-center justify-center bg-warning/10 text-warning-text">
             <span class="material-symbols-outlined text-[20px]">upgrade</span>
           </div>
           <div>
@@ -232,7 +232,7 @@
       <div class="flex flex-col gap-1.5">
         <span class="text-xs font-medium text-text-muted">Terminal Command</span>
         <div class="flex items-center gap-2 p-2.5 rounded-xl bg-surface-2 border border-border-subtle">
-          <code class="text-xs font-mono text-amber-600 dark:text-amber-400 flex-1 truncate select-all">
+          <code class="text-xs font-mono text-warning-text  flex-1 truncate select-all">
             {INSTALL_CMD}
           </code>
           <button
@@ -247,17 +247,17 @@
       </div>
 
       {#if updateStatus === 'updating'}
-        <div class="p-3 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center gap-2 text-xs">
+        <div class="p-3 rounded-xl bg-info/10 border border-info/20 text-info-text  flex items-center gap-2 text-xs">
           <span class="material-symbols-outlined animate-spin text-[18px]">progress_activity</span>
           <span>{updateMsg}</span>
         </div>
       {:else if updateStatus === 'success'}
-        <div class="p-3 rounded-xl bg-green-500/10 border border-green-500/20 text-green-600 dark:text-green-400 flex items-center gap-2 text-xs">
+        <div class="p-3 rounded-xl bg-success/10 border border-success/20 text-success-text  flex items-center gap-2 text-xs">
           <span class="material-symbols-outlined text-[18px]">check_circle</span>
           <span>{updateMsg}</span>
         </div>
       {:else if updateStatus === 'error'}
-        <div class="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 flex items-center gap-2 text-xs">
+        <div class="p-3 rounded-xl bg-danger/10 border border-danger/20 text-danger-text  flex items-center gap-2 text-xs">
           <span class="material-symbols-outlined text-[18px]">error</span>
           <span>{updateMsg}</span>
         </div>
@@ -285,7 +285,7 @@
           type="button"
           onclick={handleAutoUpdate}
           disabled={isUpdating}
-          class="px-4 py-2 text-xs font-semibold rounded-lg bg-primary hover:bg-primary-hover text-white transition-colors cursor-pointer flex items-center gap-1.5 shadow-sm"
+          class="px-4 py-2 text-xs font-semibold rounded-lg bg-primary"
         >
           <span class="material-symbols-outlined text-[16px]">autorenew</span>
           <span>{isUpdating ? 'Updating...' : 'Auto Update'}</span>
@@ -297,14 +297,14 @@
 
 <!-- Disconnected Overlay -->
 {#if isDisconnected}
-  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-6">
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-6">
     <div class="text-center p-8 bg-surface border border-border-subtle rounded-2xl shadow-2xl max-w-sm w-full animate-in fade-in">
-      <div class="flex items-center justify-center size-14 rounded-full bg-red-500/20 text-red-500 mx-auto mb-4">
+      <div class="flex items-center justify-center size-14 rounded-full bg-danger/20 text-danger-text mx-auto mb-4">
         <span class="material-symbols-outlined text-[28px]">power_off</span>
       </div>
       <h2 class="text-lg font-semibold text-text-main mb-1">Server Stopped</h2>
       <p class="text-xs text-text-muted mb-4">
-        Now run <code class="px-1.5 py-0.5 rounded bg-surface-2 font-mono text-amber-500">devrouter-go update</code> in your terminal.
+        Now run <code class="px-1.5 py-0.5 rounded bg-surface-2 font-mono text-warning-text">devrouter-go update</code> in your terminal.
       </p>
       <button
         type="button"

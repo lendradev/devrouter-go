@@ -139,11 +139,11 @@
         role="menuitem"
         onclick={() => run(() => onCopy(combo.name, combo.id))}
         class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs transition-colors hover:bg-surface-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50 cursor-pointer {isCopied
-          ? 'text-success font-medium'
+          ? 'text-success-text font-medium'
           : 'text-text-main'}"
         title="Copy combo name"
       >
-        <span class="material-symbols-outlined text-[18px] {isCopied ? 'text-success' : 'text-text-muted'}" aria-hidden="true">
+        <span class="material-symbols-outlined text-[18px] {isCopied ? 'text-success-text' : 'text-text-muted'}" aria-hidden="true">
           {isCopied ? 'check' : 'content_copy'}
         </span>
         <span>{isCopied ? 'Copied' : 'Copy name'}</span>
@@ -165,7 +165,7 @@
         type="button"
         role="menuitem"
         onclick={() => run(() => onDelete(combo))}
-        class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs text-red-500 transition-colors hover:bg-red-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/50 cursor-pointer"
+        class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs text-danger-text transition-colors hover:bg-danger/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-danger/50 cursor-pointer"
       >
         <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
         <span>Delete</span>

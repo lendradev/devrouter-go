@@ -560,13 +560,13 @@
   function getToolStatus(toolId: string) {
     const s = statuses[toolId]
     if (!s) {
-      return { label: 'Guide', cls: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20' }
+      return { label: 'Guide', cls: 'bg-info/10 text-info-text  border-info/20' }
     }
     if (s.installed) {
       if (s.has9Router) {
-        return { label: 'Connected', cls: 'bg-success/10 text-success border-success/20' }
+        return { label: 'Connected', cls: 'bg-success/10 text-success-text border-success/20' }
       }
-      return { label: 'Not configured', cls: 'bg-warning/10 text-warning border-warning/20' }
+      return { label: 'Not configured', cls: 'bg-warning/10 text-warning-text border-warning/20' }
     }
     return { label: 'Not installed', cls: 'bg-surface-2 text-text-subtle border-border' }
   }
@@ -610,7 +610,7 @@
         type="button"
         onclick={() => (activeCategory = 'all')}
         class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer {activeCategory === 'all'
-          ? 'bg-surface text-brand-500 shadow-sm'
+          ? 'bg-surface text-brand-500'
           : 'text-text-muted hover:text-text-main'}"
       >
         All Tools ({toolsCatalog.length})
@@ -619,7 +619,7 @@
         type="button"
         onclick={() => (activeCategory = 'cli')}
         class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer {activeCategory === 'cli'
-          ? 'bg-surface text-brand-500 shadow-sm'
+          ? 'bg-surface text-brand-500'
           : 'text-text-muted hover:text-text-main'}"
       >
         CLI Agents
@@ -628,7 +628,7 @@
         type="button"
         onclick={() => (activeCategory = 'ide')}
         class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer {activeCategory === 'ide'
-          ? 'bg-surface text-brand-500 shadow-sm'
+          ? 'bg-surface text-brand-500'
           : 'text-text-muted hover:text-text-main'}"
       >
         IDE & Editors
@@ -637,7 +637,7 @@
         type="button"
         onclick={() => (activeCategory = 'mitm')}
         class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer {activeCategory === 'mitm'
-          ? 'bg-surface text-brand-500 shadow-sm'
+          ? 'bg-surface text-brand-500'
           : 'text-text-muted hover:text-text-main'}"
       >
         MITM Proxies
@@ -687,7 +687,7 @@
                     decoding="async"
                   />
                   <div
-                    class="size-8 rounded-lg hidden items-center justify-center font-bold text-white text-xs shadow-sm"
+                    class="size-8 rounded-lg hidden items-center justify-center font-bold text-white text-xs"
                     style="background-color: {tool.color}"
                   >
                     {tool.name.slice(0, 2).toUpperCase()}
@@ -698,7 +698,7 @@
                   </span>
                 {:else}
                   <div
-                    class="size-8 rounded-lg flex items-center justify-center font-bold text-white text-xs shadow-sm"
+                    class="size-8 rounded-lg flex items-center justify-center font-bold text-white text-xs"
                     style="background-color: {tool.color}"
                   >
                     {tool.name.slice(0, 2).toUpperCase()}
@@ -748,7 +748,7 @@
 {#if selectedTool}
   {@const status = getToolStatus(selectedTool.id)}
   <div
-    class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
     onclick={(e) => {
       if (e.target === e.currentTarget) selectedTool = null
     }}
@@ -773,7 +773,7 @@
                 decoding="async"
               />
               <div
-                class="size-9 rounded-lg hidden items-center justify-center font-bold text-white text-sm shadow-sm"
+                class="size-9 rounded-lg hidden items-center justify-center font-bold text-white text-sm"
                 style="background-color: {selectedTool.color}"
               >
                 {selectedTool.name.slice(0, 2).toUpperCase()}
@@ -784,7 +784,7 @@
               </span>
             {:else}
               <div
-                class="size-9 rounded-lg flex items-center justify-center font-bold text-white text-sm shadow-sm"
+                class="size-9 rounded-lg flex items-center justify-center font-bold text-white text-sm"
                 style="background-color: {selectedTool.color}"
               >
                 {selectedTool.name.slice(0, 2).toUpperCase()}
@@ -842,7 +842,7 @@
                 class="flex items-center gap-1 text-xs font-semibold text-brand-500 hover:opacity-80 cursor-pointer"
               >
                 {#if copiedSnippetId === 'all-env'}
-                  <Check class="w-3.5 h-3.5 text-success" />
+                  <Check class="w-3.5 h-3.5 text-success-text" />
                   <span>Copied!</span>
                 {:else}
                   <Copy class="w-3.5 h-3.5" />
@@ -862,7 +862,7 @@
                     title="Copy single variable"
                   >
                     {#if copiedSnippetId === key}
-                      <Check class="w-3 h-3 text-success" />
+                      <Check class="w-3 h-3 text-success-text" />
                     {:else}
                       <Copy class="w-3 h-3" />
                     {/if}
