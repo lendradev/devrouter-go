@@ -35,44 +35,44 @@ func handleClaudeMessagesStream(w http.ResponseWriter, req *Request, upstream io
 		defer hw.Close()
 		flusher := proxy.WriteSSEHeaders(hw)
 		var streamUsage *translator.OpenAIUsage
-		writeFrame := func(evType string, payload []byte) {
-			markTTFT(req, startTime)
-			var frame []byte
-			if evType != "" {
-				frame = append([]byte("event: "+evType+"\ndata: "), payload...)
-			} else {
-				frame = append([]byte("data: "), payload...)
-			}
-			frame = append(frame, '\n', '\n')
-			if req.ResponseBuf != nil {
-				_, _ = req.ResponseBuf.Write(frame)
-			}
-			_, _ = hw.Write(frame)
-			if flusher != nil {
-				flusher.Flush()
-			}
-			if acc := translator.AccumulateClaudeStreamUsage(streamUsage, payload); acc != nil {
-				streamUsage = acc
-				translator.SetUsage(req.Ctx, streamUsage)
-			}
-		}
-		return proxy.ScanStreamEvents(upstream, func(upstreamEv proxy.SSEEvent) bool {
-			if len(upstreamEv.Data) == 0 {
-				return true
-			}
-			if decloaker != nil {
-				for _, ev := range decloaker.Events(upstreamEv.Data) {
-					evType := ev.Type
-					if evType == "" {
-						evType = upstreamEv.Event
-					}
-					writeFrame(evType, ev.Payload)
+		// A Claude client reads the event sequence, not just the payload: it
+		// expects message_start -> content_block_* -> message_delta ->
+		// message_stop, and reports "Streaming response ended before any
+		// complete data was received" when the stream ends without it.
+		//
+		// The relay owns that contract: it labels a bare `data:` frame with
+		// the event name the payload carries, relays an upstream error frame
+		// as it arrived, and closes a stream that ended without the terminal
+		// event with an in-band error -- never with a fabricated message_stop,
+		// which would make a truncation look like a served answer.
+		relay := &proxy.ClaudeRelay{
+			W:       hw,
+			Flusher: flusher,
+			Frames: func(payload []byte) []proxy.ClaudeFrame {
+				if decloaker == nil {
+					return []proxy.ClaudeFrame{{Payload: payload}}
 				}
-				return true
-			}
-			writeFrame(upstreamEv.Event, upstreamEv.Data)
-			return true
-		})
+				events := decloaker.Events(payload)
+				frames := make([]proxy.ClaudeFrame, 0, len(events))
+				for _, ev := range events {
+					frames = append(frames, proxy.ClaudeFrame{Type: ev.Type, Payload: ev.Payload})
+				}
+				return frames
+			},
+			OnFrame: func(payload []byte) {
+				markTTFT(req, startTime)
+				if req.ResponseBuf != nil {
+					_, _ = req.ResponseBuf.Write(payload)
+				}
+			},
+			OnUsage: func(payload []byte) {
+				if acc := translator.AccumulateClaudeStreamUsage(streamUsage, payload); acc != nil {
+					streamUsage = acc
+					translator.SetUsage(req.Ctx, streamUsage)
+				}
+			},
+		}
+		return relay.Relay(upstream)
 	}
 
 	// Client requested OpenAI format (/v1/chat/completions) but upstream is Claude Messages SSE.

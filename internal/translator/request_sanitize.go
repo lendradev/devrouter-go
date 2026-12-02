@@ -322,6 +322,21 @@ func SanitizeClaudePassthrough(body []byte, intentionalPrefill bool) []byte {
 		changed = true
 	}
 
+	// Repair the tool_use/tool_result pairing before the emptiness pass, so a
+	// turn the repair empties is dropped by the same rule as any other empty
+	// turn. Anthropic names the first "tool_use ids were found without
+	// tool_result blocks immediately after"; MiniMax answers all three with
+	// code 2013, "invalid params, tool call and result not match".
+	//
+	// The report names it as a repair rather than a removal. It sat next to the
+	// labels for content that was really thrown away, so an operator reading
+	// the log could not tell a fix from a loss.
+	if repaired, pairingChanged := RepairClaudeToolPairing(messagesRaw); pairingChanged {
+		messagesRaw = repaired
+		drops.add("repair:tool_pairing")
+		changed = true
+	}
+
 	// Third pass: drop messages whose content carries nothing Anthropic accepts
 	// and repair a tail the removal promoted to an assistant turn. The rule
 	// lives in one place because the OpenAI→Claude conversion path needs it too

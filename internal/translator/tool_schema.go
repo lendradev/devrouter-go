@@ -3,6 +3,8 @@ package translator
 import (
 	"regexp"
 	"strings"
+
+	"9router/proxy/internal/providers"
 )
 
 func hasLookaround(p string) bool {
@@ -63,8 +65,14 @@ func stripPatterns(schema any, removed *int) any {
 
 // NormalizeToolSchemasForProvider strips invalid pattern constraints (including regex lookarounds
 // like (?=...), (?!...), (?<=...), (?<!...) which OpenAI, DeepSeek, and strict JSON Schema validators reject).
+//
+// The strip is scoped to the OpenAI wire. A provider that answers in the
+// Anthropic Messages format — Anthropic itself and the anthropic-compatible
+// nodes — validates the schema against Anthropic's own rules, which accept the
+// patterns Go's regexp rejects, so a pattern dropped here would be a
+// constraint the model never sees.
 func NormalizeToolSchemasForProvider(provider string, tools []any) ([]any, int) {
-	if provider == "anthropic" || len(tools) == 0 {
+	if speaksAnthropicWire(provider) || len(tools) == 0 {
 		return tools, 0
 	}
 	removed := 0
@@ -102,6 +110,21 @@ func NormalizeToolSchemasForProvider(provider string, tools []any) ([]any, int) 
 		normalized[i] = newTool
 	}
 	return normalized, removed
+}
+
+// speaksAnthropicWire reports whether a provider id names an upstream that
+// answers in the Anthropic Messages format.
+//
+// The Anthropic providers are "claude" and "anthropic"; the operator-defined
+// nodes that front an Anthropic Messages endpoint carry the
+// "anthropic-compatible-" prefix, which is the same prefix the node table
+// uses to route them to the /messages lane.
+func speaksAnthropicWire(provider string) bool {
+	switch provider {
+	case "claude", "anthropic":
+		return true
+	}
+	return strings.HasPrefix(provider, providers.CustomAnthropicPrefix)
 }
 
 // stripAgentIsolation removes the "isolation" property from the Agent tool schema

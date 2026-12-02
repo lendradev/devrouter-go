@@ -102,7 +102,16 @@ func ensureMessagesFor(body []byte, provider, model string) []byte {
 	// 4. messages & system
 	if msgs, ok := reqMap["messages"].([]any); ok && len(msgs) > 0 {
 		extractedSys, claudeMsgs := convertOpenAIMessagesToClaude(msgs)
-		reqMap["messages"] = cleanupConvertedClaudeMessages(body, claudeMsgs)
+		claudeMsgs = cleanupConvertedClaudeMessages(body, claudeMsgs)
+		// The conversion can leave a broken pair behind: an assistant turn
+		// whose tool_calls were never answered, or a role:"tool" message
+		// whose call is not in the conversation. Anthropic-compatible
+		// upstreams refuse the whole request over one broken pair (MiniMax
+		// answers code 2013), and the refusal sticks for every later turn.
+		if repaired, changed := translator.RepairClaudeToolPairing(claudeMsgs); changed {
+			claudeMsgs = repaired
+		}
+		reqMap["messages"] = claudeMsgs
 		if extractedSys != "" {
 			if existingSys, ok := reqMap["system"].(string); ok && existingSys != "" {
 				reqMap["system"] = existingSys + "\n\n" + extractedSys

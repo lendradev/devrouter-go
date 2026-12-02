@@ -148,8 +148,25 @@ func (h *ChatHandler) forwardRequest(
 		bodyCloser = stallReader
 		if upstreamClaude && clientClaude {
 			// Claude client on a Claude upstream: the frames are already the
-			// client's format, so the passthrough lane relays them untouched.
-			return h.handleStreamResponse(ctx, w, stallReader, false, start, metrics)
+			// client's format, but they are not relayed byte for byte.
+			//
+			// The Messages protocol is read as an EVENT SEQUENCE, and two
+			// things break that on the way through:
+			//
+			//   - The upstream sends bare "data:" frames with no "event:"
+			//     label (MiniMax's mavis gateway does), so the relay takes
+			//     the label from the payload's own "type" field. A client
+			//     that finds no "event:" line treats every frame as an
+			//     unknown event and the whole turn as unusable — the failure
+			//     it reports as "Streaming response ended before any complete
+			//     data was received".
+			//
+			//   - The stream ends before the terminal event. The status is
+			//     already on the wire, so the failure is reported in-band as
+			//     an Anthropic error event. A fabricated message_stop is never
+			//     written: it would make a truncation look like a served
+			//     answer.
+			return h.handleClaudeClientStream(ctx, w, stallReader, start, metrics)
 		}
 		if upstreamClaude {
 			// OpenAI client on a Messages upstream: translate every Claude
@@ -257,6 +274,57 @@ func (h *ChatHandler) handleClaudeUpstreamStream(ctx context.Context, w http.Res
 		}
 	}
 	return nil
+}
+
+// handleClaudeClientStream pipes a Claude Messages event stream to a Claude
+// client, relaying the frames in the shape the Messages protocol is read as.
+//
+// The client reads an event sequence — message_start, content_block_*,
+// message_delta, message_stop — and reports "Streaming response ended before
+// any complete data was received" when the stream ends without it. The relay
+// owns that contract: it labels a bare "data:" frame with the event name the
+// payload carries, relays an upstream error frame as it arrived, and closes a
+// stream that ended without the terminal event with an in-band error.
+func (h *ChatHandler) handleClaudeClientStream(ctx context.Context, w http.ResponseWriter, upstream io.Reader, startTime time.Time, metrics *streamMetrics) error {
+	// Peek before the header write, for the same reason the OpenAI lane peeks:
+	// a 200 whose stream carries no turn can still be refused while the
+	// decision is reversible.
+	_, replayed, peekErr := internalproxy.PeekFirstStreamEvent(ctx, upstream, 0)
+	if peekErr != nil {
+		return peekErr
+	}
+	upstream = replayed
+
+	hw := internalproxy.NewHeartbeatWriter(ctx, w, 0)
+	defer hw.Close()
+	flusher := internalproxy.WriteSSEHeaders(hw)
+
+	var streamUsage *translator.OpenAIUsage
+	relay := &internalproxy.ClaudeRelay{
+		W:       hw,
+		Flusher: flusher,
+		OnFrame: func(payload []byte) {
+			if metrics.TTFT == 0 {
+				metrics.TTFT = time.Since(startTime).Milliseconds()
+			}
+			metrics.ResponseBuf.Write(payload)
+			metrics.NoteOutput(time.Now())
+		},
+		OnUsage: func(payload []byte) {
+			// Only a chunk carrying the JSON `"usage"` key can yield usage:
+			// every parser unmarshals a struct with a `json:"usage"` field.
+			if !bytes.Contains(payload, []byte(`"usage"`)) {
+				return
+			}
+			if usage := translator.ParseResponseUsage(payload); usage != nil {
+				translator.SetUsage(ctx, usage)
+			} else if acc := translator.AccumulateClaudeStreamUsage(streamUsage, payload); acc != nil {
+				streamUsage = acc
+				translator.SetUsage(ctx, streamUsage)
+			}
+		},
+	}
+	return relay.Relay(upstream)
 }
 
 // handleStreamResponse pipes SSE chunks from upstream to the client.
