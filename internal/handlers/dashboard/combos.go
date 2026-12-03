@@ -154,12 +154,15 @@ func (h *DashboardHandler) HandleUpdateCombo(w http.ResponseWriter, r *http.Requ
 	defer r.Body.Close()
 
 	var req struct {
-		Name         string `json:"name"`
-		Kind         string `json:"kind"`
-		Models       any    `json:"models"`
-		Strategy     string `json:"strategy"`
-		MatchRules   any    `json:"matchRules"`
-		CustomPrompt string `json:"customPrompt"`
+		Name       string `json:"name"`
+		Kind       string `json:"kind"`
+		Models     any    `json:"models"`
+		Strategy   string `json:"strategy"`
+		MatchRules any    `json:"matchRules"`
+		// CustomPrompt is a pointer so "absent" and "cleared" are different
+		// writes. A plain string made every partial update - changing the
+		// routing strategy, say - write an empty prompt over the saved one.
+		CustomPrompt *string `json:"customPrompt"`
 	}
 	if err := json.Unmarshal(body, &req); err != nil {
 		handlerutil.WriteJSONError(w, http.StatusBadRequest, "invalid JSON")
@@ -256,7 +259,14 @@ func (h *DashboardHandler) HandleUpdateCombo(w http.ResponseWriter, r *http.Requ
 	if name != existing.Name && h.guardNameCollision(w, nsCombo, name) {
 		return
 	}
-	if err := h.Repo.UpdateCombo(id, name, kind, modelsJSON, strategy, req.CustomPrompt); err != nil {
+	// An absent customPrompt leaves the stored one alone; a present one -
+	// including an empty string, which is how the operator clears it - is
+	// written through. Before this, any partial update wiped the prompt.
+	customPrompt := existing.CustomPrompt
+	if req.CustomPrompt != nil {
+		customPrompt = *req.CustomPrompt
+	}
+	if err := h.Repo.UpdateCombo(id, name, kind, modelsJSON, strategy, customPrompt); err != nil {
 		handlerutil.WriteJSONError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
@@ -319,7 +329,8 @@ func (h *DashboardHandler) HandleAutoFreeCombo(w http.ResponseWriter, r *http.Re
 			handlerutil.WriteJSONError(w, http.StatusInternalServerError, err.Error())
 			return
 		}
-	} else if err := h.Repo.UpdateCombo(AutoFreeComboID, name, autoFreeComboKind, string(modelsJSON), "fallback", ""); err != nil {
+	} else if err := h.Repo.UpdateCombo(AutoFreeComboID, name, autoFreeComboKind, string(modelsJSON), "fallback", existing.CustomPrompt); err != nil {
+		// The rebuild replaces the membership, not the operator's prompt.
 		handlerutil.WriteJSONError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
