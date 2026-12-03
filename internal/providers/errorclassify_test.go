@@ -65,13 +65,63 @@ func TestClassifyError_CreditExhaustionParksForAnHour(t *testing.T) {
 }
 
 func TestClassifyError_Status503Fallback(t *testing.T) {
-	// Plain 503 without specific matching text should trigger backoff via status rule
+	// A plain 503 without specific matching text is a transient upstream
+	// fault. It still falls back to the next member, but it must not climb
+	// the account's rate-limit ladder: the ladder only resets on a success,
+	// and a connection parked in cooldown can never produce one. One
+	// afternoon of flaky networking used to leave an account at the
+	// five-minute cap on its rate limit.
 	cls := ClassifyError(http.StatusServiceUnavailable, "", 0)
 	if !cls.ShouldFallback {
 		t.Error("expected fallback for 503")
 	}
-	if cls.NewBackoffLevel != 1 {
-		t.Errorf("expected backoff level 1 for 503, got %d", cls.NewBackoffLevel)
+	if !cls.Transient {
+		t.Error("expected 503 to be classified as transient")
+	}
+	if cls.NewBackoffLevel != 0 {
+		t.Errorf("a transient 503 must not advance the backoff level, got %d", cls.NewBackoffLevel)
+	}
+	if cls.CooldownMs != TransientCooldownMs {
+		t.Errorf("a transient 503 must use the transient cooldown, got %d", cls.CooldownMs)
+	}
+}
+
+// A gateway fault must not advance the backoff level no matter where the
+// level already is: the ladder belongs to real rate limits.
+func TestClassifyError_TransientDoesNotClimbTheBackoffLadder(t *testing.T) {
+	for _, status := range []int{http.StatusBadGateway, http.StatusServiceUnavailable, http.StatusGatewayTimeout} {
+		for _, level := range []int{0, 3, 7} {
+			cls := ClassifyError(status, "", level)
+			if !cls.Transient {
+				t.Errorf("expected %d to be transient", status)
+			}
+			if cls.NewBackoffLevel != level {
+				t.Errorf("status %d at level %d moved the level to %d", status, level, cls.NewBackoffLevel)
+			}
+		}
+	}
+}
+
+// A real rate limit keeps the ladder: it is the one verdict the ladder
+// exists for.
+func TestClassifyError_RateLimitStillClimbsTheBackoffLadder(t *testing.T) {
+	cls := ClassifyError(http.StatusTooManyRequests, "", 2)
+	if cls.Transient {
+		t.Error("a 429 must not be classified as transient")
+	}
+	if cls.NewBackoffLevel != 3 {
+		t.Errorf("expected the backoff level to advance to 3, got %d", cls.NewBackoffLevel)
+	}
+}
+
+// A spent quota is not a blip either: it keeps the long cooldown.
+func TestClassifyError_QuotaExhaustionIsNotTransient(t *testing.T) {
+	cls := ClassifyError(http.StatusPaymentRequired, "insufficient balance", 0)
+	if cls.Transient {
+		t.Error("a spent quota must not be classified as transient")
+	}
+	if cls.CooldownMs != QuotaExhaustedCooldownMs {
+		t.Errorf("expected the quota cooldown, got %d", cls.CooldownMs)
 	}
 }
 

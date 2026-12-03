@@ -3,6 +3,7 @@ package chat
 import (
 	"context"
 	"database/sql"
+	"errors"
 	json "encoding/json/v2"
 	"io"
 	"net/http"
@@ -13,7 +14,6 @@ import (
 	"9router/proxy/internal/db"
 	"9router/proxy/internal/dbtest"
 	"9router/proxy/internal/handlerutil"
-	"9router/proxy/internal/providers"
 	"9router/proxy/internal/translator"
 	"os"
 )
@@ -1463,8 +1463,8 @@ func TestAccountFallback_NonRetryableError(t *testing.T) {
 		t.Errorf("expected 500, got %d", rec.Code)
 	}
 
-	// Blockers #3: a gateway fault (500-504) now records a transient cooldown
-	// badge and locks the model so the account is not re-dialled immediately.
+	// A gateway fault (500-504) still locks the model, so the current request
+	// does not re-dial the same failing connection.
 	locked, err := repo.IsConnectionModelLocked(context.Background(), "conn-500", "deepseek-chat")
 	if err != nil {
 		t.Fatalf("IsConnectionModelLocked failed: %v", err)
@@ -1472,16 +1472,19 @@ func TestAccountFallback_NonRetryableError(t *testing.T) {
 	if !locked {
 		t.Error("expected a model lock for gateway fault 500 (cooldown)")
 	}
+	// But it does NOT badge the model as cooling down. The badge is the
+	// dashboard's "this model is unavailable" verdict, and a 500 that cleared
+	// on the next request made it flip on and off every few seconds - a
+	// false positive the operator reads as a broken provider. A gateway
+	// fault says nothing about the model, so nothing is recorded.
 	dep, err := repo.GetModelDeprecation("deepseek", "deepseek-chat")
 	if err != nil {
-		t.Fatalf("GetModelDeprecation failed: %v", err)
+		if !errors.Is(err, db.ErrModelNotDeprecated) {
+			t.Fatalf("GetModelDeprecation failed: %v", err)
+		}
+		return
 	}
-	if dep.Status != providers.DeprecationCooldown {
-		t.Errorf("deprecation status = %q, want %q (gateway fault earns a cooldown)", dep.Status, providers.DeprecationCooldown)
-	}
-	if dep.CooldownUntil == "" {
-		t.Error("cooldown badge must stamp CooldownUntil")
-	}
+	t.Errorf("a gateway fault must not badge the model, got status %q until %q", dep.Status, dep.CooldownUntil)
 }
 
 func TestAccountFallback_AllExhaustedRetryable(t *testing.T) {

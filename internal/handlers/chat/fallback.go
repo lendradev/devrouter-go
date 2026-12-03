@@ -435,6 +435,15 @@ func (h *ChatHandler) handleAccountFallback(
 			// key off the canonical provider the request routed to.
 			classification := providers.ClassifyErrorForProvider(ue.StatusCode, errorText, currentBackoffLevel, provider, ue.Body)
 			cooldownSec := retryableCooldownSec(ue.StatusCode, time.Duration(classification.CooldownMs)*time.Millisecond, ue, provider)
+			if classification.Transient {
+				// A gateway fault is not a verdict on the account. The
+				// per-model lock below still excludes this connection from
+				// the rest of THIS request, but the account-scoped park is
+				// skipped: the next request has to find the account usable,
+				// because nothing about the account changed. The lock the
+				// classifier asked for is already short.
+				cooldownSec = transientCooldownSec()
+			}
 			errMsg := errorText
 			if errMsg == "" {
 				errMsg = fmt.Sprintf("%d upstream error", ue.StatusCode)
@@ -460,17 +469,27 @@ func (h *ChatHandler) handleAccountFallback(
 				if recErr := h.Repo.RecordConnectionScopedError(ctx, connObj.ID, model, "chat", ue.StatusCode, errorText, classification.NewBackoffLevel); recErr != nil {
 					log.Warn("fallback", "record connection error failed", "conn", connObj.ID, "error", recErr)
 				}
-			} else if ctxConnIgnoresRateLimit(connData) {
+			} else if ctxConnIgnoresRateLimit(connData) || classification.Transient {
 				// The operator flagged this connection to keep serving while it
 				// is rate limited, so the park is not written: the error is
 				// recorded for the dashboard, the account stays in rotation, and
 				// the next request tries it again. The per-model locks above
 				// still stand.
+				//
+				// A transient failure lands here for the same reason. A
+				// gateway fault says nothing about the account, so parking
+				// it would take a healthy connection out of rotation for a
+				// condition that had already cleared.
 				if recErr := h.Repo.RecordConnectionScopedError(ctx, connObj.ID, model, "chat", ue.StatusCode, errorText, classification.NewBackoffLevel); recErr != nil {
 					log.Warn("fallback", "record connection error failed", "conn", connObj.ID, "error", recErr)
 				}
-				log.Info("fallback", "ignoring rate-limit park on flagged connection",
-					"conn", connObj.ID, "provider", provider, "model", model, "status", ue.StatusCode)
+				if classification.Transient {
+					log.Info("fallback", "transient upstream fault, account not parked",
+						"conn", connObj.ID, "provider", provider, "model", model, "status", ue.StatusCode)
+				} else {
+					log.Info("fallback", "ignoring rate-limit park on flagged connection",
+						"conn", connObj.ID, "provider", provider, "model", model, "status", ue.StatusCode)
+				}
 			} else {
 				// Account-level bans (permanent/severe account failures) use the
 				// escalating lockout ladder keyed on the connection's consecutive

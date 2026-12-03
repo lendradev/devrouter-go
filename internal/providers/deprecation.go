@@ -32,6 +32,17 @@ const modelCooldownSec = 5 * 60 // 5 minutes
 // ModelCooldownSec is the exported cooldown duration in seconds.
 const ModelCooldownSec = modelCooldownSec
 
+// TransientLockSec is how long a connection is parked after a failure that
+// says nothing about the account - a gateway fault, an unreachable upstream.
+//
+// Five minutes is the right window for a model that is genuinely unavailable.
+// It is the wrong window for a proxy that hiccuped once: the connection was
+// healthy a moment later, and a five-minute park kept it out of rotation for
+// a fifth of an hour. The lock still has to exist, or the same request walks
+// the same failing connection again; it just has to be short enough that the
+// next request finds the account healthy.
+const TransientLockSec = 15
+
 // ModelDeprecation is what the gateway knows about one provider's model: when
 // it was found dead, and what the upstream said about it.
 //

@@ -107,6 +107,36 @@ func (h *ChatHandler) recordModelCooldown(ctx context.Context, provider, model, 
 		return
 	}
 
+	// A gateway fault is the upstream's transport failing, not the model
+	// being unavailable. The request still fails over to the next member -
+	// that part never changed - but the model must not be badged for it.
+	//
+	// The badge is the dashboard's "this model is cooling down" verdict, and
+	// a 502 that cleared on the very next request made it flip on and off
+	// every few seconds: the operator saw a model marked unavailable and
+	// healthy in the same minute, and read that as a broken provider. The
+	// connection is still parked below - that is the failover working - but
+	// for a blip, not for five minutes, and the badge is not written.
+	transient := providers.ClassifyErrorForProvider(ue.StatusCode, errorText, 0, provider, ue.Body).Transient
+	if transient {
+		// Park the connection only long enough for this request to fail over
+		// and for a retry to find it healthy again. The cooldown badge is
+		// skipped entirely.
+		if connID != "" && !h.connectionIgnoresRateLimitByID(connID) {
+			lockKey := canonicalLockModel(provider, model)
+			if err := h.Repo.LockConnectionModel(ctx, connID, lockKey, providers.TransientLockSec, 0); err != nil {
+				log.Warn("cooldown", "transient model lock failed", "conn", connID, "provider", provider, "model", model, "error", err)
+			}
+			if lockKey != model {
+				_ = h.Repo.LockConnectionModel(ctx, connID, model, providers.TransientLockSec, 0)
+			}
+		}
+		log.Info("cooldown", "transient upstream fault, no model badge",
+			"provider", provider, "model", model, "status", ue.StatusCode,
+			"lock_sec", providers.TransientLockSec)
+		return
+	}
+
 	// Always park the failed connection for the cooldown window so this request
 	// fails over to the next account/model. One request that walks three failed
 	// accounts parks all three — that is the failover working as intended.

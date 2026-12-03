@@ -232,6 +232,13 @@ func (h *ChatHandler) comboLockRetryable(ctx context.Context, excludeIDs *[]stri
 		return
 	}
 	cooldownSec := retryableCooldownSec(ue.StatusCode, time.Duration(cls.CooldownMs)*time.Millisecond, ue, provider)
+	if cls.Transient {
+		// A gateway fault says nothing about the account. The per-model lock
+		// below still excludes this connection from the rest of THIS pass, but
+		// the account-scoped park is skipped: the next request has to find the
+		// account usable, because nothing about the account changed.
+		cooldownSec = transientCooldownSec()
+	}
 	lockKey := canonicalLockModel(provider, model)
 	// ignoreRateLimit skips the per-model locks too: on a custom endpoint a
 	// model-scoped 429 is the same upstream window as an account one, and a
@@ -261,12 +268,23 @@ func (h *ChatHandler) comboLockRetryable(ctx context.Context, excludeIDs *[]stri
 		if recErr := h.Repo.RecordConnectionScopedError(ctx, connID, model, "chat", ue.StatusCode, extractErrorText(ue.Body), cls.NewBackoffLevel); recErr != nil {
 			log.Warn("combo", "record connection error failed", "conn", connID, "error", recErr)
 		}
-	} else if skipParks {
+	} else if skipParks || cls.Transient {
+		// A transient failure is recorded for the dashboard and nothing else:
+		// the account is not parked, because a gateway fault says nothing
+		// about the account. The per-model lock above already keeps this
+		// connection out of the rest of the pass, so the failover still
+		// happens - but the NEXT request finds the account in rotation
+		// again, which is what an operator expects from a blip.
 		if recErr := h.Repo.RecordConnectionScopedError(ctx, connID, model, "chat", ue.StatusCode, extractErrorText(ue.Body), cls.NewBackoffLevel); recErr != nil {
 			log.Warn("combo", "record connection error failed", "conn", connID, "error", recErr)
 		}
-		log.Info("combo", "ignoring rate-limit park on flagged connection",
-			"provider", provider, "model", model, "conn", connID, "status", ue.StatusCode)
+		if cls.Transient {
+			log.Info("combo", "transient upstream fault, account not parked",
+				"provider", provider, "model", model, "conn", connID, "status", ue.StatusCode)
+		} else {
+			log.Info("combo", "ignoring rate-limit park on flagged connection",
+				"provider", provider, "model", model, "conn", connID, "status", ue.StatusCode)
+		}
 	} else {
 		until := time.Now().UTC().Add(time.Duration(cooldownSec) * time.Second)
 		if err := h.Repo.LockConnectionRateLimit(ctx, connID, until, cls.NewBackoffLevel, ue.StatusCode, extractErrorText(ue.Body)); err != nil {

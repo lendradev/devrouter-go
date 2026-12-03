@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"9router/proxy/internal/constants"
+	"9router/proxy/internal/providers"
 	"9router/proxy/internal/translator"
 )
 
@@ -123,6 +124,20 @@ func retryableCooldownSec(statusCode int, base time.Duration, ue *upstreamError,
 		cooldown = dur
 	}
 	return ceilSeconds(min(cooldown, maxCooldownFor(provider)))
+}
+
+// transientCooldownSec is the lock a failure that says nothing about the
+// account earns.
+//
+// It deliberately ignores the announced reset window. A gateway fault that
+// carries a reset hint is a proxy that asked to be retried later - a hint
+// that is meant for a client, not a verdict about the credential - and
+// honouring it parked the account for up to two hours over a 502. The
+// account-scoped park is skipped for a transient failure anyway, so this
+// only sizes the per-model lock that keeps the current request from
+// re-dialling the same failing connection.
+func transientCooldownSec() int {
+	return providers.TransientLockSec
 }
 
 // passRetry is the rate-limit bookkeeping for one combo pass. The OpenAI and

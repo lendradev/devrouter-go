@@ -25,6 +25,11 @@ type ErrorRule struct {
 	// pair and must leave the connection's account-scoped cooldown alone, so
 	// sibling models on the same key keep serving.
 	ModelScoped bool
+	// Transient marks a failure that says nothing about the account: the
+	// upstream was unreachable, overloaded, or answered with a gateway fault.
+	// The request still fails over, but the account keeps its place in the
+	// rotation and is not badged - see ErrorClassification.Transient.
+	Transient bool
 }
 
 // BackoffConfig controls exponential backoff scaling.
@@ -174,9 +179,21 @@ var ErrorRules = []ErrorRule{
 	{Status: 403, CooldownMs: cooldownLong},
 	{Status: 404, CooldownMs: cooldownLong},
 	{Status: 429, Backoff: true},
-	{Status: 502, Backoff: true},
-	{Status: 503, Backoff: true},
-	{Status: 504, Backoff: true},
+	// A 502/503/504 is the upstream's transport or overload failing, not the
+	// account. The generic rule for it used to be `Backoff: true`, which put
+	// it on the same ladder as a real 429: the connection's backoff level
+	// climbed by one step per blip and only reset on a successful request,
+	// which a connection parked in cooldown could not make. A provider with
+	// a flaky proxy therefore ended up at the five-minute cap on its rate
+	// limit and stayed there for the rest of the day, even though the
+	// account was fine and no rate limit had ever been issued.
+	//
+	// So the gateway faults get their own short cooldown and leave the
+	// backoff level alone. The request still fails over to the next member -
+	// that was never the question - but the account stays worth retrying.
+	{Status: 502, CooldownMs: TransientCooldownMs, Transient: true},
+	{Status: 503, CooldownMs: TransientCooldownMs, Transient: true},
+	{Status: 504, CooldownMs: TransientCooldownMs, Transient: true},
 }
 
 // GetQuotaCooldown calculates exponential backoff cooldown for rate limits.
@@ -226,6 +243,29 @@ type ErrorClassification struct {
 	// rather than on the credential (upstream modelScoped). The caller locks
 	// the provider/model pair and must not park the connection's key.
 	ModelScoped bool
+	// Transient is true when the failure says nothing about the account: the
+	// upstream was unreachable, overloaded, or answered with a gateway fault.
+	//
+	// A transient failure still falls back to the next member - the request
+	// has to go somewhere - but it must not do the two things that made a
+	// single blip look like a broken credential:
+	//
+	//   - it must not advance the connection's backoff level. That level is
+	//     the account's rate-limit ladder, and a 502 that happened because a
+	//     proxy hiccuped is not a rate limit. Sharing the ladder meant every
+	//     transport blip pushed the next real 429 further out, and the level
+	//     only ever reset on a success - which a locked-out connection can
+	//     never produce. One afternoon of flaky networking left the account
+	//     parked at the five-minute cap.
+	//   - it must not badge the model as cooling down. The badge is the
+	//     dashboard's "this model is unavailable" verdict, and a 502 that
+	//     cleared on the next request made the badge flip on and off every
+	//     few seconds - a false positive the operator reads as a broken
+	//     provider.
+	//
+	// A real rate limit, a spent quota and a dead credential are none of
+	// those things, and they keep their own cooldowns.
+	Transient bool
 }
 
 // ClassifyError classifies an upstream error by matching text and status against
@@ -341,6 +381,7 @@ func classifyErrorWithQuotaGate(statusCode int, errorText string, backoffLevel i
 				CooldownMs:      rule.CooldownMs,
 				NewBackoffLevel: backoffLevel,
 				ModelScoped:     rule.ModelScoped,
+				Transient:       rule.Transient,
 			}
 		}
 
@@ -358,6 +399,7 @@ func classifyErrorWithQuotaGate(statusCode int, errorText string, backoffLevel i
 				ShouldFallback:  true,
 				CooldownMs:      rule.CooldownMs,
 				NewBackoffLevel: backoffLevel,
+				Transient:       rule.Transient,
 			}
 		}
 	}
@@ -374,5 +416,9 @@ func classifyErrorWithQuotaGate(statusCode int, errorText string, backoffLevel i
 		ShouldFallback:  true,
 		CooldownMs:      TransientCooldownMs,
 		NewBackoffLevel: backoffLevel,
+		// An unmatched 5xx is the upstream failing, not the account: the same
+		// reading as the explicit 502/503/504 rules above. An unmatched 4xx
+		// never reaches here - the request-scoped branch above returns first.
+		Transient: statusCode >= 500,
 	}
 }
