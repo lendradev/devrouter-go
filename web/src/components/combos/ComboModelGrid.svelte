@@ -10,6 +10,12 @@
   the folders are the grouping, the models are the members, and the two
   nest. A model is a tile, so it can be dragged between folders.
 
+  Compactness is the point. A combo card sits in a list, so every layer of
+  chrome around a model is chrome the operator pays for on every combo:
+  there is no box around the unsorted models, no uppercase heading above
+  them, and the folder is a single small line of text over its own grid
+  rather than a panel with its own border.
+
   A drag is saved as it happens: the card writes the new layout, so it
   survives a reload without an explicit save.
 -->
@@ -139,7 +145,109 @@
   }
 </script>
 
+{#snippet tile(model: string, folder: string | null, idx: number)}
+  {@const caps = getModelCaps(model)}
+  <div
+    class="flex min-w-0 items-center gap-1 rounded bg-black/[0.03] px-1.5 py-1 transition-colors hover:bg-black/[0.07] dark:bg-white/[0.03] dark:hover:bg-white/[0.07] {dragging === model
+      ? 'opacity-40'
+      : ''}"
+    draggable="true"
+    ondragstart={(e) => onDragStart(e, model)}
+    ondragend={onDragEnd}
+    ondragover={(e) => onDragOver(e, folder)}
+    ondrop={(e) => onDrop(e, folder, idx)}
+  >
+    <GripVertical class="w-3 h-3 shrink-0 cursor-grab text-text-muted/70 active:cursor-grabbing" />
+    <span
+      class="min-w-0 flex-1 font-mono text-[11px] leading-tight text-text-main break-all"
+      title={model}
+    >
+      {displayName ? displayName(model) : model}
+    </span>
+    {#if caps.vision}
+      <span class="inline-flex shrink-0" title="Vision — Supports image input">
+        <span class="material-symbols-outlined text-[11px] text-info-text">visibility</span>
+      </span>
+    {/if}
+    {#if caps.reasoning}
+      <span class="inline-flex shrink-0" title="Reasoning — Supports reasoning / thinking">
+        <span class="material-symbols-outlined text-[11px] text-warning-text">psychology</span>
+      </span>
+    {/if}
+    {#if modelBadge(model) === 'testing'}
+      <span class="inline-flex shrink-0" title="Testing...">
+        <span class="material-symbols-outlined animate-spin text-[10px] text-brand-500">progress_activity</span>
+      </span>
+    {:else if modelBadge(model) === 'alive'}
+      <span class="inline-flex shrink-0 text-success-text" title="Alive">
+        <span class="material-symbols-outlined text-[11px]">check_circle</span>
+      </span>
+    {:else if modelBadge(model) === 'dead'}
+      <span class="inline-flex shrink-0 text-rose-600 dark:text-rose-400" title="Dead">
+        <span class="material-symbols-outlined text-[11px]">cancel</span>
+      </span>
+    {/if}
+  </div>
+{/snippet}
+
 <div class="mt-1 flex flex-col gap-2">
+  {#if models.length === 0}
+    <span class="text-xs text-text-muted italic">No models</span>
+  {:else}
+    <!-- The unsorted models come first: a model nobody sorted is the
+         common case, and burying it under a folder would hide it. They
+         get no box and no heading - they are simply the models. -->
+    <div
+      class="grid grid-cols-2 gap-1 rounded-md p-1 sm:grid-cols-3 {dropFolder === null && dropValid
+        ? 'bg-brand-500/10 ring-1 ring-brand-500/40'
+        : ''}"
+      ondragover={(e) => onDragOver(e, null)}
+      ondragleave={() => onDragLeave(null)}
+      ondrop={(e) => onDrop(e, null, 0)}
+    >
+      {#each grouped.ungrouped as model, idx (model)}
+        {@render tile(model, null, idx)}
+      {/each}
+    </div>
+
+    <!-- A folder is a line of text over its own grid, not a panel: the
+         nesting is what makes the grouping readable, and a border on
+         every folder turns the card into a stack of boxes. -->
+    {#each grouped.groups as folder (folder.name)}
+      <div class="pl-1">
+        <div class="flex items-center gap-1.5">
+          <span class="min-w-0 truncate text-[10px] font-medium text-text-muted">
+            {folder.name}
+          </span>
+          <span class="text-[10px] text-text-muted/60">{folder.models.length}</span>
+          <button
+            type="button"
+            onclick={() => removeFolder(folder.name)}
+            class="rounded p-0.5 text-text-muted/60 hover:text-danger-text cursor-pointer"
+            title="Remove folder"
+          >
+            <X class="w-2.5 h-2.5" />
+          </button>
+        </div>
+        <div
+          class="mt-1 grid grid-cols-2 gap-1 rounded-md p-1 sm:grid-cols-3 {dropFolder === folder.name &&
+          dropValid
+            ? 'bg-brand-500/10 ring-1 ring-brand-500/40'
+            : ''}"
+          ondragover={(e) => onDragOver(e, folder.name)}
+          ondragleave={() => onDragLeave(folder.name)}
+          ondrop={(e) => onDrop(e, folder.name, folder.models.length)}
+        >
+          {#each folder.models as model, idx (model)}
+            {@render tile(model, folder.name, idx)}
+          {/each}
+        </div>
+      </div>
+    {/each}
+  {/if}
+
+  <!-- The folder button sits under the models, not above them: the models
+       are what the card is about, and the button is a rarely used action. -->
   {#if newFolderOpen}
     <div class="flex items-center gap-1.5">
       <input
@@ -171,141 +279,11 @@
     <button
       type="button"
       onclick={() => (newFolderOpen = true)}
-      class="inline-flex w-fit items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-text-muted hover:bg-black/5 hover:text-text-main dark:hover:bg-white/5 cursor-pointer"
+      class="inline-flex w-fit items-center gap-1 rounded-md px-1 py-0.5 text-[10px] text-text-muted/70 hover:bg-black/5 hover:text-text-main dark:hover:bg-white/5 cursor-pointer"
       title="Add a folder and sort the models into it"
     >
       <Plus class="w-3 h-3" />
       Folder
     </button>
-  {/if}
-
-  {#if models.length === 0}
-    <span class="text-xs text-text-muted italic">No models</span>
-  {:else}
-    <!-- The unsorted models come first: a model nobody sorted is the
-         common case, and burying it under a folder would hide it. -->
-    <section
-      class="rounded-lg border p-1.5 transition-colors {dropFolder === null && dropValid
-        ? 'border-brand-500 bg-brand-500/5'
-        : 'border-border-subtle'}"
-      ondragover={(e) => onDragOver(e, null)}
-      ondragleave={() => onDragLeave(null)}
-      ondrop={(e) => onDrop(e, null, 0)}
-    >
-      <div class="mb-1 flex items-center justify-between gap-2 px-0.5">
-        <span class="text-[9px] font-medium uppercase tracking-wide text-text-muted">Unsorted</span>
-        <span class="text-[9px] text-text-muted">{grouped.ungrouped.length}</span>
-      </div>
-      <div class="grid grid-cols-2 gap-1 sm:grid-cols-3">
-        {#each grouped.ungrouped as model, idx (model)}
-          {@const caps = getModelCaps(model)}
-          <div
-            class="group/tile flex min-w-0 items-center gap-1 rounded-md border border-transparent bg-black/[0.02] px-1.5 py-1 transition-colors hover:bg-black/[0.04] dark:bg-white/[0.02] dark:hover:bg-white/[0.04] {dragging === model ? 'opacity-40' : ''}"
-            draggable="true"
-            ondragstart={(e) => onDragStart(e, model)}
-            ondragend={onDragEnd}
-            ondragover={(e) => onDragOver(e, null)}
-            ondrop={(e) => onDrop(e, null, idx)}
-          >
-            <GripVertical class="w-3 h-3 shrink-0 cursor-grab text-text-muted active:cursor-grabbing" />
-            <span class="min-w-0 flex-1 truncate font-mono text-[11px] text-text-main" title={model}>
-              {displayName ? displayName(model) : model}
-            </span>
-            {#if caps.vision}
-              <span class="inline-flex shrink-0" title="Vision — Supports image input">
-                <span class="material-symbols-outlined text-[11px] text-info-text">visibility</span>
-              </span>
-            {/if}
-            {#if caps.reasoning}
-              <span class="inline-flex shrink-0" title="Reasoning — Supports reasoning / thinking">
-                <span class="material-symbols-outlined text-[11px] text-warning-text">psychology</span>
-              </span>
-            {/if}
-            {#if modelBadge(model) === 'testing'}
-              <span class="inline-flex shrink-0" title="Testing...">
-                <span class="material-symbols-outlined animate-spin text-[10px] text-brand-500">progress_activity</span>
-              </span>
-            {:else if modelBadge(model) === 'alive'}
-              <span class="inline-flex shrink-0 text-success-text" title="Alive">
-                <span class="material-symbols-outlined text-[11px]">check_circle</span>
-              </span>
-            {:else if modelBadge(model) === 'dead'}
-              <span class="inline-flex shrink-0 text-rose-600 dark:text-rose-400" title="Dead">
-                <span class="material-symbols-outlined text-[11px]">cancel</span>
-              </span>
-            {/if}
-          </div>
-        {/each}
-      </div>
-    </section>
-
-    {#each grouped.groups as folder (folder.name)}
-      <section
-        class="rounded-lg border p-1.5 transition-colors {dropFolder === folder.name && dropValid
-          ? 'border-brand-500 bg-brand-500/5'
-          : 'border-border-subtle'}"
-        ondragover={(e) => onDragOver(e, folder.name)}
-        ondragleave={() => onDragLeave(folder.name)}
-        ondrop={(e) => onDrop(e, folder.name, folder.models.length)}
-      >
-        <div class="mb-1 flex items-center justify-between gap-2 px-0.5">
-          <span class="min-w-0 truncate text-[9px] font-medium uppercase tracking-wide text-text-muted">
-            {folder.name}
-          </span>
-          <span class="flex shrink-0 items-center gap-1">
-            <span class="text-[9px] text-text-muted">{folder.models.length}</span>
-            <button
-              type="button"
-              onclick={() => removeFolder(folder.name)}
-              class="rounded p-0.5 text-text-muted hover:text-danger-text cursor-pointer"
-              title="Remove folder"
-            >
-              <X class="w-2.5 h-2.5" />
-            </button>
-          </span>
-        </div>
-        <div class="grid grid-cols-2 gap-1 sm:grid-cols-3">
-          {#each folder.models as model, idx (model)}
-            {@const caps = getModelCaps(model)}
-            <div
-              class="group/tile flex min-w-0 items-center gap-1 rounded-md border border-transparent bg-black/[0.02] px-1.5 py-1 transition-colors hover:bg-black/[0.04] dark:bg-white/[0.02] dark:hover:bg-white/[0.04] {dragging === model ? 'opacity-40' : ''}"
-              draggable="true"
-              ondragstart={(e) => onDragStart(e, model)}
-              ondragend={onDragEnd}
-              ondragover={(e) => onDragOver(e, folder.name)}
-              ondrop={(e) => onDrop(e, folder.name, idx)}
-            >
-              <GripVertical class="w-3 h-3 shrink-0 cursor-grab text-text-muted active:cursor-grabbing" />
-              <span class="min-w-0 flex-1 truncate font-mono text-[11px] text-text-main" title={model}>
-                {displayName ? displayName(model) : model}
-              </span>
-              {#if caps.vision}
-                <span class="inline-flex shrink-0" title="Vision — Supports image input">
-                  <span class="material-symbols-outlined text-[11px] text-info-text">visibility</span>
-                </span>
-              {/if}
-              {#if caps.reasoning}
-                <span class="inline-flex shrink-0" title="Reasoning — Supports reasoning / thinking">
-                  <span class="material-symbols-outlined text-[11px] text-warning-text">psychology</span>
-                </span>
-              {/if}
-              {#if modelBadge(model) === 'testing'}
-                <span class="inline-flex shrink-0" title="Testing...">
-                  <span class="material-symbols-outlined animate-spin text-[10px] text-brand-500">progress_activity</span>
-                </span>
-              {:else if modelBadge(model) === 'alive'}
-                <span class="inline-flex shrink-0 text-success-text" title="Alive">
-                  <span class="material-symbols-outlined text-[11px]">check_circle</span>
-                </span>
-              {:else if modelBadge(model) === 'dead'}
-                <span class="inline-flex shrink-0 text-rose-600 dark:text-rose-400" title="Dead">
-                  <span class="material-symbols-outlined text-[11px]">cancel</span>
-                </span>
-              {/if}
-            </div>
-          {/each}
-        </div>
-      </section>
-    {/each}
   {/if}
 </div>
