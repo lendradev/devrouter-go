@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync"
 
 	"github.com/spf13/viper"
 
@@ -184,6 +185,29 @@ func envFileCandidates() []string {
 // LoadConfig loads the configuration from environment variables, .env file, and platform defaults using Viper.
 func LoadConfig() *Config {
 	return LoadConfigFromViper(NewViper())
+}
+
+// Cached returns the process-wide configuration, loading it on first use.
+//
+// LoadConfig() is not free: every call builds a Viper instance, reads the .env
+// file off disk and parses it. On the request path that cost is paid per
+// request - auth.Secret() reads the JWT secret through this, and the backup
+// download read it twice - so a request that should cost a few milliseconds
+// paid for a config reload instead.
+//
+// The configuration is fixed for the life of the process: the environment
+// cannot change under a running server, and the .env file is read at boot.
+// LoadConfig() stays uncached for the callers that genuinely want a fresh
+// read (the CLI, the tests, anything that rewrites the environment).
+var cachedConfig *Config
+var cachedConfigOnce sync.Once
+
+// Cached returns the process-wide configuration, loading it once.
+func Cached() *Config {
+	cachedConfigOnce.Do(func() {
+		cachedConfig = LoadConfig()
+	})
+	return cachedConfig
 }
 
 // LoadConfigFromViper builds *Config using the given Viper instance.

@@ -39,7 +39,7 @@ const (
 // Secret returns the HS256 signing secret: JWT_SECRET if set, otherwise the
 // persisted DATA_DIR/jwt-secret generated at config load.
 func Secret() string {
-	return config.LoadConfig().JWTSecret
+	return config.Cached().JWTSecret
 }
 
 // RequireLogin mirrors upstream's `settings.requireLogin !== false`: login is

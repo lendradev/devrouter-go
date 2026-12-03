@@ -389,7 +389,7 @@ func (h *DashboardHandler) changeDashboardPassword(currentPassword, newPassword 
 			return errors.New("Invalid current password")
 		}
 	} else {
-		initial := config.LoadConfig().InitialPassword
+		initial := config.Cached().InitialPassword
 		if initial == "" {
 			initial = defaultInitialPassword
 		}
@@ -428,7 +428,7 @@ func (h *DashboardHandler) verifyDashboardPassword(password string) bool {
 			return bcrypt.CompareHashAndPassword([]byte(hash), []byte(password)) == nil
 		}
 	}
-	initial := config.LoadConfig().InitialPassword
+	initial := config.Cached().InitialPassword
 	if initial == "" {
 		initial = defaultInitialPassword
 	}
@@ -447,14 +447,24 @@ func trustedRequest(r *http.Request) bool {
 // its own, matching every other dashboard read; the re-typed password header and
 // the local CLI token remain valid ways in for a caller that is not carrying a
 // session, and an instance with no password set at all has nothing to protect.
+//
+// The session is checked FIRST, before the password header. The header path
+// verifies a bcrypt hash, and bcrypt at the default cost is deliberately
+// slow - about 57ms of pure CPU on this machine - so checking it first made
+// every download pay that cost even when the request already carried a valid
+// session cookie. The header is only the step-up path for a caller that has
+// no session, which is exactly when it should cost anything.
 func (h *DashboardHandler) exportAuthorized(r *http.Request) bool {
 	if trustedRequest(r) {
+		return true
+	}
+	if auth.SessionValid(r) {
 		return true
 	}
 	if h.verifyDashboardPassword(r.Header.Get(passwordHeader)) {
 		return true
 	}
-	return auth.SessionValid(r) || !auth.RequireLogin(h.Repo)
+	return !auth.RequireLogin(h.Repo)
 }
 
 // sanitizeSettings copies settings and drops secrets, exposing `hasPassword`

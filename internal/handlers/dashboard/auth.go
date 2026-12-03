@@ -155,7 +155,7 @@ func (h *DashboardHandler) HandleAuthStatus(w http.ResponseWriter, r *http.Reque
 		// INITIAL_PASSWORD is a configured password path: when it is set, the
 		// operator already chose how the first login authenticates, so the
 		// first-run setup wizard must not replace the login form.
-		"initialPasswordSet": config.LoadConfig().InitialPassword != "",
+		"initialPasswordSet": config.Cached().InitialPassword != "",
 		"displayName":        displayName,
 		"loginMethod":        loginMethod,
 		"authenticated":      claims != nil,
@@ -297,7 +297,7 @@ func loginLabel(raw map[string]any, key, fallback string) string {
 // before any session cookie is issued.
 func mustChangeDefaultPassword(r *http.Request, raw map[string]any) bool {
 	return !hasStoredPassword(raw) &&
-		config.LoadConfig().InitialPassword == "" &&
+		config.Cached().InitialPassword == "" &&
 		!nodeRequestIsLocal(r)
 }
 

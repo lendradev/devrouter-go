@@ -57,4 +57,4 @@ tar -C "$PROJECT_DIR" \
   --exclude='*.pem' --exclude='*.key' \
   -cf - . | docker exec -i "$NAME" tar -C /work/src --no-same-owner --no-same-permissions -xf -
 
-docker exec "$NAME" sh -c "cd /work/src && go test $(printf ' %q' "${ARGS[@]}")"
+docker exec -e BENCH_DB="${BENCH_DB:-}" -e DEVROUTER_BENCH_DB="${DEVROUTER_BENCH_DB:-}" "$NAME" sh -c "cd /work/src && go test $(printf ' %q' "${ARGS[@]}")"
