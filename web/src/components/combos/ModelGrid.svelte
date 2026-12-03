@@ -163,6 +163,10 @@
    */
   function onDrop(e: DragEvent, folder: string | null, slot: number) {
     e.preventDefault()
+    // A tile's drop must not also reach the folder's drop: the event
+    // bubbles, and the folder handler would place the model at the end of
+    // the folder instead of at the tile it was dropped on.
+    e.stopPropagation()
     const model = dragging
     dropFolder = null
     dropValid = false

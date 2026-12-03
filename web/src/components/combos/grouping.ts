@@ -135,9 +135,10 @@ export function groupModels(models: string[], state: GroupingState): GroupedMode
 
   const groups: { name: string; models: string[] }[] = []
   for (const g of state.groups) {
-    const list = buckets.get(g.name) ?? []
-    if (list.length === 0) continue
-    groups.push({ name: g.name, models: list })
+    // An empty folder is kept. Dropping it would make a folder the
+    // operator just created invisible, and an invisible folder cannot be
+    // filled or removed - it would look as if the button did nothing.
+    groups.push({ name: g.name, models: buckets.get(g.name) ?? [] })
   }
   return { groups, ungrouped }
 }

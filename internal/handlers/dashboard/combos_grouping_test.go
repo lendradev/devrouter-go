@@ -139,3 +139,42 @@ func layoutPayload(t *testing.T, layout string, name ...string) string {
 	}
 	return string(encoded)
 }
+
+// A write that carries only the layout must leave everything else alone: the
+// card writes the layout as it changes, and it carries no name, no models and
+// no prompt.
+func TestUpdateCombo_GroupingOnlyWriteKeepsTheRest(t *testing.T) {
+	repo, cleanup := setupTestDB(t)
+	defer cleanup()
+	if err := repo.CreateCombo("c1", "combo-a", "", `["a/one","b/two"]`, "round-robin", "KEEP THIS PROMPT"); err != nil {
+		t.Fatalf("seed combo: %v", err)
+	}
+	// The strategy lives in the settings row, not on the combo: the combo
+	// table has no strategy column, so CreateCombo's write to it fails
+	// silently and the strategy is read back from the settings.
+	if err := repo.UpdateSettingsRaw(map[string]any{
+		"comboStrategies": map[string]any{"combo-a": map[string]any{"strategy": "round-robin"}},
+	}); err != nil {
+		t.Fatalf("seed strategy: %v", err)
+	}
+	h := NewDashboardHandler(repo)
+
+	got := updateLayout(t, h, "c1", layoutPayload(t, layout))
+	if got != layout {
+		t.Errorf("grouping = %q, want %q", got, layout)
+	}
+
+	combo, err := h.Repo.GetComboById("c1")
+	if err != nil {
+		t.Fatalf("read combo: %v", err)
+	}
+	if combo.CustomPrompt != "KEEP THIS PROMPT" {
+		t.Errorf("customPrompt = %q, want it untouched by a grouping write", combo.CustomPrompt)
+	}
+	if combo.Name != "combo-a" {
+		t.Errorf("name = %q, want it untouched", combo.Name)
+	}
+	if combo.Strategy != "round-robin" {
+		t.Errorf("strategy = %q, want it untouched", combo.Strategy)
+	}
+}

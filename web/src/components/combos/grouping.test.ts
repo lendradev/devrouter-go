@@ -67,10 +67,12 @@ describe('groupModels', () => {
     expect(result.ungrouped).toEqual(['b/two', 'a/three'])
   })
 
-  // An empty folder is not shown: it would be a heading with nothing under it.
-  it('omits a group that holds no model', () => {
+  // An empty folder is kept. Dropping it would make a folder the operator
+  // just created invisible, and an invisible folder cannot be filled or
+  // removed - the button would look as if it did nothing.
+  it('keeps a group that holds no model', () => {
     const state: GroupingState = { groups: [{ name: 'Empty' }], assignment: {} }
-    expect(groupModels(MODELS, state).groups).toEqual([])
+    expect(groupModels(MODELS, state).groups).toEqual([{ name: 'Empty', models: [] }])
   })
 
   it('keeps the list order inside a group', () => {
@@ -222,5 +224,24 @@ describe('round trip', () => {
     const state: GroupingState = { groups: [], assignment: {} }
     const parsed = parseGrouping(serializeGrouping(state, MODELS))
     expect(parsed).toEqual(state)
+  })
+})
+
+describe('flatIndexForGroupSlot with the dragged model removed', () => {
+  // The drop handler removes the dragged model from the list before asking
+  // where it should land. The layout it asks with still names the model,
+  // so the grouping it computes is the grouping of a list that is one
+  // shorter - and the index it answers has to account for that.
+  const state: GroupingState = {
+    groups: [{ name: 'Fast' }, { name: 'Slow' }],
+    assignment: { 'a/one': 'Fast', 'c/four': 'Slow' },
+  }
+
+  it('places a model dropped on the first group after the ungrouped ones', () => {
+    // The list without 'c/four': a/one (Fast), b/two, a/three.
+    const without = ['a/one', 'b/two', 'a/three']
+    // Slot 0 of "Fast": the group holds a/one, so the slot is before it.
+    const idx = flatIndexForGroupSlot(without, state, 'Fast', 0)
+    expect(idx).toBe(2)
   })
 })

@@ -397,9 +397,29 @@ async function handleSetContextWindow(combo: Combo, contextWindow: number) {
     }
   }
 
+  /**
+   * The folder layout of one combo, written as it changes.
+   *
+   * The card writes it directly, because a drag is a change the operator
+   * expects to be kept, and making it a modal round trip would lose the
+   * drag the moment it ended.
+   */
+  async function handleSetGrouping(combo: Combo, grouping: string) {
+    try {
+      await api.updateCombo(combo.id, { grouping })
+      onRefresh()
+    } catch (e) {
+      console.error('Failed to save combo grouping:', e)
+    }
+  }
+
   function openCreateModal() {
     editingCombo = null
     modalModels = []
+    // The layout belongs to the combo being edited. A new combo starts
+    // without one: leaving the previous combo's folders in place would
+    // carry its grouping into the new combo.
+    modalGrouping = { groups: [], assignment: {} }
     comboSaveError = ''
     isCreatingOpen = true
   }
@@ -723,7 +743,10 @@ async function handleSetContextWindow(combo: Combo, contextWindow: number) {
         </div>
       </Card>
     {:else}
-      <div class="flex flex-col gap-4">
+      <!-- The cards are laid out in a grid: a stack of full-width cards
+           made a long page of the same shape, and the operator scrolls
+           past the members of one combo to reach the next. -->
+      <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
         {#each filteredCombos as combo (combo.id)}
           <ComboCard
             {combo}
@@ -737,6 +760,7 @@ async function handleSetContextWindow(combo: Combo, contextWindow: number) {
             onSetBudgetWindow={handleSetBudgetWindow}
             onSetContextWindowMode={handleSetContextWindowMode}
             onSetContextWindow={handleSetContextWindow}
+            onSetGrouping={handleSetGrouping}
             onOpenJudgePicker={(c) => { editingCombo = c; openModelPicker('judge') }}
             onClearJudge={clearJudge}
             onOpenRouterPicker={(c) => { editingCombo = c; openModelPicker('router') }}
