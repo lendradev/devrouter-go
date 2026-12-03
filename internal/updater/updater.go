@@ -31,7 +31,7 @@ import (
 // CurrentVersion is the active devrouter-go application version.
 // Can be overridden at build time via -ldflags "-X 9router/proxy/internal/updater.CurrentVersion=1.8.8"
 // Default fallback is read from version.json at init if not overridden.
-var CurrentVersion = "1.9.18-exp.6"
+var CurrentVersion = "2.0.0"
 
 // DefaultUpdateURL is the primary remote version manifest URL.
 var DefaultUpdateURL = "https://raw.githubusercontent.com/lendradev/devrouter-go/main/version.json"
