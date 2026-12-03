@@ -63,6 +63,8 @@ func setupTestDB(t *testing.T) (*db.Repo, func()) {
 			kind TEXT,
 			models TEXT NOT NULL,
 			strategy TEXT DEFAULT 'fallback',
+			customPrompt TEXT DEFAULT '',
+			grouping TEXT DEFAULT '',
 			createdAt TEXT NOT NULL,
 			updatedAt TEXT NOT NULL
 		);`,

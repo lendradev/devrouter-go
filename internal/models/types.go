@@ -249,6 +249,10 @@ type Combo struct {
 	// global custom prompt for requests routed through this combo. Empty means
 	// unset, in which case the global system prompt prefix/suffix applies.
 	CustomPrompt string `json:"customPrompt,omitempty"`
+	// Grouping is the operator's folder layout for the members, as a JSON
+	// blob. It is purely visual: the routing order stays the flat Models
+	// list, so nothing in the resolver reads this.
+	Grouping string `json:"grouping,omitempty"`
 	// AutoMembers is derived, never stored: the models the rules currently
 	// own. The dashboard badges them so an operator can tell a managed member
 	// from one they pinned by hand.

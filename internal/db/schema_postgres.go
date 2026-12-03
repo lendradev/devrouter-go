@@ -457,6 +457,11 @@ var postgresAdditiveColumns = []pgAdditiveColumn{
 	// mirror omitted them, so db import failed with "column customprompt
 	// of relation combos does not exist".
 	{"combos", "matchRules", "TEXT DEFAULT '[]'"},
+	{"combos", "customPrompt", "TEXT DEFAULT ''"},
+	// The folder layout of a combo's members. Visual only; SQLite's
+	// goOnlyColumns declares it and the PG mirror has to match, or the
+	// combos read fails on a Postgres instance.
+	{"combos", "grouping", "TEXT DEFAULT ''"},
 	{"apiKeys", "contextLimit", "INTEGER DEFAULT 0"},
 	{"apiKeys", "quotaResetId", "INTEGER DEFAULT 0"},
 	{"usageHistory", "clientKey", "TEXT DEFAULT ''"},

@@ -192,6 +192,7 @@ func applyCapacityAdapters(s *SettingsData, raw map[string]any) {
 			Enabled:    enabled,
 			RoundRobin: rr,
 			Models:     models,
+			Grouping:   handlerutil.GetString(vm, "grouping"),
 		}
 	}
 }

@@ -62,6 +62,8 @@ export interface Combo {
   matchRules?: string
   /** Combo-specific system prompt; unset falls back to the global custom prompt. */
   customPrompt?: string
+  /** The operator's folder layout for the members, as a JSON blob. */
+  grouping?: string
   /** Derived server-side: the members the rules currently own. */
   autoMembers?: string[]
 }

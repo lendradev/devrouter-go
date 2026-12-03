@@ -55,6 +55,8 @@ func setupDashboardTestDB(t *testing.T) (*Repo, func()) {
 			name TEXT UNIQUE NOT NULL,
 			kind TEXT,
 			models TEXT NOT NULL,
+			customPrompt TEXT DEFAULT '',
+			grouping TEXT DEFAULT '',
 			createdAt TEXT NOT NULL,
 			updatedAt TEXT NOT NULL
 		);`,

@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { ArrowDown, ArrowUp, Brain, Eye, X } from 'lucide-svelte'
   import Button from '../../lib/ui/Button.svelte'
   import Card from '../../lib/ui/Card.svelte'
   import Toggle from '../../lib/ui/Toggle.svelte'
+  import ModelGrid from './ModelGrid.svelte'
+  import { parseGrouping, serializeGrouping, type GroupingState } from './grouping'
   import type { CapacityAdapterState } from './types'
-  import { getModelCaps } from '../../lib/models'
 
   interface Props {
     capacityAdapter: CapacityAdapterState
@@ -32,25 +32,30 @@
     })
   }
 
-  function moveAdapterModel(type: 'vision' | 'audioInput', index: number, delta: number) {
-    const arr = [...capacityAdapter[type].models]
-    const target = index + delta
-    if (target < 0 || target >= arr.length) return
-    const temp = arr[index]
-    arr[index] = arr[target]
-    arr[target] = temp
+  function setPoolModels(type: 'vision' | 'audioInput', models: string[]) {
     onSaveAdapter({
       ...capacityAdapter,
-      [type]: { ...capacityAdapter[type], models: arr },
+      [type]: { ...capacityAdapter[type], models },
     })
   }
 
-  function removeAdapterModel(type: 'vision' | 'audioInput', index: number) {
-    const arr = capacityAdapter[type].models.filter((_, i) => i !== index)
+  function setPoolGrouping(type: 'vision' | 'audioInput', grouping: GroupingState) {
+    const pool = capacityAdapter[type]
     onSaveAdapter({
       ...capacityAdapter,
-      [type]: { ...capacityAdapter[type], models: arr },
+      [type]: { ...pool, grouping: serializeGrouping(grouping, pool.models) },
     })
+  }
+
+  /**
+   * The folder layout of one pool.
+   *
+   * It is derived rather than stored, because the layout is written back to
+   * the pool whenever it changes - the pool carries the serialized blob, and
+   * the editor reads it back.
+   */
+  function poolGrouping(type: 'vision' | 'audioInput'): GroupingState {
+    return parseGrouping(capacityAdapter[type].grouping)
   }
 </script>
 
@@ -82,64 +87,6 @@
               <code class="font-mono text-sm font-medium text-text-main">Vision</code>
               <span class="text-[10px] text-text-muted">— images (png, jpg, webp, …)</span>
             </div>
-            <div class="mt-1 flex min-w-0 flex-wrap items-center gap-1">
-              {#if capacityAdapter.vision.models.length === 0}
-                <span class="text-xs text-text-muted italic">No models</span>
-              {:else}
-                {#each capacityAdapter.vision.models.slice(0, 3) as model, idx}
-                  {@const vcaps = getModelCaps(model)}
-                  <code
-                    class="group/chip inline-flex items-center gap-1 rounded bg-black/5 dark:bg-white/5 px-1.5 py-0.5 font-mono text-xs text-text-muted"
-                  >
-                    <span>{model}</span>
-                    {#if vcaps.vision}
-                      <span class="inline-flex shrink-0" title="Vision — Supports image input">
-                        <Eye class="w-3 h-3 text-info-text" />
-                      </span>
-                    {/if}
-                    {#if vcaps.reasoning}
-                      <span class="inline-flex shrink-0" title="Reasoning — Supports reasoning / thinking">
-                        <Brain class="w-3 h-3 text-warning-text" />
-                      </span>
-                    {/if}
-                    <button
-                      type="button"
-                      onclick={() => moveAdapterModel('vision', idx, -1)}
-                      disabled={idx === 0}
-                      class="leading-none opacity-0 group-hover/chip:opacity-100 {idx === 0
-                        ? 'text-text-muted/20 cursor-not-allowed'
-                        : 'text-text-muted hover:text-brand-500'} cursor-pointer"
-                      title="Move up"
-                    >
-                      <ArrowUp class="w-3 h-3" />
-                    </button>
-                    <button
-                      type="button"
-                      onclick={() => moveAdapterModel('vision', idx, 1)}
-                      disabled={idx === capacityAdapter.vision.models.length - 1}
-                      class="leading-none opacity-0 group-hover/chip:opacity-100 {idx ===
-                      capacityAdapter.vision.models.length - 1
-                        ? 'text-text-muted/20 cursor-not-allowed'
-                        : 'text-text-muted hover:text-brand-500'} cursor-pointer"
-                      title="Move down"
-                    >
-                      <ArrowDown class="w-3 h-3" />
-                    </button>
-                    <button
-                      type="button"
-                      onclick={() => removeAdapterModel('vision', idx)}
-                      class="leading-none opacity-0 group-hover/chip:opacity-100 text-text-muted hover:text-danger-text cursor-pointer"
-                      title="Remove model"
-                    >
-                      <X class="w-3 h-3" />
-                    </button>
-                  </code>
-                {/each}
-                {#if capacityAdapter.vision.models.length > 3}
-                  <span class="text-[10px] text-text-muted">+{capacityAdapter.vision.models.length - 3} more</span>
-                {/if}
-              {/if}
-            </div>
           </div>
         </div>
 
@@ -164,6 +111,14 @@
           </Button>
         </div>
       </div>
+      <div class="mt-3">
+        <ModelGrid
+          models={capacityAdapter.vision.models}
+          grouping={poolGrouping('vision')}
+          onModelsChange={(m) => setPoolModels('vision', m)}
+          onGroupingChange={(g) => setPoolGrouping('vision', g)}
+        />
+      </div>
     </Card>
 
     <!-- Audio Adapter Card -->
@@ -183,53 +138,6 @@
             <div class="flex items-center gap-1.5">
               <code class="font-mono text-sm font-medium text-text-main">Audio</code>
               <span class="text-[10px] text-text-muted">— audio input</span>
-            </div>
-            <div class="mt-1 flex min-w-0 flex-wrap items-center gap-1">
-              {#if capacityAdapter.audioInput.models.length === 0}
-                <span class="text-xs text-text-muted italic">No models</span>
-              {:else}
-                {#each capacityAdapter.audioInput.models.slice(0, 3) as model, idx}
-                  <code
-                    class="group/chip inline-flex items-center gap-1 rounded bg-black/5 dark:bg-white/5 px-1.5 py-0.5 font-mono text-xs text-text-muted"
-                  >
-                    <span>{model}</span>
-                    <button
-                      type="button"
-                      onclick={() => moveAdapterModel('audioInput', idx, -1)}
-                      disabled={idx === 0}
-                      class="leading-none opacity-0 group-hover/chip:opacity-100 {idx === 0
-                        ? 'text-text-muted/20 cursor-not-allowed'
-                        : 'text-text-muted hover:text-brand-500'} cursor-pointer"
-                      title="Move up"
-                    >
-                      <ArrowUp class="w-3 h-3" />
-                    </button>
-                    <button
-                      type="button"
-                      onclick={() => moveAdapterModel('audioInput', idx, 1)}
-                      disabled={idx === capacityAdapter.audioInput.models.length - 1}
-                      class="leading-none opacity-0 group-hover/chip:opacity-100 {idx ===
-                      capacityAdapter.audioInput.models.length - 1
-                        ? 'text-text-muted/20 cursor-not-allowed'
-                        : 'text-text-muted hover:text-brand-500'} cursor-pointer"
-                      title="Move down"
-                    >
-                      <ArrowDown class="w-3 h-3" />
-                    </button>
-                    <button
-                      type="button"
-                      onclick={() => removeAdapterModel('audioInput', idx)}
-                      class="leading-none opacity-0 group-hover/chip:opacity-100 text-text-muted hover:text-danger-text cursor-pointer"
-                      title="Remove model"
-                    >
-                      <X class="w-3 h-3" />
-                    </button>
-                  </code>
-                {/each}
-                {#if capacityAdapter.audioInput.models.length > 3}
-                  <span class="text-[10px] text-text-muted">+{capacityAdapter.audioInput.models.length - 3} more</span>
-                {/if}
-              {/if}
             </div>
           </div>
         </div>
@@ -254,6 +162,14 @@
             Add Model
           </Button>
         </div>
+      </div>
+      <div class="mt-3">
+        <ModelGrid
+          models={capacityAdapter.audioInput.models}
+          grouping={poolGrouping('audioInput')}
+          onModelsChange={(m) => setPoolModels('audioInput', m)}
+          onGroupingChange={(g) => setPoolGrouping('audioInput', g)}
+        />
       </div>
     </Card>
   </div>

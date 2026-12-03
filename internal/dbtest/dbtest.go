@@ -42,6 +42,8 @@ func SchemaStatements() []string {
 			name TEXT UNIQUE NOT NULL,
 			kind TEXT,
 			models TEXT NOT NULL,
+			customPrompt TEXT DEFAULT '',
+			grouping TEXT DEFAULT '',
 			createdAt TEXT NOT NULL,
 			updatedAt TEXT NOT NULL
 		)`,

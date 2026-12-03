@@ -732,7 +732,7 @@ func (h *DashboardHandler) exportDatabase(ctx context.Context) (*databaseExport,
 	}
 
 	if out.Combos, err = selectRows(tx,
-		`SELECT id, name, kind, models, matchRules, customPrompt, createdAt, updatedAt FROM combos`); err != nil {
+		`SELECT id, name, kind, models, matchRules, customPrompt, grouping, createdAt, updatedAt FROM combos`); err != nil {
 		return nil, err
 	}
 	for _, row := range out.Combos {
@@ -981,12 +981,12 @@ func (h *DashboardHandler) importDatabase(ctx context.Context, payload map[strin
 			rules = []byte("[]")
 		}
 		if _, err := tx.Exec(
-			`INSERT INTO combos(id, name, kind, models, matchRules, customPrompt, createdAt, updatedAt) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)
+			`INSERT INTO combos(id, name, kind, models, matchRules, customPrompt, grouping, createdAt, updatedAt) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)
 			 ON CONFLICT(id) DO UPDATE SET name=excluded.name, kind=excluded.kind, models=excluded.models,
-			 matchRules=excluded.matchRules, customPrompt=excluded.customPrompt,
+			 matchRules=excluded.matchRules, customPrompt=excluded.customPrompt, grouping=excluded.grouping,
 			 createdAt=excluded.createdAt, updatedAt=excluded.updatedAt`,
 			c["id"], c["name"], stringDefault(c["kind"], nil), string(models), string(rules),
-			stringDefault(c["customPrompt"], ""),
+			stringDefault(c["customPrompt"], ""), stringDefault(c["grouping"], ""),
 			stringDefault(c["createdAt"], nowISO()), stringDefault(c["updatedAt"], nowISO()),
 		); err != nil {
 			return nil, err

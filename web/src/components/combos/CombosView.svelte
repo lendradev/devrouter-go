@@ -28,6 +28,7 @@
   import CreateComboModal from './CreateComboModal.svelte'
   import ModelPickerModal from './ModelPickerModal.svelte'
   import CapacityAdapterSection from './CapacityAdapterSection.svelte'
+  import { parseGrouping, serializeGrouping, type GroupingState } from './grouping'
   import ConfirmModal from '../../lib/ui/ConfirmModal.svelte'
   import { copyToClipboard } from '../../lib/clipboard'
   interface Props {
@@ -70,6 +71,9 @@
   // Edit / Create Modal state
   let editingCombo = $state<Combo | null>(null)
   let modalModels = $state<string[]>([])
+  // The folder layout of the combo being edited. Visual only: the routing
+  // order stays the flat model list.
+  let modalGrouping = $state<GroupingState>({ groups: [], assignment: {} })
   let isSavingCombo = $state(false)
   let comboSaveError = $state('')
   let modalNameResetKey = $state(0)
@@ -402,6 +406,7 @@ async function handleSetContextWindow(combo: Combo, contextWindow: number) {
   function openEditModal(combo: Combo) {
     editingCombo = combo
     modalModels = [...getComboModels(combo)]
+    modalGrouping = parseGrouping(combo.grouping)
     comboSaveError = ''
     isCreatingOpen = true
   }
@@ -422,10 +427,11 @@ async function handleSetContextWindow(combo: Combo, contextWindow: number) {
     isSavingCombo = true
     comboSaveError = ''
     try {
+      const grouping = serializeGrouping(modalGrouping, models)
       if (editingCombo) {
-        await api.updateCombo(editingCombo.id, { name, models, matchRules, customPrompt })
+        await api.updateCombo(editingCombo.id, { name, models, matchRules, customPrompt, grouping })
       } else {
-        await api.createCombo({ name, models, strategy: 'fallback', matchRules, customPrompt })
+        await api.createCombo({ name, models, strategy: 'fallback', matchRules, customPrompt, grouping })
       }
       // Strategies are keyed by combo name, so the timeout and grace are
       // written under the saved name, in one patch, and only when they differ
@@ -764,6 +770,8 @@ async function handleSetContextWindow(combo: Combo, contextWindow: number) {
     isOpen={isCreatingOpen}
     {editingCombo}
     models={modalModels}
+    grouping={modalGrouping}
+    onUpdateGrouping={(g) => (modalGrouping = g)}
     isSaving={isSavingCombo}
     saveError={comboSaveError}
     responseTimeoutMs={editingCombo ? comboStrategies[editingCombo.name]?.firstTokenTimeoutMs ?? 0 : 0}

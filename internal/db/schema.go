@@ -455,6 +455,10 @@ var goOnlyColumns = [][3]string{
 	// Custom system prompt per combo, with fallback to the global custom
 	// prompt when unset. Added additively; upstream ignores unknown columns.
 	{"combos", "customPrompt", "TEXT DEFAULT ''"},
+	// Model grouping per combo: the folders the operator sorted the members
+	// into, as a JSON blob. Purely visual - the routing order stays the flat
+	// models column - so the resolver never reads it.
+	{"combos", "grouping", "TEXT DEFAULT ''"},
 }
 
 // keiRouterTables are Go-only tables for KeiRouter port features.

@@ -138,10 +138,11 @@ func setupMediaTestDB(t testing.TB) (*db.Repo, func()) {
 		kind TEXT,
 		models TEXT NOT NULL,
 		strategy TEXT DEFAULT 'fallback',
+		customPrompt TEXT DEFAULT '',
+		grouping TEXT DEFAULT '',
 		createdAt TEXT NOT NULL,
 		updatedAt TEXT NOT NULL,
-		matchRules TEXT DEFAULT '',
-		customPrompt TEXT DEFAULT ''
+		matchRules TEXT DEFAULT ''
 	)`)
 	if err != nil {
 		t.Fatalf("failed to create combos table: %v", err)
