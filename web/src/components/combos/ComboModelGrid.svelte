@@ -148,7 +148,7 @@
 {#snippet tile(model: string, folder: string | null, idx: number)}
   {@const caps = getModelCaps(model)}
   <div
-    class="flex min-w-0 items-center gap-1 rounded bg-black/[0.03] px-1.5 py-1 transition-colors hover:bg-black/[0.07] dark:bg-white/[0.03] dark:hover:bg-white/[0.07] {dragging === model
+    class="flex min-w-[13rem] max-w-full items-center gap-1.5 rounded bg-black/[0.03] px-1.5 py-1 transition-colors hover:bg-black/[0.07] dark:bg-white/[0.03] dark:hover:bg-white/[0.07] {dragging === model
       ? 'opacity-40'
       : ''}"
     draggable="true"
@@ -159,7 +159,7 @@
   >
     <GripVertical class="w-3 h-3 shrink-0 cursor-grab text-text-muted/70 active:cursor-grabbing" />
     <span
-      class="min-w-0 flex-1 font-mono text-[11px] leading-tight text-text-main break-all"
+      class="min-w-0 flex-1 font-mono text-[11px] leading-tight text-text-main [overflow-wrap:anywhere]"
       title={model}
     >
       {displayName ? displayName(model) : model}
@@ -196,9 +196,14 @@
   {:else}
     <!-- The unsorted models come first: a model nobody sorted is the
          common case, and burying it under a folder would hide it. They
-         get no box and no heading - they are simply the models. -->
+         get no box and no heading - they are simply the models.
+
+         The tiles wrap instead of sitting in a fixed number of columns.
+         A fixed count gives every tile the width of the shortest one, and
+         a model id is not a short thing: "nvidia/nemotron-3-ultra-50b-a55b"
+         in a third of the page broke into "wild yai/ mini m3.1-fla sh". -->
     <div
-      class="grid grid-cols-2 gap-1 rounded-md p-1 sm:grid-cols-3 {dropFolder === null && dropValid
+      class="flex flex-wrap gap-1 rounded-md p-1 {dropFolder === null && dropValid
         ? 'bg-brand-500/10 ring-1 ring-brand-500/40'
         : ''}"
       ondragover={(e) => onDragOver(e, null)}
@@ -230,8 +235,7 @@
           </button>
         </div>
         <div
-          class="mt-1 grid grid-cols-2 gap-1 rounded-md p-1 sm:grid-cols-3 {dropFolder === folder.name &&
-          dropValid
+          class="mt-1 flex flex-wrap gap-1 rounded-md p-1 {dropFolder === folder.name && dropValid
             ? 'bg-brand-500/10 ring-1 ring-brand-500/40'
             : ''}"
           ondragover={(e) => onDragOver(e, folder.name)}

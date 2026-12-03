@@ -743,10 +743,13 @@ async function handleSetContextWindow(combo: Combo, contextWindow: number) {
         </div>
       </Card>
     {:else}
-      <!-- The cards are laid out in a grid: a stack of full-width cards
-           made a long page of the same shape, and the operator scrolls
-           past the members of one combo to reach the next. -->
-      <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
+      <!-- The cards are laid out in a single column. Two cards per row
+           gave each card half the page, and the card's own members got a
+           third of that - narrow enough that a model id like
+           "nvidia/nemotron-3-ultra-50b-a55b" broke into three lines of
+           fragments. A combo is a named entity with a list of members, not
+           a thumbnail, so it gets the whole width to itself. -->
+      <div class="flex flex-col gap-4">
         {#each filteredCombos as combo (combo.id)}
           <ComboCard
             {combo}
