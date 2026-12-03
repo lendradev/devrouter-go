@@ -374,10 +374,10 @@ git worktree add ../9router-go-smart-combo -b feat/smart-combo-rules origin/main
 cp -r web/dist ../9router-go-smart-combo/web/   # agar //go:embed dan lint tidak gagal
 ```
 
-PR (pull request) ditargetkan ke `luqman-v1/9router-go` cabang `main` (§7.7):
+PR (pull request) ditargetkan ke `lendradev/devrouter-go` cabang `main` (§7.7):
 
 ```bash
-gh pr create --repo luqman-v1/9router-go --base main --head feat/smart-combo-rules \
+gh pr create --repo lendradev/devrouter-go --base main --head feat/smart-combo-rules \
   --title "feat(combos): smart select combo via keyword/glob/regex rules" --body "..."
 ```
 

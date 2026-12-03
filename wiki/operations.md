@@ -13,18 +13,19 @@ maintenance, and the background loops that keep a deployment healthy.
 ## Docker
 
 ```bash
-docker run -d --name 9router-go --restart unless-stopped \
+docker run -d --name devrouter-go --restart unless-stopped \
   -p 20130:20130 -v "$HOME/.9router:/data" \
   -e PORT=20130 -e DATA_DIR=/data \
   -e INITIAL_PASSWORD=your-secure-password \
-  luqmenul/9router-go:latest
+  ghcr.io/lendradev/devrouter-go:latest
 ```
 
 `docker-compose.yml` in the repository root is the same shape if you prefer
 compose.
 
 Experimental builds are marked **Pre-release** and never offered to a normal
-install; Docker Hub tags them `exp` (`luqmenul/9router-go:exp`), never `latest`.
+install; the container registry tags them `exp`
+(`ghcr.io/lendradev/devrouter-go:exp`), never `latest`.
 
 ## Tunnels
 
@@ -46,8 +47,8 @@ Tailscale in a container needs the `NET_ADMIN` capability and a TUN device — s
 ## Self-update
 
 ```bash
-9router-go update        # check and install
-9router-go version       # current version plus an update check
+devrouter-go update        # check and install
+devrouter-go version       # current version plus an update check
 ```
 
 Or from the dashboard: `POST /api/version/update` and
@@ -143,5 +144,5 @@ limit.
 
 ## Further reading
 
-- [`ARCHITECTURE.md`](https://github.com/luqman-v1/9router-go/blob/main/ARCHITECTURE.md)
-- [`DATABASE.md`](https://github.com/luqman-v1/9router-go/blob/main/DATABASE.md)
+- [`ARCHITECTURE.md`](https://github.com/lendradev/devrouter-go/blob/main/ARCHITECTURE.md)
+- [`DATABASE.md`](https://github.com/lendradev/devrouter-go/blob/main/DATABASE.md)

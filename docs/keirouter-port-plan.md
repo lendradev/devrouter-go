@@ -2,7 +2,7 @@
 
 > **Dibuat**: 2026-10-07
 > **Sumber**: KeiRouter `https://github.com/mydisha/keirouter` `backend/internal/*` (41 paket), `store/migrations/*` (MIT)
-> **Target**: `https://github.com/luqman-v1/9router-go` (Go 1.27 + Chi + Uber Fx + Svelte 5, SQLite WAL, single-binary)
+> **Target**: `https://github.com/lendradev/devrouter-go` (Go 1.27 + Chi + Uber Fx + Svelte 5, SQLite WAL, single-binary)
 > **Status**: Analisis & spesifikasi siap implementasi
 
 > **BACA BAGIAN INI DULU.** Beberapa fitur di bawah sudah selesai di 9router-go; jangan dikerjakan ulang.

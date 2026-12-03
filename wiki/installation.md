@@ -11,12 +11,12 @@ since: 1.9.14
 
 ```bash
 # macOS / Linux
-curl -fsSL https://raw.githubusercontent.com/luqman-v1/9router-go/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/lendradev/devrouter-go/main/install.sh | bash
 ```
 
 ```powershell
 # Windows (PowerShell) — writes to %LOCALAPPDATA% + user PATH, no admin needed
-irm https://raw.githubusercontent.com/luqman-v1/9router-go/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/lendradev/devrouter-go/main/install.ps1 | iex
 ```
 
 ## Defaults
@@ -33,9 +33,9 @@ No flags required:
 ## Running
 
 ```bash
-9router-go              # run in the foreground
+devrouter-go           # run in the foreground
 curl http://localhost:20130/health
-./9router-go version
+./devrouter-go version
 ```
 
 ## Release assets
@@ -44,14 +44,14 @@ Every release publishes one binary per target, plus the checksums:
 
 | Asset | Platform |
 |---|---|
-| `9router-go-linux-amd64` | Linux x86-64 |
-| `9router-go-linux-amd64-noavx` | Linux x86-64, baseline CPU (no AVX) |
-| `9router-go-linux-arm64` | Linux ARM64 |
-| `9router-go-darwin-amd64` | macOS Intel |
-| `9router-go-darwin-arm64` | macOS Apple silicon |
-| `9router-go-windows-amd64.exe` | Windows x86-64 |
-| `9router-go-tray-windows-amd64.exe` | Windows tray companion |
-| `9router-go-android-arm64` | Android ARM64 — the gateway the Android app replaces in place, verified against `SHA256SUMS.txt` |
+| `devrouter-go-linux-amd64` | Linux x86-64 |
+| `devrouter-go-linux-amd64-noavx` | Linux x86-64, baseline CPU (no AVX) |
+| `devrouter-go-linux-arm64` | Linux ARM64 |
+| `devrouter-go-darwin-amd64` | macOS Intel |
+| `devrouter-go-darwin-arm64` | macOS Apple silicon |
+| `devrouter-go-windows-amd64.exe` | Windows x86-64 |
+| `devrouter-go-tray-windows-amd64.exe` | Windows tray companion |
+| `devrouter-go-android-arm64` | Android ARM64 — the gateway the Android app replaces in place, verified against `SHA256SUMS.txt` |
 | `SHA256SUMS.txt` | Checksums for every asset above |
 
 The Android asset is not an APK: the Android app downloads it, verifies it,
@@ -61,20 +61,20 @@ it — the app updates its gateway without installing a new APK.
 Override only when you need something different (`PORT`, `DATA_DIR`/`DB_PATH` — there are no `--port` flags):
 
 ```bash
-PORT=20129 ./9router-go
-DATA_DIR=/srv/9router ./9router-go
-DB_PATH=/srv/9router/data.sqlite ./9router-go
-HOST=127.0.0.1 ./9router-go
+PORT=20129 ./devrouter-go
+DATA_DIR=/srv/9router ./devrouter-go
+DB_PATH=/srv/9router/data.sqlite ./devrouter-go
+HOST=127.0.0.1 ./devrouter-go
 ```
 
 ## Background mode
 
 ```bash
-9router-go start          # same as: 9router-go --background   (or -d)
-9router-go status         # pid, dashboard, log
-9router-go restart
-9router-go logs -n 100
-9router-go stop
+devrouter-go start          # same as: devrouter-go --background   (or -d)
+devrouter-go status         # pid, dashboard, log
+devrouter-go restart
+devrouter-go logs -n 100
+devrouter-go stop
 ```
 
 The detached process records itself in `DATA_DIR/run/gateway.pid` and writes its
@@ -83,17 +83,17 @@ refuses instead of fighting over the port.
 
 > Windows stops the process with `TerminateProcess` instead of `SIGTERM`, so
 > `stop` skips the graceful drain; use the dashboard's Shutdown button or
-> `9router-go restart` when you want in-flight streams to finish first.
+> `devrouter-go restart` when you want in-flight streams to finish first.
 
 ## Start on boot
 
 ```bash
-9router-go service install     # systemd user unit, launchd agent, OpenRC/runit service, cron @reboot, or Windows logon task
-9router-go service status
-9router-go service start
-9router-go service restart
-9router-go service stop
-9router-go service uninstall
+devrouter-go service install     # systemd user unit, launchd agent, OpenRC/runit service, cron @reboot, or Windows logon task
+devrouter-go service status
+devrouter-go service start
+devrouter-go service restart
+devrouter-go service stop
+devrouter-go service uninstall
 ```
 
 `install` picks the native backend for the host. systemd, launchd, and cron all
@@ -106,25 +106,26 @@ pick `--backend cron`), and on Windows install registers a scheduled task via
 ## Docker
 
 ```bash
-docker run -d --name 9router-go --restart unless-stopped \
+docker run -d --name devrouter-go --restart unless-stopped \
   -p 20130:20130 -v "$HOME/.9router:/data" \
   -e PORT=20130 -e DATA_DIR=/data \
   -e INITIAL_PASSWORD=your-secure-password \
-  luqmenul/9router-go:latest
+  ghcr.io/lendradev/devrouter-go:latest
 ```
 
 Experimental builds are marked **Pre-release** and never offered to a normal
-install; Docker Hub tags them `exp` (`luqmenul/9router-go:exp`), never `latest`.
+install; the container registry tags them `exp`
+(`ghcr.io/lendradev/devrouter-go:exp`), never `latest`.
 
 ## OpenWrt
 
-`9router-go` ships as an `opkg` package for **OpenWrt 18.06 and later**, with an
+`devrouter-go` ships as an `opkg` package for **OpenWrt 18.06 and later**, with an
 optional LuCI page and a feed for `opkg upgrade`:
 
 ```sh
-echo "src/gz 9router-go https://luqman-v1.github.io/9router-go/openwrt/$(. /etc/openwrt_release && echo "$DISTRIB_ARCH")" \
+echo "src/gz devrouter-go https://lendradev.github.io/devrouter-go/openwrt/$(. /etc/openwrt_release && echo "$DISTRIB_ARCH")" \
 	>> /etc/opkg/customfeeds.conf
-opkg update && opkg install 9router-go luci-app-9router-go
+opkg update && opkg install devrouter-go luci-app-devrouter-go
 ```
 
 Built per `DISTRIB_ARCH`, the names 18.06 and later actually report: `x86_64`,
@@ -142,8 +143,8 @@ the compatibility shim:
 opkg install luci-compat
 ```
 
-The package is configured in UCI (`/etc/config/9router-go`) or on the LuCI page
-under **Services → 9router-go** — port, `host`, `data_dir`, `auto_update`,
+The package is configured in UCI (`/etc/config/devrouter-go`) or on the LuCI page
+under **Services → devrouter-go** — port, `host`, `data_dir`, `auto_update`,
 `jwt_secret`, and two settings that only exist on this platform:
 
 | Option | Effect |
@@ -155,15 +156,15 @@ under **Services → 9router-go** — port, `host`, `data_dir`, `auto_update`,
 not `/tmp`: the SQLite database, the downloaded `cloudflared` binary and the
 runtime copy of the gateway all sit there. Full details — self-update versus
 `opkg upgrade`, the database backup helper, tunnels — in
-[docs/OPENWRT.md](https://github.com/luqman-v1/9router-go/blob/main/docs/OPENWRT.md).
+[docs/OPENWRT.md](https://github.com/lendradev/devrouter-go/blob/main/docs/OPENWRT.md).
 
 ## Building from source
 
 Prerequisites: Go 1.27 and Bun 1.x (the dashboard is embedded into the binary, so build web first).
 
 ```bash
-git clone https://github.com/luqman-v1/9router-go.git
-cd 9router-go
+git clone https://github.com/lendradev/devrouter-go.git
+cd devrouter-go
 make web-build   # bun install --frozen-lockfile && bun run build
 make build       # embeds VERSION into the Go binary
 ```
@@ -177,7 +178,7 @@ make build       # embeds VERSION into the Go binary
   password. Either:
   1. Set `INITIAL_PASSWORD` on launch (recommended):
      ```bash
-     INITIAL_PASSWORD="your-secure-password" ./9router-go
+     INITIAL_PASSWORD="your-secure-password" ./devrouter-go
      ```
   2. Or access via SSH port-forwarding first:
      ```bash

@@ -183,7 +183,7 @@ docker run -d --name devrouter-go --restart unless-stopped \
   -p 20130:20130 -v "$HOME/.9router:/data" \
   -e PORT=20130 -e DATA_DIR=/data \
   -e INITIAL_PASSWORD=your-secure-password \
-  luqmenul/devrouter-go:latest
+  ghcr.io/lendradev/devrouter-go:latest
 
 # Manual download — pick your file, no command line guesswork:
 # Windows → .exe | Mac M1+ → darwin-arm64 | Mac Intel → darwin-amd64
@@ -288,6 +288,24 @@ Full schema, operator contract, and multi-process limits: [`DATABASE.md`](DATABA
 
 Download from [GitHub Releases](https://github.com/lendradev/devrouter-go/releases/latest), verify against `SHA256SUMS.txt`.
 
+### Releases and updates
+
+Every tagged release ships as a [GitHub Release](https://github.com/lendradev/devrouter-go/releases/latest) on this fork, with one binary per platform — `linux-amd64`, `linux-arm64`, `darwin-amd64`, `darwin-arm64` and `windows-amd64` — next to `SHA256SUMS.txt`, which is how you verify what you downloaded.
+
+The container image is published to GitHub Container Registry under this project's own namespace:
+
+```bash
+docker pull ghcr.io/lendradev/devrouter-go:latest
+```
+
+The binary updates itself. `devrouter-go update` polls this fork's release manifest — falling back to the GitHub Releases API — downloads the asset for the platform it is running on, checks it against the published SHA256, and replaces the running binary:
+
+```bash
+devrouter-go update
+```
+
+Set `AUTO_UPDATE=true` to run the same check in the background instead. An experimental build is never offered over a stable release.
+
 ### OpenWrt
 
 `devrouter-go` installs as an `opkg` package on **OpenWrt 18.06 and later**, with
@@ -312,7 +330,7 @@ separately and are never offered to a normal install:
 
 - GitHub Releases marks them **Pre-release**, so `releases/latest` — the URL
   `devrouter-go update` falls back to — keeps pointing at the stable version.
-- Docker Hub tags them `exp` (`luqmenul/devrouter-go:exp`), never `latest`.
+- The container registry tags them `exp` (`ghcr.io/lendradev/devrouter-go:exp`), never `latest`.
 
 One-line install of the newest experimental build (no Docker, no build):
 

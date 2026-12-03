@@ -84,8 +84,8 @@ What's new:
 🐛 fix(chat): error model-gated tidak mengunci seluruh akun
 … up to 10 entries
 
-Release notes: https://github.com/luqman-v1/9router-go/releases/tag/v1.9.11
-    docker pull luqmenul/9router-go:1.9.11
+Release notes: https://github.com/lendradev/devrouter-go/releases/tag/v1.9.11
+    docker pull ghcr.io/lendradev/devrouter-go:1.9.11
 ```
 
 Only headings are listed, not their bullets: the full notes live on the
@@ -126,7 +126,7 @@ To pin the notice to one topic, add its id — the number from the topic URL, or
 the last component of `t.me/c/<chat>/<topic>`:
 
 ```bash
-echo 1234 | gh secret set TELEGRAM_TOPIC_ID --repo luqman-v1/9router-go
+echo 1234 | gh secret set TELEGRAM_TOPIC_ID --repo lendradev/devrouter-go
 ```
 
 The script omits the field entirely when the variable is unset, so leaving it

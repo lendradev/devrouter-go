@@ -12,22 +12,22 @@ Every command comes from the single binary.
 ## Running the gateway
 
 ```bash
-9router-go                  # foreground (port 20130, data ~/.9router)
-9router-go --background     # detach and return; same as `9router-go start`
-9router-go -d               # short alias
-9router-go version          # version details, plus an update check
-9router-go update           # check and self-update
+devrouter-go                  # foreground (port 20130, data ~/.9router)
+devrouter-go --background     # detach and return; same as `devrouter-go start`
+devrouter-go -d               # short alias
+devrouter-go version          # version details, plus an update check
+devrouter-go update           # check and self-update
 curl http://localhost:20130/health
 ```
 
 ## Background daemon
 
 ```bash
-9router-go start          # run in the background and return
-9router-go status         # is it running? pid, dashboard, log
-9router-go restart        # replace the running daemon
-9router-go logs -n 100    # tail the run log (default 40 lines)
-9router-go stop           # stop it
+devrouter-go start          # run in the background and return
+devrouter-go status         # is it running? pid, dashboard, log
+devrouter-go restart        # replace the running daemon
+devrouter-go logs -n 100    # tail the run log (default 40 lines)
+devrouter-go stop           # stop it
 ```
 
 The detached process records itself in `DATA_DIR/run/gateway.pid` and writes its
@@ -40,11 +40,11 @@ binds — including a `.env` file — so they never probe the wrong address.
 
 > Windows stops the process with `TerminateProcess` instead of `SIGTERM`, so
 > `stop` skips the graceful drain. Use the dashboard's Shutdown button or
-> `9router-go restart` when you want in-flight streams to finish first.
+> `devrouter-go restart` when you want in-flight streams to finish first.
 ## Doctor
 ```bash
-9router-go doctor             # why is the gateway not answering?
-9router-go doctor --port 20129  # diagnose an address other than the resolved one
+devrouter-go doctor             # why is the gateway not answering?
+devrouter-go doctor --port 20129  # diagnose an address other than the resolved one
 ```
 `status` answers *whether* a daemon is alive; `doctor` answers *why it is not*.
 It checks the resolved port, the pid claim in `DATA_DIR/run/gateway.pid`, whether
@@ -60,11 +60,11 @@ non-zero, so it works unchanged as a pre-flight gate in a script or a cron job.
 ## Bench
 
 ```bash
-9router-go bench                              # local gateway /api/health, c=50 n=1000
-9router-go bench -c 100 -n 5000               # more workers, more requests
-9router-go bench --path /v1/models            # a different path on the same gateway
-9router-go bench --target http://host:port/api/health   # an explicit target
-9router-go bench --method POST --body '{"model":"auto","messages":[]}' --api-key <key>
+devrouter-go bench                              # local gateway /api/health, c=50 n=1000
+devrouter-go bench -c 100 -n 5000               # more workers, more requests
+devrouter-go bench --path /v1/models            # a different path on the same gateway
+devrouter-go bench --target http://host:port/api/health   # an explicit target
+devrouter-go bench --method POST --body '{"model":"auto","messages":[]}' --api-key <key>
 ```
 
 One command, no scripts: it drives the load profile, then prints total/ok/failed
@@ -77,12 +77,12 @@ real chat payload — stay in `benchmark/`, which owns the chat-shaped probes;
 ## Service (start on boot)
 
 ```bash
-9router-go service install     # pick the host's native backend
-9router-go service status      # which entry is in effect, and whether it is active
-9router-go service start       # start the supervised service now
-9router-go service restart
-9router-go service stop        # stop now, stay enabled for boot
-9router-go service uninstall   # remove the entry
+devrouter-go service install     # pick the host's native backend
+devrouter-go service status      # which entry is in effect, and whether it is active
+devrouter-go service start       # start the supervised service now
+devrouter-go service restart
+devrouter-go service stop        # stop now, stay enabled for boot
+devrouter-go service uninstall   # remove the entry
 ```
 
 Force a backend: `--backend systemd|launchd|openrc|runit|cron|windows-run|windows-task`.
@@ -107,7 +107,7 @@ dir rather than `SYSTEM`'s.
 
 ## Interactive menu
 
-Running `9router-go` with no arguments in a terminal opens a menu:
+Running `devrouter-go` with no arguments in a terminal opens a menu:
 
 ```text
 1) Start the gateway
@@ -120,7 +120,7 @@ Running `9router-go` with no arguments in a terminal opens a menu:
 ```
 
 **Option 6 — tray.** The tray icon lives in a companion binary
-(`cmd/9router-tray`), not the main one: a GUI toolkit cannot be linked into the
+(`cmd/devrouter-tray`), not the main one: a GUI toolkit cannot be linked into the
 gateway without breaking the `CGO_ENABLED=0` cross-build for every target. Only
 the *sibling* binary is tried, so a PATH lookup cannot pick up another install's
 tray talking to a different gateway. Right-click the icon to open the dashboard
@@ -128,7 +128,7 @@ or quit.
 
 ```bash
 # the tray ships as its own package
-9router-tray --port 20130
+devrouter-tray --port 20130
 ```
 
 ## MITM proxy
@@ -136,9 +136,9 @@ or quit.
 Intercepts CLI tool traffic so it can be routed through the gateway:
 
 ```bash
-9router-go mitm enable     # DNS redirect + TLS intercept on :443
-9router-go mitm status
-9router-go mitm disable    # stop the proxy and remove DNS entries
+devrouter-go mitm enable     # DNS redirect + TLS intercept on :443
+devrouter-go mitm status
+devrouter-go mitm disable    # stop the proxy and remove DNS entries
 ```
 
 ## Flags
@@ -204,5 +204,5 @@ See `.env.example` for the full list.
 
 ## Verifying a release
 
-Download from [GitHub Releases](https://github.com/luqman-v1/9router-go/releases/latest)
+Download from [GitHub Releases](https://github.com/lendradev/devrouter-go/releases/latest)
 and verify against `SHA256SUMS.txt`.

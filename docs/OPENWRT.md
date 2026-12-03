@@ -43,7 +43,7 @@ Check the device's architecture before installing:
 
 ```sh
 # 1. Register the feed (writes /etc/opkg/customfeeds.conf)
-echo "src/gz 9router-go https://luqman-v1.github.io/9router-go/openwrt/$(. /etc/openwrt_release && echo "$DISTRIB_ARCH")" \
+echo "src/gz 9router-go https://lendradev.github.io/devrouter-go/openwrt/$(. /etc/openwrt_release && echo "$DISTRIB_ARCH")" \
 	>> /etc/opkg/customfeeds.conf
 
 # 2. Install
@@ -338,7 +338,7 @@ scripts.
 The release workflow builds the packages, uploads them as release assets, and
 `.github/workflows/opkg-feed.yml` discovers every architecture from the asset
 names and publishes each index to
-`https://luqman-v1.github.io/9router-go/openwrt/<arch>`.
+`https://lendradev.github.io/devrouter-go/openwrt/<arch>`.
 
 A CI job (`.github/workflows/openwrt-vm-test.yml`) boots the official 18.06.9
 x86-64 image in QEMU on every push and PR to `main`, installs the built

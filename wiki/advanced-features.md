@@ -7,7 +7,7 @@ since: 1.9.14
 
 # Advanced Features
 
-Four features in 9router-go came from other projects. Where that happened, the
+Four features in devrouter-go came from other projects. Where that happened, the
 source is listed as a link at the end of each feature — you do not need to know
 where something came from to use it.
 
