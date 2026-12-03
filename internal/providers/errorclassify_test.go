@@ -217,3 +217,37 @@ func TestClassifyError_AntigravityTOSBan(t *testing.T) {
 		t.Error("expected throttle to not classify as permanent failure")
 	}
 }
+
+// A transport failure never produced a status: the host lost its VPN, the
+// DNS changed, the socket was reset. It says nothing about the account and
+// nothing about the model, so it must not climb the rate-limit ladder and
+// must not park the account - the operator's own network changed, not their
+// credentials.
+func TestClassifyError_TransportFailureIsTransient(t *testing.T) {
+	cls := ClassifyError(0, "http2: timeout awaiting response headers", 0)
+	if !cls.ShouldFallback {
+		t.Error("a transport failure must still fall back to the next member")
+	}
+	if !cls.Transient {
+		t.Error("a transport failure must be classified as transient")
+	}
+	if cls.NewBackoffLevel != 0 {
+		t.Errorf("a transport failure must not advance the backoff level, got %d", cls.NewBackoffLevel)
+	}
+	if cls.CooldownMs != TransientCooldownMs {
+		t.Errorf("a transport failure must use the transient cooldown, got %d", cls.CooldownMs)
+	}
+}
+
+// The same at any level: the ladder belongs to real rate limits.
+func TestClassifyError_TransportFailureDoesNotClimbTheLadder(t *testing.T) {
+	for _, level := range []int{0, 3, 7, 15} {
+		cls := ClassifyError(0, "connection reset by peer", level)
+		if cls.NewBackoffLevel != level {
+			t.Errorf("level %d moved to %d", level, cls.NewBackoffLevel)
+		}
+		if !cls.Transient {
+			t.Errorf("level %d: expected transient", level)
+		}
+	}
+}

@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -222,7 +223,52 @@ func isDeadKeepAliveSocket(err error, resp *http.Response) bool {
 	if errors.Is(err, syscall.ECONNRESET) || errors.Is(err, syscall.EPIPE) {
 		return true
 	}
+	if isNetworkChangeError(err) {
+		return true
+	}
 	return strings.Contains(strings.ToLower(err.Error()), idleConnClosedError)
+}
+
+// isNetworkChangeError reports whether err is the signature of the host's own
+// network changing under a pooled socket.
+//
+// The case is a host that loses its VPN and fails over to another ISP: the
+// old route is gone, but the TCP connection was never closed - no FIN, no
+// RST - so it sits in the pool looking healthy. The next request handed to it
+// writes into a black hole and waits out the response-header timeout, which
+// is two minutes. The operator sees requests that hang for minutes after a
+// network change, on a gateway that is otherwise fine.
+//
+// Only the errors the kernel reports when the route is gone qualify: the
+// host is unreachable, the network is unreachable, or the link went down.
+// A timeout on its own is deliberately NOT here - a slow upstream times out
+// too, and replaying that request would run it twice, which for a streaming
+// completion means two generations billed. The dial timeout is the exception,
+// and it is caught by its own errno below rather than by the generic
+// net.Error timeout check.
+func isNetworkChangeError(err error) bool {
+	if err == nil {
+		return false
+	}
+	if errors.Is(err, syscall.EHOSTUNREACH) ||
+		errors.Is(err, syscall.ENETUNREACH) ||
+		errors.Is(err, syscall.ENETDOWN) ||
+		errors.Is(err, syscall.EHOSTDOWN) {
+		return true
+	}
+	var opErr *net.OpError
+	if errors.As(err, &opErr) && opErr.Op == "dial" {
+		// A dial that timed out never reached the provider, so replaying it
+		// on a fresh socket runs it once, not twice.
+		if errors.Is(err, syscall.ETIMEDOUT) {
+			return true
+		}
+		var netErr net.Error
+		if errors.As(err, &netErr) && netErr.Timeout() {
+			return true
+		}
+	}
+	return false
 }
 
 // send performs one attempt through client, defaulting to the shared client.

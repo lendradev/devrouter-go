@@ -410,6 +410,20 @@ func classifyErrorWithQuotaGate(statusCode int, errorText string, backoffLevel i
 	if statusCode >= 400 && statusCode < 500 && statusCode != 401 && statusCode != 402 && statusCode != 403 && statusCode != 429 {
 		return ErrorClassification{ShouldFallback: false}
 	}
+	if statusCode == 0 {
+		// No status at all: the request never got an answer. A transport
+		// failure - the host left the VPN, the DNS changed, the socket was
+		// reset - says nothing about the account, and nothing about the
+		// model. It must not climb the rate-limit ladder and must not park
+		// the account: the operator's own network changed, not their
+		// credentials.
+		return ErrorClassification{
+			ShouldFallback:  true,
+			CooldownMs:      TransientCooldownMs,
+			NewBackoffLevel: backoffLevel,
+			Transient:       true,
+		}
+	}
 
 	// Default: transient cooldown for any unmatched error
 	return ErrorClassification{

@@ -79,11 +79,26 @@ var DefaultHTTPTransportConfig = HTTPTransportConfig{
 // RELAY_HTTP2_PING_TIMEOUT default of 15s.
 const defaultHTTP2PingTimeout = 15 * time.Second
 
+// defaultHTTP2PingIdleTimeout is how long an HTTP/2 connection may sit
+// without a frame before the transport probes it with a PING.
+//
+// It used to default to zero, which disabled the probe entirely: an HTTP/2
+// connection that a network change killed without a FIN stayed in the pool,
+// and every request handed to it waited out the whole response-header
+// timeout. A host that loses its VPN and fails over to another ISP keeps
+// exactly those half-open sockets, so the next burst of requests after the
+// change each burned the full timeout.
+//
+// Thirty seconds is long enough that an idle pool is not probed on every gap
+// between two turns, and short enough that a dead connection is dropped long
+// before the two-minute response-header timeout would have noticed.
+const defaultHTTP2PingIdleTimeout = 30 * time.Second
+
 // resolveHTTP2PingIdleTimeout reads RELAY_HTTP2_PING_IDLE_TIMEOUT (seconds).
-// Zero disables the probe, matching upstream: an operator who does not want the
-// extra frames opts out rather than tuning the interval.
+// Zero disables the probe, matching upstream: an operator who does not want
+// the extra frames opts out rather than tuning the interval.
 func resolveHTTP2PingIdleTimeout() time.Duration {
-	return secondsEnvDuration("RELAY_HTTP2_PING_IDLE_TIMEOUT", 0)
+	return secondsEnvDuration("RELAY_HTTP2_PING_IDLE_TIMEOUT", int(defaultHTTP2PingIdleTimeout/time.Second))
 }
 
 // resolveHTTP2PingTimeout reads RELAY_HTTP2_PING_TIMEOUT (seconds), the wait
@@ -120,8 +135,17 @@ func (c HTTPTransportConfig) Configure(t *http.Transport) {
 	t.ResponseHeaderTimeout = c.ResponseHeaderTimeout
 	// An HTTP/2 connection that an intermediary dropped without FIN/RST stays
 	// in the idle pool, and the next request handed to it hangs until the client
-	// gives up. The PING probe catches that at the idle boundary instead of at
-	// the request boundary. Zero disables it, which is the historical behaviour.
+	// gives up.
+	//
+	// The probe that catches this is SendPingTimeout: the transport sends a
+	// PING when no frame has arrived for that long, and closes the connection
+	// when the PING goes unacknowledged (PingTimeout). Without it, a host that
+	// changed network - the VPN dropped, the router failed over to another
+	// ISP - kept every pooled connection to the upstream, and each request
+	// that landed on one of them waited out the full response-header timeout
+	// before failing.
+	//
+	// The probe used to be off by default, so this transport never had it.
 	if c.HTTP2PingIdleTimeout > 0 {
 		if t.HTTP2 == nil {
 			t.HTTP2 = &http.HTTP2Config{}

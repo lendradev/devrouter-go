@@ -95,38 +95,42 @@ func TestResolveKeepAliveTimeoutEnvOverride(t *testing.T) {
 	})
 }
 
-// TestResolveHTTP2PingIdleTimeoutEnvOverride pins the probe's opt-in. Zero
-// disables the probe entirely, which is the historical behaviour, so an unset
-// variable and an explicit "0" must both resolve to zero rather than a default.
+// TestResolveHTTP2PingIdleTimeoutEnvOverride pins the probe's default and its
+// opt-out.
+//
+// The probe used to default to zero, which disabled it: a host that changed
+// network kept every pooled HTTP/2 connection, and each request handed to
+// one of them waited out the full response-header timeout. The default is
+// now on, and an explicit "0" is still the way to turn it off.
 func TestResolveHTTP2PingIdleTimeoutEnvOverride(t *testing.T) {
-	t.Run("unset means disabled", func(t *testing.T) {
+	t.Run("unset means the default is on", func(t *testing.T) {
 		t.Setenv("RELAY_HTTP2_PING_IDLE_TIMEOUT", "")
-		if got := resolveHTTP2PingIdleTimeout(); got != 0 {
-			t.Errorf("expected 0 (disabled), got %v", got)
+		if got := resolveHTTP2PingIdleTimeout(); got != defaultHTTP2PingIdleTimeout {
+			t.Errorf("expected the default %v, got %v", defaultHTTP2PingIdleTimeout, got)
 		}
 	})
-	t.Run("explicit zero is also disabled", func(t *testing.T) {
+	t.Run("explicit zero disables the probe", func(t *testing.T) {
 		t.Setenv("RELAY_HTTP2_PING_IDLE_TIMEOUT", "0")
 		if got := resolveHTTP2PingIdleTimeout(); got != 0 {
 			t.Errorf("expected 0 (disabled), got %v", got)
 		}
 	})
 	t.Run("env override", func(t *testing.T) {
-		t.Setenv("RELAY_HTTP2_PING_IDLE_TIMEOUT", "30")
-		if got := resolveHTTP2PingIdleTimeout(); got != 30*time.Second {
-			t.Errorf("expected 30s, got %v", got)
+		t.Setenv("RELAY_HTTP2_PING_IDLE_TIMEOUT", "45")
+		if got := resolveHTTP2PingIdleTimeout(); got != 45*time.Second {
+			t.Errorf("expected 45s, got %v", got)
 		}
 	})
-	t.Run("invalid falls back to disabled", func(t *testing.T) {
+	t.Run("invalid falls back to the default", func(t *testing.T) {
 		t.Setenv("RELAY_HTTP2_PING_IDLE_TIMEOUT", "not-a-number")
-		if got := resolveHTTP2PingIdleTimeout(); got != 0 {
-			t.Errorf("expected 0 (disabled), got %v", got)
+		if got := resolveHTTP2PingIdleTimeout(); got != defaultHTTP2PingIdleTimeout {
+			t.Errorf("expected the default %v, got %v", defaultHTTP2PingIdleTimeout, got)
 		}
 	})
-	t.Run("negative falls back to disabled", func(t *testing.T) {
+	t.Run("negative falls back to the default", func(t *testing.T) {
 		t.Setenv("RELAY_HTTP2_PING_IDLE_TIMEOUT", "-5")
-		if got := resolveHTTP2PingIdleTimeout(); got != 0 {
-			t.Errorf("expected 0 (disabled), got %v", got)
+		if got := resolveHTTP2PingIdleTimeout(); got != defaultHTTP2PingIdleTimeout {
+			t.Errorf("expected the default %v, got %v", defaultHTTP2PingIdleTimeout, got)
 		}
 	})
 }
@@ -216,5 +220,39 @@ func TestDefaultConfigReachesTheTransport(t *testing.T) {
 	if tr.HTTP2.SendPingTimeout != DefaultHTTPTransportConfig.HTTP2PingIdleTimeout {
 		t.Errorf("transport SendPingTimeout = %v, want the config's %v",
 			tr.HTTP2.SendPingTimeout, DefaultHTTPTransportConfig.HTTP2PingIdleTimeout)
+	}
+}
+
+// The probe has to reach the transport, not just the config: a transport
+// without it keeps a dead HTTP/2 connection in the pool, and the next
+// request handed to it hangs until the response-header timeout.
+//
+// This is the path a host takes when it loses its VPN and fails over to
+// another ISP: the old route is gone, the sockets are never closed, and
+// every pooled connection to the upstream looks healthy.
+func TestConfigure_SetsTheHTTP2KeepAliveProbe(t *testing.T) {
+	t.Setenv("RELAY_HTTP2_PING_IDLE_TIMEOUT", "")
+	cfg := HTTPTransportConfig{
+		HTTP2PingIdleTimeout: resolveHTTP2PingIdleTimeout(),
+		HTTP2PingTimeout:     resolveHTTP2PingTimeout(),
+	}
+	tr := cfg.NewTransport()
+	if tr.HTTP2 == nil {
+		t.Fatal("the transport must carry an HTTP/2 config for the probe to exist")
+	}
+	if tr.HTTP2.SendPingTimeout != cfg.HTTP2PingIdleTimeout {
+		t.Errorf("SendPingTimeout = %v, want %v", tr.HTTP2.SendPingTimeout, cfg.HTTP2PingIdleTimeout)
+	}
+	if tr.HTTP2.PingTimeout != cfg.HTTP2PingTimeout {
+		t.Errorf("PingTimeout = %v, want %v", tr.HTTP2.PingTimeout, cfg.HTTP2PingTimeout)
+	}
+}
+
+// An operator who opts out keeps a transport without the probe.
+func TestConfigure_ZeroProbeLeavesTheTransportAlone(t *testing.T) {
+	cfg := HTTPTransportConfig{HTTP2PingIdleTimeout: 0, HTTP2PingTimeout: 0}
+	tr := cfg.NewTransport()
+	if tr.HTTP2 != nil && tr.HTTP2.SendPingTimeout != 0 {
+		t.Errorf("SendPingTimeout = %v, want 0 (the probe is off)", tr.HTTP2.SendPingTimeout)
 	}
 }

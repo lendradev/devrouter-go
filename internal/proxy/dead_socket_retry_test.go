@@ -151,3 +151,74 @@ func TestSend_DoesNotRetryWithoutReplayableBody(t *testing.T) {
 		t.Errorf("expected exactly one attempt without a replayable body, got %d", got)
 	}
 }
+
+// A host that loses its VPN and fails over to another ISP keeps the sockets it
+// had: the route is gone, but nothing closed the connections, so they sit in
+// the pool looking healthy and every request handed to one of them waits out
+// the response-header timeout.
+//
+// The errors the kernel reports when the route is gone are the signal, and a
+// request that failed that way never reached the provider - so replaying it
+// runs it once, not twice.
+func TestIsDeadKeepAliveSocket_NetworkChange(t *testing.T) {
+	tests := []struct {
+		name string
+		err  error
+		want bool
+	}{
+		{
+			name: "host unreachable",
+			err:  fmt.Errorf("dial tcp 1.2.3.4:443: %w", syscall.EHOSTUNREACH),
+			want: true,
+		},
+		{
+			name: "network unreachable",
+			err:  fmt.Errorf("dial tcp 1.2.3.4:443: %w", syscall.ENETUNREACH),
+			want: true,
+		},
+		{
+			name: "link down",
+			err:  fmt.Errorf("dial tcp 1.2.3.4:443: %w", syscall.ENETDOWN),
+			want: true,
+		},
+		{
+			name: "host down",
+			err:  fmt.Errorf("dial tcp 1.2.3.4:443: %w", syscall.EHOSTDOWN),
+			want: true,
+		},
+		{
+			name: "dial timeout",
+			err: &net.OpError{
+				Op:  "dial",
+				Net: "tcp",
+				Err: &os.SyscallError{Syscall: "connect", Err: syscall.ETIMEDOUT},
+			},
+			want: true,
+		},
+		{
+			// The same errno on a READ is not a network change: the request
+			// reached the provider and the answer was slow. Replaying it would
+			// run it twice - and for a streaming completion, bill twice.
+			name: "read timeout is not a network change",
+			err: &net.OpError{
+				Op:  "read",
+				Net: "tcp",
+				Err: &os.SyscallError{Syscall: "read", Err: syscall.ETIMEDOUT},
+			},
+			want: false,
+		},
+		{
+			// A context deadline is the caller's own budget, not the network.
+			name: "context deadline is not a network change",
+			err:  context.DeadlineExceeded,
+			want: false,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := isDeadKeepAliveSocket(tt.err, nil); got != tt.want {
+				t.Errorf("isDeadKeepAliveSocket(%v) = %v, want %v", tt.err, got, tt.want)
+			}
+		})
+	}
+}
