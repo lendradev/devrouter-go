@@ -18,20 +18,27 @@ score.
 <div class="contrib-grid">
 
   <div class="contrib-card owner">
-    <img src="https://avatars.githubusercontent.com/u/17121203?v=4&s=400" alt="Luqmannul Hakim" loading="lazy" decoding="async" width="88" height="88" />
+    <img src="https://avatars.githubusercontent.com/u/84779163?v=4&s=400" alt="Lendra" loading="lazy" decoding="async" width="88" height="88" />
     <div>
-      <p class="contrib-name"><a href="https://github.com/luqman-v1">Luqmannul Hakim</a></p>
-      <p class="contrib-login">@luqman-v1</p>
+      <p class="contrib-name"><a href="https://github.com/lendradev">Lendra</a></p>
+      <p class="contrib-login">@lendradev</p>
       <p class="contrib-count">Backend Engineer with Positive Mental Attitude</p>
-      <p class="contrib-count">745 commits · repository owner</p>
+      <p class="contrib-count">16 commits · repository owner</p>
     </div>
+  </div>
+
+  <div class="contrib-card">
+    <img src="https://avatars.githubusercontent.com/u/17121203?v=4&s=200" alt="Luqmannul Hakim" loading="lazy" decoding="async" width="64" height="64" />
+    <p class="contrib-name"><a href="https://github.com/luqman-v1">Luqmannul Hakim</a></p>
+    <p class="contrib-login">@luqman-v1</p>
+    <p class="contrib-count">756 commits</p>
   </div>
 
   <div class="contrib-card">
     <img src="https://avatars.githubusercontent.com/u/64591494?v=4&s=200" alt="M Riyadh Azhar" loading="lazy" decoding="async" width="64" height="64" />
     <p class="contrib-name"><a href="https://github.com/mriazh">M Riyadh Azhar</a></p>
     <p class="contrib-login">@mriazh</p>
-    <p class="contrib-count">259 commits</p>
+    <p class="contrib-count">277 commits</p>
   </div>
 
   <div class="contrib-card">
@@ -45,21 +52,21 @@ score.
     <img src="https://avatars.githubusercontent.com/u/121752948?v=4&s=200" alt="KunN21" loading="lazy" decoding="async" width="64" height="64" />
     <p class="contrib-name"><a href="https://github.com/KunN-21">KunN21</a></p>
     <p class="contrib-login">@KunN-21</p>
-    <p class="contrib-count">117 commits</p>
-  </div>
-
-  <div class="contrib-card">
-    <img src="https://avatars.githubusercontent.com/u/205633185?v=4&s=200" alt="Alexios Mercer" loading="lazy" decoding="async" width="64" height="64" />
-    <p class="contrib-name"><a href="https://github.com/UnnamedPeople-Chin">Alexios Mercer</a></p>
-    <p class="contrib-login">@UnnamedPeople-Chin</p>
-    <p class="contrib-count">46 commits</p>
+    <p class="contrib-count">118 commits</p>
   </div>
 
   <div class="contrib-card">
     <img src="https://avatars.githubusercontent.com/u/131765086?v=4&s=200" alt="Alexander Davin Kristanto" loading="lazy" decoding="async" width="64" height="64" />
     <p class="contrib-name"><a href="https://github.com/lw-xiong">Alexander Davin Kristanto</a></p>
     <p class="contrib-login">@lw-xiong</p>
-    <p class="contrib-count">45 commits</p>
+    <p class="contrib-count">51 commits</p>
+  </div>
+
+  <div class="contrib-card">
+    <img src="https://avatars.githubusercontent.com/u/205633185?v=4&s=200" alt="Alexios Mercer" loading="lazy" decoding="async" width="64" height="64" />
+    <p class="contrib-name"><a href="https://github.com/UnnamedPeople-Chin">Alexios Mercer</a></p>
+    <p class="contrib-login">@UnnamedPeople-Chin</p>
+    <p class="contrib-count">49 commits</p>
   </div>
 
   <div class="contrib-card">
