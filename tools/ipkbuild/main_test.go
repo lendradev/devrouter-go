@@ -436,14 +436,14 @@ func TestAbsoluteBaseURL(t *testing.T) {
 		sum:  strings.Repeat("a", 64),
 	}}
 	dir := t.TempDir()
-	if err := writeIndex(dir, pkgs, "https://github.com/luqman-v1/devrouter-go/releases/latest/download/"); err != nil {
+	if err := writeIndex(dir, pkgs, "https://github.com/lendradev/devrouter-go/releases/latest/download/"); err != nil {
 		t.Fatalf("writeIndex: %v", err)
 	}
 	raw, err := os.ReadFile(filepath.Join(dir, "Packages"))
 	if err != nil {
 		t.Fatalf("read Packages: %v", err)
 	}
-	want := "Filename: https://github.com/luqman-v1/devrouter-go/releases/latest/download/devrouter-go_1.9.14_x86_64.ipk"
+	want := "Filename: https://github.com/lendradev/devrouter-go/releases/latest/download/devrouter-go_1.9.14_x86_64.ipk"
 	if !strings.Contains(string(raw), want) {
 		t.Errorf("Packages lacks %q:\n%s", want, raw)
 	}

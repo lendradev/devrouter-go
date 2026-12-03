@@ -94,13 +94,13 @@ if [ -z "$entries" ]; then
   entries="$(grep -E '^[-*] ' "$NOTES_FILE" | head -"$ENTRIES" || true)"
 fi
 
-release_url="https://github.com/luqman-v1/9router-go/releases/tag/${TAG}"
-docker_image="${DOCKER_IMAGE:-luqmenul/9router-go}"
+release_url="https://github.com/lendradev/devrouter-go/releases/tag/${TAG}"
+docker_image="${DOCKER_IMAGE:-ghcr.io/lendradev/devrouter-go}"
 
 # A prerelease must not read like a stable install: it is absent from `latest`,
 # so anyone pulling `latest` still gets the previous version.
 if echo "$TAG" | grep -q -- '-'; then
-  headline="🧪 Experimental build — not on latest, and '9router-go update' will not offer it to a stable install."
+  headline="🧪 Experimental build — not on latest, and 'devrouter-go update' will not offer it to a stable install."
 else
   headline="✅ Stable release"
 fi

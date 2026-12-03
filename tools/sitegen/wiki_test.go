@@ -241,7 +241,7 @@ func TestGenerateWiki(t *testing.T) {
 		t.Fatalf("MkdirAll(out): %v", err)
 	}
 
-	if err := generateWiki(wiki, out, "luqman-v1/devrouter-go", "9.9.9"); err != nil {
+	if err := generateWiki(wiki, out, "lendradev/devrouter-go", "9.9.9"); err != nil {
 		t.Fatalf("generateWiki: %v", err)
 	}
 
@@ -1119,7 +1119,7 @@ func TestGenerateWikiFailsWithoutPages(t *testing.T) {
 	if err := os.MkdirAll(wiki, 0o755); err != nil {
 		t.Fatalf("MkdirAll: %v", err)
 	}
-	err := generateWiki(wiki, filepath.Join(root, "_site"), "luqman-v1/devrouter-go", "")
+	err := generateWiki(wiki, filepath.Join(root, "_site"), "lendradev/devrouter-go", "")
 	if err == nil {
 		t.Fatal("generateWiki() succeeded with no pages, want an error")
 	}
@@ -1188,7 +1188,7 @@ func TestAnchorIDMatchesGoldmarkOutput(t *testing.T) {
 	if err := os.MkdirAll(out, 0o755); err != nil {
 		t.Fatalf("MkdirAll: %v", err)
 	}
-	if err := generateWiki(wiki, out, "luqman-v1/devrouter-go", "9.9.9"); err != nil {
+	if err := generateWiki(wiki, out, "lendradev/devrouter-go", "9.9.9"); err != nil {
 		t.Fatalf("generateWiki: %v", err)
 	}
 
@@ -1298,7 +1298,7 @@ func TestHomeComparisonLinksResolve(t *testing.T) {
 // the suffix test. This runs the real generator rather than the snippet, so it
 // catches the case where the rule moves back below the check.
 func TestAbsoluteMarkdownLinkKeepsItsSuffix(t *testing.T) {
-	const target = "https://github.com/luqman-v1/devrouter-go/blob/main/COMPARISON.md"
+	const target = "https://github.com/lendradev/devrouter-go/blob/main/COMPARISON.md"
 	root := t.TempDir()
 	out := filepath.Join(root, "site")
 	if err := os.MkdirAll(filepath.Join(root, "wiki"), 0o755); err != nil {
@@ -1313,7 +1313,7 @@ func TestAbsoluteMarkdownLinkKeepsItsSuffix(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(root, "wiki", "parity.md"), []byte("---\ntitle: Parity\norder: 2\n---\n# Parity\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	const repo = "luqman-v1/devrouter-go"
+	const repo = "lendradev/devrouter-go"
 	if err := generateWiki(filepath.Join(root, "wiki"), out, repo, "1.9.14"); err != nil {
 		t.Fatalf("generateWiki: %v", err)
 	}
