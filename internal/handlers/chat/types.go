@@ -13,6 +13,7 @@ import (
 	"9router/proxy/internal/proxy"
 	"9router/proxy/internal/resilience"
 	"9router/proxy/internal/semanticcache"
+	"9router/proxy/internal/tokensaver"
 )
 
 type comboStickyState struct {
@@ -64,6 +65,13 @@ type ChatHandler struct {
 	// response verbatim, which is what makes its footprint predictable enough
 	// to bound in bytes.
 	PromptCache *promptcache.Cache
+	// CompressionCache holds the token savers' output for a request body.
+	//
+	// A failover chain hands the same body to every member in turn, and each
+	// attempt compressed it from scratch: the compression cost was paid once
+	// per provider rather than once per request. On a long agent turn that
+	// cost was the larger part of the failover latency.
+	CompressionCache *tokensaver.CompressionCache
 	// Resilience is the provider-level admission control: one breaker per
 	// provider plus one semaphore per provider:account:proxy. In-memory and
 	// process-local — the persisted per-connection model locks stay the

@@ -1861,61 +1861,23 @@ func (h *ChatHandler) applyTokenSavers(ctx context.Context, body []byte, claudeN
 	}
 	out := body
 	var origTokens, savedTokens, savedPct int
+	rtkCfg := h.TokenSaver.RTKConfig()
 	if h.TokenSaver.ReaAllowEnabled() {
 		format := detectReaFormat(out, claudeNative)
 		if next, did := tokensaver.ApplyReaAllow(out, format); did {
 			out = next
 		}
 	}
-	if h.TokenSaver.RTKEnabled() {
-		rtkCfg := h.TokenSaver.RTKConfig()
-		if next, did := tokensaver.CompressMessagesWithConfig(out, rtkCfg); did {
-			origTokens = len(out) / 4
-			compressedTokens := len(next) / 4
-			savedTokens = origTokens - compressedTokens
-			savedPct = 0
-			if origTokens > 0 {
-				savedPct = (savedTokens * 100) / origTokens
-			}
-			log.Info(
-				"token_saver", "RTK compressed tool output",
-				"orig_est", origTokens,
-				"compressed_est", compressedTokens,
-				"saved_est", savedTokens,
-				"saved_pct", fmt.Sprintf("%d%%", savedPct),
-			)
-			out = next
-		}
-	}
-	if h.TokenSaver.DedupEnabled() {
-		if next, did := tokensaver.DedupToolOutputs(out); did {
-			nextOrig := len(out) / 4
-			nextCompressed := len(next) / 4
-			nextSaved := nextOrig - nextCompressed
-			if nextSaved > 0 {
-				// Dedup runs after RTK, so its saving stacks on the one
-				// already measured — cumulative, matching what the provider
-				// is about to be billed for (the headroom block below does
-				// the same).
-				if nextOrig > origTokens {
-					origTokens = nextOrig
-				}
-				savedTokens += nextSaved
-				if origTokens > 0 {
-					savedPct = (savedTokens * 100) / origTokens
-				}
-				log.Info(
-					"token_saver", "dedup folded repeated tool output",
-					"orig_est", nextOrig,
-					"compressed_est", nextCompressed,
-					"saved_est", nextSaved,
-					"total_saved_est", savedTokens,
-					"saved_pct", fmt.Sprintf("%d%%", savedPct),
-				)
-			}
-			out = next
-		}
-	}
+	// The tool-output compression - RTK and dedup - is the expensive stage,
+	// and it is the same work for every provider. A failover chain hands the
+	// same body to each member in turn, so without a cache the cost was paid
+	// once per provider instead of once per request, and on a long agent turn
+	// the compression was the larger part of the failover latency.
+	//
+	// Only these two stages are cached. Everything after them - the
+	// compaction, the persona prompts, the headroom pass - depends on the
+	// serving model and on the request's own context, and they are cheap.
+	out, origTokens, savedTokens, savedPct = h.compressToolOutputs(out, rtkCfg)
 	if h.TokenSaver.CavemanInputMode() {
 		if next, did := tokensaver.CompressInputMessages(out, h.TokenSaver.CavemanPreserveKeywords()); did {
 			out = next

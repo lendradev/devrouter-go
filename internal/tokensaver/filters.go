@@ -355,17 +355,44 @@ func MatchFilter(text string, command string, cfg RTKConfig) *RTKFilter {
 		return nil
 	}
 
+	// commandUnclaimed records that the command-scoped match already ran
+	// and found nothing, so the content-scoped match below is the only one
+	// left. The cached path sets it without repeating the scan.
+	commandUnclaimed := false
 	// Phase 1: Try command matching if command is provided
 	if trimmedCmd != "" {
-		for _, f := range filters {
-			if !IsFilterEnabled(f, cfg) {
-				continue
+		// The command-scoped match is cached: the filter that claims a
+		// command is the same filter for every tool result of that command,
+		// and a turn with two hundred results paid the scan two hundred
+		// times.
+		//
+		// The cached value is what this scan found, so the filter applied is
+		// the same one the uncached path would have chosen.
+		if f, ok := sharedCommandFilterCache.get(trimmedCmd, FilterConfigKey(cfg)); ok {
+			if f != nil {
+				return f
 			}
-			for _, cmdRe := range f.Commands {
-				if cmdRe.MatchString(trimmedCmd) {
-					return f
+			// The cache knows this command and knows that no filter claims
+			// it. That is the same answer the scan would give, so the
+			// content-scoped match below is skipped for exactly the reason
+			// it would have been skipped anyway.
+			commandUnclaimed = true
+		}
+		if !commandUnclaimed {
+			for _, f := range filters {
+				if !IsFilterEnabled(f, cfg) {
+					continue
+				}
+				for _, cmdRe := range f.Commands {
+					if cmdRe.MatchString(trimmedCmd) {
+						sharedCommandFilterCache.put(trimmedCmd, f, FilterConfigKey(cfg))
+						return f
+					}
 				}
 			}
+			// No filter claims the command. That is a result too: it is what
+			// makes the content-scoped match the only thing left to try.
+			sharedCommandFilterCache.put(trimmedCmd, nil, FilterConfigKey(cfg))
 		}
 	}
 

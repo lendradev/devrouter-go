@@ -13,6 +13,7 @@ import (
 	"9router/proxy/internal/proxy/oauth"
 	"9router/proxy/internal/resilience"
 	"9router/proxy/internal/thinking"
+	"9router/proxy/internal/tokensaver"
 	json "encoding/json/v2"
 	"fmt"
 	"net/http"
@@ -79,9 +80,13 @@ func NewChatHandler(repo *db.Repo, ts ...*shared.TokenSaverConfig) *ChatHandler 
 			Transport: transport,
 			Timeout:   0, // no timeout for streaming support
 		},
-		TokenSaver:      cfg,
-		SemanticCache:   sc,
-		PromptCache:     pc,
+		TokenSaver:    cfg,
+		SemanticCache: sc,
+		PromptCache:   pc,
+		CompressionCache: tokensaver.NewCompressionCache(
+			tokensaver.DefaultCompressionCacheEntries,
+			tokensaver.DefaultCompressionCacheTTL,
+		),
 		Resilience:      resilience.DefaultController(),
 		stickyState:     make(map[string]*comboStickyState),
 		SessionAffinity: NewSessionAffinityStore(10000, 2*time.Hour),
