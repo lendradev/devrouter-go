@@ -28,22 +28,33 @@ cleanup() {
 }
 trap cleanup EXIT
 
+# The module cache is mounted from the external volume instead of a tmpfs:
+# a fresh tmpfs re-downloads every dependency on every run, which costs
+# minutes and network for nothing.
+MODCACHE="${DEVROUTER_GOMODCACHE:-/mnt/workstation/.cache/devrouter-go/gomodcache}"
+mkdir -p "$MODCACHE"
+
 docker run -d --rm --name "$NAME" --network "$NET" \
   --user "$(id -u):$(id -g)" \
   --cap-drop=ALL --security-opt no-new-privileges --read-only \
   --memory 2g --cpus 2 --pids-limit 512 \
   --tmpfs /work:rw,exec,nosuid,nodev,size=1g,mode=1777 \
-  --tmpfs /tmp:rw,noexec,nosuid,nodev,size=256m,mode=1777 \
-  --tmpfs /go/pkg:rw,nosuid,nodev,size=1g,mode=1777 \
+  --tmpfs /tmp:rw,exec,nosuid,nodev,size=2g,mode=1777 \
+  -v "$MODCACHE:/go/pkg/mod" \
   -e HOME=/work -e GOCACHE=/work/.gocache -e GOMODCACHE=/go/pkg/mod -e GOFLAGS=-mod=mod \
   -e GOPROXY=https://proxy.golang.org,direct \
   -w /work "$IMAGE" sleep infinity >/dev/null
 
+# Extract into a subdirectory: /work itself is a tmpfs whose mode the
+# non-root user cannot re-apply, so untarring straight into it fails with
+# "Cannot utime: Operation not permitted".
+docker exec "$NAME" mkdir -p /work/src
+
 tar -C "$PROJECT_DIR" \
   --exclude=.git --no-same-owner --no-same-permissions --exclude='.env' --exclude='.env.*' \
   --exclude=node_modules --exclude=.claude --exclude=.tasks \
-  --exclude='web/dist' --exclude=dist \
+  --exclude='./dist' \
   --exclude='*.pem' --exclude='*.key' \
-  -cf - . | docker exec -i "$NAME" tar -C /work --no-same-owner --no-same-permissions -xf -
+  -cf - . | docker exec -i "$NAME" tar -C /work/src --no-same-owner --no-same-permissions -xf -
 
-docker exec "$NAME" sh -c "cd /work && go test $*"
+docker exec "$NAME" sh -c "cd /work/src && go test $(printf ' %q' "${ARGS[@]}")"
