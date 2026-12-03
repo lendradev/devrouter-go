@@ -34,15 +34,29 @@ trap cleanup EXIT
 MODCACHE="${DEVROUTER_GOMODCACHE:-/mnt/workstation/.cache/devrouter-go/gomodcache}"
 mkdir -p "$MODCACHE"
 
+# The CPU cap and GOMAXPROCS have to agree.
+#
+# --cpus only limits how much of the host the container may take; it does not
+# stop the Go toolchain from starting one compiler process per core. With
+# GOMAXPROCS unset, `go test` inside a 2-CPU container still spawned 8
+# parallel compilers on a 4-core laptop, and the machine ran at load 4.9 with
+# the fan turning. Setting GOMAXPROCS to the same number makes the toolchain
+# stay inside the quota it was given.
+#
+# Override both when the machine has room: DEVROUTER_TEST_CPUS=1 makes it a
+# single-core run that barely touches the laptop.
+CPUS="${DEVROUTER_TEST_CPUS:-1}"
+
 docker run -d --rm --name "$NAME" --network "$NET" \
   --user "$(id -u):$(id -g)" \
   --cap-drop=ALL --security-opt no-new-privileges --read-only \
-  --memory 2g --cpus 2 --pids-limit 512 \
+  --memory 2g --cpus "$CPUS" --pids-limit 512 \
   --tmpfs /work:rw,exec,nosuid,nodev,size=1g,mode=1777 \
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=2g,mode=1777 \
   -v "$MODCACHE:/go/pkg/mod" \
   -e HOME=/work -e GOCACHE=/work/.gocache -e GOMODCACHE=/go/pkg/mod -e GOFLAGS=-mod=mod \
   -e GOPROXY=https://proxy.golang.org,direct \
+  -e GOMAXPROCS="$CPUS" \
   -w /work "$IMAGE" sleep infinity >/dev/null
 
 # Extract into a subdirectory: /work itself is a tmpfs whose mode the

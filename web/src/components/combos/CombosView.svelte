@@ -28,7 +28,6 @@
   import CreateComboModal from './CreateComboModal.svelte'
   import ModelPickerModal from './ModelPickerModal.svelte'
   import CapacityAdapterSection from './CapacityAdapterSection.svelte'
-  import { parseGrouping, serializeGrouping, type GroupingState } from './grouping'
   import ConfirmModal from '../../lib/ui/ConfirmModal.svelte'
   import { copyToClipboard } from '../../lib/clipboard'
   interface Props {
@@ -73,7 +72,6 @@
   let modalModels = $state<string[]>([])
   // The folder layout of the combo being edited. Visual only: the routing
   // order stays the flat model list.
-  let modalGrouping = $state<GroupingState>({ groups: [], assignment: {} })
   let isSavingCombo = $state(false)
   let comboSaveError = $state('')
   let modalNameResetKey = $state(0)
@@ -397,36 +395,16 @@ async function handleSetContextWindow(combo: Combo, contextWindow: number) {
     }
   }
 
-  /**
-   * The folder layout of one combo, written as it changes.
-   *
-   * The card writes it directly, because a drag is a change the operator
-   * expects to be kept, and making it a modal round trip would lose the
-   * drag the moment it ended.
-   */
-  async function handleSetGrouping(combo: Combo, grouping: string) {
-    try {
-      await api.updateCombo(combo.id, { grouping })
-      onRefresh()
-    } catch (e) {
-      console.error('Failed to save combo grouping:', e)
-    }
-  }
 
   function openCreateModal() {
     editingCombo = null
     modalModels = []
-    // The layout belongs to the combo being edited. A new combo starts
-    // without one: leaving the previous combo's folders in place would
-    // carry its grouping into the new combo.
-    modalGrouping = { groups: [], assignment: {} }
     comboSaveError = ''
     isCreatingOpen = true
   }
   function openEditModal(combo: Combo) {
     editingCombo = combo
     modalModels = [...getComboModels(combo)]
-    modalGrouping = parseGrouping(combo.grouping)
     comboSaveError = ''
     isCreatingOpen = true
   }
@@ -447,11 +425,10 @@ async function handleSetContextWindow(combo: Combo, contextWindow: number) {
     isSavingCombo = true
     comboSaveError = ''
     try {
-      const grouping = serializeGrouping(modalGrouping, models)
       if (editingCombo) {
-        await api.updateCombo(editingCombo.id, { name, models, matchRules, customPrompt, grouping })
+        await api.updateCombo(editingCombo.id, { name, models, matchRules, customPrompt })
       } else {
-        await api.createCombo({ name, models, strategy: 'fallback', matchRules, customPrompt, grouping })
+        await api.createCombo({ name, models, strategy: 'fallback', matchRules, customPrompt })
       }
       // Strategies are keyed by combo name, so the timeout and grace are
       // written under the saved name, in one patch, and only when they differ
@@ -763,7 +740,6 @@ async function handleSetContextWindow(combo: Combo, contextWindow: number) {
             onSetBudgetWindow={handleSetBudgetWindow}
             onSetContextWindowMode={handleSetContextWindowMode}
             onSetContextWindow={handleSetContextWindow}
-            onSetGrouping={handleSetGrouping}
             onOpenJudgePicker={(c) => { editingCombo = c; openModelPicker('judge') }}
             onClearJudge={clearJudge}
             onOpenRouterPicker={(c) => { editingCombo = c; openModelPicker('router') }}
@@ -797,8 +773,6 @@ async function handleSetContextWindow(combo: Combo, contextWindow: number) {
     isOpen={isCreatingOpen}
     {editingCombo}
     models={modalModels}
-    grouping={modalGrouping}
-    onUpdateGrouping={(g) => (modalGrouping = g)}
     isSaving={isSavingCombo}
     saveError={comboSaveError}
     responseTimeoutMs={editingCombo ? comboStrategies[editingCombo.name]?.firstTokenTimeoutMs ?? 0 : 0}

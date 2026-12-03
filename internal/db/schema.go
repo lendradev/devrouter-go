@@ -455,9 +455,9 @@ var goOnlyColumns = [][3]string{
 	// Custom system prompt per combo, with fallback to the global custom
 	// prompt when unset. Added additively; upstream ignores unknown columns.
 	{"combos", "customPrompt", "TEXT DEFAULT ''"},
-	// Model grouping per combo: the folders the operator sorted the members
-	// into, as a JSON blob. Purely visual - the routing order stays the flat
-	// models column - so the resolver never reads it.
+	// Retired: the folder layout of a combo's members. Nothing reads or writes
+	// it any more, but the column stays so an existing database keeps its
+	// schema and a downgrade still works.
 	{"combos", "grouping", "TEXT DEFAULT ''"},
 }
 

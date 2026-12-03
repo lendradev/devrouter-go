@@ -4,6 +4,15 @@
 > The upstream reference implementation is cloned locally at `/Users/luqmannul.hakim/htdocs/9router`.
 > For complete codebase mapping, Golang optimization standards, Svelte 5 frontend standards, standard Go unit testing conventions, and upstream sync protocols, **ALWAYS READ `AGENTS.md`**.
 
+## Orkestrasi agent (wajib)
+
+Untuk setiap task di repo ini:
+
+1. **Selalu pakai plugin `lendra-agents`** — pilih `subagent_type` per peran (`lendra-agents:developer`, `lendra-agents:qa-tester`, `lendra-agents:researcher`, `lendra-agents:reviewer`, `lendra-agents:engineer`, `lendra-agents:security-reviewer`, `lendra-agents:designer`, `lendra-agents:technical-writer`, `lendra-agents:manager`). Jangan rolase manual; kalau peran yang tepat tidak ada, pakai `general-purpose`.
+2. **Selalu pakai skill `smart-routing`** — tentukan tier (T0–T4), model (`haiku`/`sonnet`/`opus`), effort, dan mode (`sendiri`/`delegasi`) sebelum eksekusi, lalu tulis routing plan-nya singkat. Gate delegasi tetap berlaku: spawn hanya kalau ada bagian yang benar-benar independen. Task kecil satu file dikerjakan sendiri — itu keputusan yang benar, bukan kelalaian.
+
+Dua hal ini tidak opsional di repo ini: level Concurrency dan konfigurasi routing di `~/.claude/skills/smart-routing` adalah sumber kebenarannya.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.

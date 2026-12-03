@@ -134,9 +134,6 @@ type CapacityAdapterEntry struct {
 	Enabled    bool     `json:"enabled"`
 	RoundRobin bool     `json:"roundRobin"`
 	Models     []string `json:"models"`
-	// Grouping is the operator's folder layout for the pool's models, as a
-	// JSON blob. It is visual only: the pool's order stays the models list.
-	Grouping string `json:"grouping,omitempty"`
 }
 
 // PerModelRateLimitSettings is the stored configuration for per-model caps on

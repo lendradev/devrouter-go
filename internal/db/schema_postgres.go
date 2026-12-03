@@ -458,9 +458,9 @@ var postgresAdditiveColumns = []pgAdditiveColumn{
 	// of relation combos does not exist".
 	{"combos", "matchRules", "TEXT DEFAULT '[]'"},
 	{"combos", "customPrompt", "TEXT DEFAULT ''"},
-	// The folder layout of a combo's members. Visual only; SQLite's
-	// goOnlyColumns declares it and the PG mirror has to match, or the
-	// combos read fails on a Postgres instance.
+	// Retired: the folder layout of a combo's members. Nothing reads or writes
+	// it any more, but SQLite's goOnlyColumns declares it and the PG mirror has
+	// to match, or the schema drift check fails on a Postgres instance.
 	{"combos", "grouping", "TEXT DEFAULT ''"},
 	{"apiKeys", "contextLimit", "INTEGER DEFAULT 0"},
 	{"apiKeys", "quotaResetId", "INTEGER DEFAULT 0"},

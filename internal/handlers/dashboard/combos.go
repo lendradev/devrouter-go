@@ -76,9 +76,6 @@ func (h *DashboardHandler) HandleCreateCombo(w http.ResponseWriter, r *http.Requ
 		Strategy     string `json:"strategy"`
 		MatchRules   any    `json:"matchRules"`
 		CustomPrompt string `json:"customPrompt"`
-		// Grouping is the operator's folder layout for the members, as a JSON
-		// blob. It is visual only: the routing order stays the models list.
-		Grouping string `json:"grouping"`
 	}
 	if err := json.Unmarshal(body, &req); err != nil {
 		handlerutil.WriteJSONError(w, http.StatusBadRequest, "invalid JSON")
@@ -127,12 +124,6 @@ func (h *DashboardHandler) HandleCreateCombo(w http.ResponseWriter, r *http.Requ
 		handlerutil.WriteJSONError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
-	if req.Grouping != "" {
-		if err := h.Repo.SetComboGrouping(req.ID, req.Grouping); err != nil {
-			handlerutil.WriteJSONError(w, http.StatusInternalServerError, err.Error())
-			return
-		}
-	}
 	if rulesJSON != "" {
 		if err := h.Repo.SetComboRules(r.Context(), req.ID, rulesJSON); err != nil {
 			handlerutil.WriteJSONError(w, http.StatusInternalServerError, err.Error())
@@ -172,9 +163,6 @@ func (h *DashboardHandler) HandleUpdateCombo(w http.ResponseWriter, r *http.Requ
 		// writes. A plain string made every partial update - changing the
 		// routing strategy, say - write an empty prompt over the saved one.
 		CustomPrompt *string `json:"customPrompt"`
-		// Grouping is a pointer for the same reason: an absent grouping leaves
-		// the folder layout alone.
-		Grouping *string `json:"grouping"`
 	}
 	if err := json.Unmarshal(body, &req); err != nil {
 		handlerutil.WriteJSONError(w, http.StatusBadRequest, "invalid JSON")
@@ -281,12 +269,6 @@ func (h *DashboardHandler) HandleUpdateCombo(w http.ResponseWriter, r *http.Requ
 	if err := h.Repo.UpdateCombo(id, name, kind, modelsJSON, strategy, customPrompt); err != nil {
 		handlerutil.WriteJSONError(w, http.StatusInternalServerError, err.Error())
 		return
-	}
-	if req.Grouping != nil {
-		if err := h.Repo.SetComboGrouping(id, *req.Grouping); err != nil {
-			handlerutil.WriteJSONError(w, http.StatusInternalServerError, err.Error())
-			return
-		}
 	}
 	if hasRules {
 		if err := h.Repo.SetComboRules(r.Context(), id, rulesJSON); err != nil {

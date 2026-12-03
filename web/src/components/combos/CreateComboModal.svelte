@@ -3,7 +3,6 @@
   import type { Combo, ComboRulesPreview, SmartRule } from '../../api/client'
   import { api } from '../../api/client'
   import ModelGrid from './ModelGrid.svelte'
-  import type { GroupingState } from './grouping'
   import Button from '../../lib/ui/Button.svelte'
   import Input from '../../lib/ui/Input.svelte'
   import Modal from '../../lib/ui/Modal.svelte'
@@ -48,9 +47,6 @@
     ) => Promise<void> | void
     onOpenModelPicker: () => void
     onUpdateModels: (models: string[]) => void
-    /** The operator's folder layout for the members. Visual only. */
-    grouping?: GroupingState
-    onUpdateGrouping?: (grouping: GroupingState) => void
   }
 
   let {
@@ -65,8 +61,6 @@
     onSave,
     onOpenModelPicker,
     onUpdateModels,
-    grouping = { groups: [], assignment: {} },
-    onUpdateGrouping,
   }: Props = $props()
 
   let modalName = $state(editingCombo?.name || '')
@@ -640,9 +634,7 @@
 
       <ModelGrid
         {models}
-        {grouping}
         onModelsChange={onUpdateModels}
-        onGroupingChange={(g) => onUpdateGrouping?.(g)}
         badge={draftBadge}
       />
     </div>

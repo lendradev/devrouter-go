@@ -3,7 +3,6 @@
   import Card from '../../lib/ui/Card.svelte'
   import Toggle from '../../lib/ui/Toggle.svelte'
   import ModelGrid from './ModelGrid.svelte'
-  import { parseGrouping, serializeGrouping, type GroupingState } from './grouping'
   import type { CapacityAdapterState } from './types'
 
   interface Props {
@@ -37,25 +36,6 @@
       ...capacityAdapter,
       [type]: { ...capacityAdapter[type], models },
     })
-  }
-
-  function setPoolGrouping(type: 'vision' | 'audioInput', grouping: GroupingState) {
-    const pool = capacityAdapter[type]
-    onSaveAdapter({
-      ...capacityAdapter,
-      [type]: { ...pool, grouping: serializeGrouping(grouping, pool.models) },
-    })
-  }
-
-  /**
-   * The folder layout of one pool.
-   *
-   * It is derived rather than stored, because the layout is written back to
-   * the pool whenever it changes - the pool carries the serialized blob, and
-   * the editor reads it back.
-   */
-  function poolGrouping(type: 'vision' | 'audioInput'): GroupingState {
-    return parseGrouping(capacityAdapter[type].grouping)
   }
 </script>
 
@@ -114,9 +94,7 @@
       <div class="mt-3">
         <ModelGrid
           models={capacityAdapter.vision.models}
-          grouping={poolGrouping('vision')}
           onModelsChange={(m) => setPoolModels('vision', m)}
-          onGroupingChange={(g) => setPoolGrouping('vision', g)}
         />
       </div>
     </Card>
@@ -166,9 +144,7 @@
       <div class="mt-3">
         <ModelGrid
           models={capacityAdapter.audioInput.models}
-          grouping={poolGrouping('audioInput')}
           onModelsChange={(m) => setPoolModels('audioInput', m)}
-          onGroupingChange={(g) => setPoolGrouping('audioInput', g)}
         />
       </div>
     </Card>

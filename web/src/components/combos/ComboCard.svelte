@@ -47,8 +47,6 @@
     onSetContextWindowMode: (combo: Combo, mode: 'min' | 'max' | 'custom' | null) => void
     /** Sets (or clears with 0) the explicit advertised context window in custom mode. */
     onSetContextWindow: (combo: Combo, contextWindow: number) => void
-    /** The card shows the members as folders; a drag writes the layout. */
-    onSetGrouping?: (combo: Combo, grouping: string) => void
     onOpenJudgePicker: (combo: Combo) => void
     onClearJudge: (comboName: string) => void
     onOpenRouterPicker: (combo: Combo) => void
@@ -81,7 +79,6 @@
     onSetBudgetWindow,
     onSetContextWindowMode,
     onSetContextWindow,
-    onSetGrouping,
     onOpenJudgePicker,
     onClearJudge,
     onOpenRouterPicker,
@@ -257,7 +254,6 @@
          every identifier that was longer than a dozen characters. -->
     <ComboModelGrid
       models={modelsList}
-      grouping={combo.grouping}
       badge={(model) => {
         const res = testData?.results?.[model]
         const active = isTesting && (testData?.activeModel ? testData.activeModel === model : !res)
@@ -266,7 +262,6 @@
         return res.ok ? 'alive' : 'dead'
       }}
       displayName={(model) => displayModelInCombo(model, providerNodes)}
-      onGroupingChange={(g) => onSetGrouping?.(combo, g)}
     />
 
     <!-- Fusion: judge picker (Auto = first model) -->

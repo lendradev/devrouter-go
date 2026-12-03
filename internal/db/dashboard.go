@@ -194,9 +194,6 @@ func (r *Repo) UpdateCombo(id, name, kind, modelsJSON, strategy, customPrompt st
 	if kind != "" {
 		kindVal = kind
 	}
-	// The grouping column is deliberately not written here: it is the
-	// operator's folder layout, and an update that says nothing about it must
-	// not disturb it. SetComboGrouping writes it.
 	_, err := r.db.Exec(
 		`UPDATE combos SET name = ?, kind = ?, models = ?, customPrompt = ?, updatedAt = ? WHERE id = ?`,
 		name, kindVal, modelsJSON, customPrompt, now, id,
@@ -207,19 +204,6 @@ func (r *Repo) UpdateCombo(id, name, kind, modelsJSON, strategy, customPrompt st
 	if strategy != "" {
 		// Update strategy if column exists in the schema
 		_, _ = r.db.Exec(`UPDATE combos SET strategy = ? WHERE id = ?`, strategy, id)
-	}
-	return nil
-}
-
-// SetComboGrouping writes the combo's folder layout. The value is the JSON
-// blob the editor produced; an empty string clears the layout.
-//
-// It is a separate write because the grouping is visual bookkeeping: every
-// other write path must leave it alone.
-func (r *Repo) SetComboGrouping(id, grouping string) error {
-	_, err := r.db.Exec(`UPDATE combos SET grouping = ? WHERE id = ?`, grouping, id)
-	if err != nil {
-		return fmt.Errorf("set combo grouping %s: %w", id, err)
 	}
 	return nil
 }

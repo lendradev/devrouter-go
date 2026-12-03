@@ -139,8 +139,6 @@ export interface AdapterPool {
   enabled: boolean
   roundRobin: boolean
   models: string[]
-  /** The operator's folder layout for the pool's models. Visual only. */
-  grouping?: string
 }
 
 export interface CapacityAdapterState {
@@ -455,13 +453,11 @@ export function parseCapacityAdapterSettings(ca: Record<string, unknown> | undef
       enabled: v?.enabled !== false,
       roundRobin: !!v?.roundRobin,
       models: Array.isArray(v?.models) ? (v.models as string[]) : [],
-      grouping: typeof v?.grouping === 'string' ? (v.grouping as string) : '',
     },
     audioInput: {
       enabled: a?.enabled !== false,
       roundRobin: !!a?.roundRobin,
       models: Array.isArray(a?.models) ? (a.models as string[]) : [],
-      grouping: typeof a?.grouping === 'string' ? (a.grouping as string) : '',
     },
   }
 }
