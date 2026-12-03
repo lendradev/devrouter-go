@@ -55,7 +55,7 @@
 </script>
 
 <div
-  class="group/tile flex min-w-0 items-center gap-1.5 rounded-md border border-transparent bg-black/[0.02] px-2 py-1 transition-colors hover:bg-black/[0.04] dark:bg-white/[0.02] dark:hover:bg-white/[0.04] {dragging ? 'opacity-40' : ''}"
+  class="group/tile flex w-fit max-w-full items-center gap-1.5 rounded-md border border-transparent bg-black/[0.02] px-2 py-1 transition-colors hover:bg-black/[0.04] dark:bg-white/[0.02] dark:hover:bg-white/[0.04] {dragging ? 'opacity-40' : ''}"
   draggable="true"
   ondragstart={onDragStart}
   ondragend={onDragEnd}
@@ -79,7 +79,7 @@
     <button
       type="button"
       onclick={() => onStartEdit?.()}
-      class="min-w-0 flex-1 cursor-text truncate rounded px-1 py-0.5 text-left font-mono text-xs text-text-main hover:bg-black/5 dark:hover:bg-white/5"
+      class="min-w-0 flex-1 cursor-text rounded px-1 py-0.5 text-left font-mono text-xs text-text-main hover:bg-black/5 dark:hover:bg-white/5 [overflow-wrap:anywhere]"
       title="Click to rename"
     >
       {model}

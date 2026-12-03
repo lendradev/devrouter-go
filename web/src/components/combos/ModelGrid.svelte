@@ -235,20 +235,18 @@
   {:else}
     <div class="flex max-h-[55vh] flex-col gap-3 overflow-y-auto sm:max-h-[380px]">
       <!-- The unsorted models come first: a model nobody sorted is the
-           common case, and burying it under a folder would hide it. -->
+           common case, and burying it under a folder would hide it.
+           They get no box and no heading - they are simply the models,
+           and the drop target is the grid itself. -->
       <section
-        class="rounded-lg border p-2 transition-colors {dropFolder === null && dropValid
-          ? 'border-brand-500 bg-brand-500/5'
-          : 'border-border-subtle'}"
+        class="rounded-md p-1 transition-colors {dropFolder === null && dropValid
+          ? 'bg-brand-500/10 ring-1 ring-brand-500/40'
+          : ''}"
         ondragover={(e) => onDragOver(e, null)}
         ondragleave={() => onDragLeave(null)}
         ondrop={(e) => onDrop(e, null, 0)}
       >
-        <div class="mb-1.5 flex items-center justify-between gap-2 px-1">
-          <span class="text-[10px] font-medium uppercase tracking-wide text-text-muted">Unsorted</span>
-          <span class="text-[10px] text-text-muted">{grouped.ungrouped.length}</span>
-        </div>
-        <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="flex flex-wrap gap-1.5">
           {#each grouped.ungrouped as model, idx (model)}
             <ModelTile
               {model}
@@ -272,14 +270,14 @@
 
       {#each grouped.groups as folder (folder.name)}
         <section
-          class="rounded-lg border p-2 transition-colors {dropFolder === folder.name && dropValid
-            ? 'border-brand-500 bg-brand-500/5'
-            : 'border-border-subtle'}"
+          class="rounded-md p-1 transition-colors {dropFolder === folder.name && dropValid
+            ? 'bg-brand-500/10 ring-1 ring-brand-500/40'
+            : ''}"
           ondragover={(e) => onDragOver(e, folder.name)}
           ondragleave={() => onDragLeave(folder.name)}
           ondrop={(e) => onDrop(e, folder.name, folder.models.length)}
         >
-          <div class="mb-1.5 flex items-center justify-between gap-2 px-1">
+          <div class="mb-1 flex items-center justify-between gap-2 px-1">
             {#if renamingFolder === folder.name}
               <input
                 autofocus
@@ -295,7 +293,7 @@
               <button
                 type="button"
                 onclick={() => startRenameFolder(folder.name)}
-                class="min-w-0 truncate text-[10px] font-medium uppercase tracking-wide text-text-muted hover:text-text-main cursor-pointer"
+                class="min-w-0 truncate text-[10px] font-medium text-text-muted hover:text-text-main cursor-pointer"
                 title="Rename folder"
               >
                 {folder.name}
@@ -313,7 +311,7 @@
               </button>
             </span>
           </div>
-          <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
+          <div class="flex flex-wrap gap-1.5">
             {#each folder.models as model, idx (model)}
               <ModelTile
                 {model}

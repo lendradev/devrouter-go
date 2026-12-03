@@ -148,7 +148,7 @@
 {#snippet tile(model: string, folder: string | null, idx: number)}
   {@const caps = getModelCaps(model)}
   <div
-    class="flex min-w-[13rem] max-w-full items-center gap-1.5 rounded bg-black/[0.03] px-1.5 py-1 transition-colors hover:bg-black/[0.07] dark:bg-white/[0.03] dark:hover:bg-white/[0.07] {dragging === model
+    class="flex w-fit max-w-full items-center gap-1.5 rounded bg-black/[0.03] px-1.5 py-1 transition-colors hover:bg-black/[0.07] dark:bg-white/[0.03] dark:hover:bg-white/[0.07] {dragging === model
       ? 'opacity-40'
       : ''}"
     draggable="true"
