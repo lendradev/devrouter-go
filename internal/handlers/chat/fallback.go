@@ -1861,7 +1861,6 @@ func (h *ChatHandler) applyTokenSavers(ctx context.Context, body []byte, claudeN
 	}
 	out := body
 	var origTokens, savedTokens, savedPct int
-	rtkCfg := h.TokenSaver.RTKConfig()
 	if h.TokenSaver.ReaAllowEnabled() {
 		format := detectReaFormat(out, claudeNative)
 		if next, did := tokensaver.ApplyReaAllow(out, format); did {
@@ -1877,7 +1876,7 @@ func (h *ChatHandler) applyTokenSavers(ctx context.Context, body []byte, claudeN
 	// Only these two stages are cached. Everything after them - the
 	// compaction, the persona prompts, the headroom pass - depends on the
 	// serving model and on the request's own context, and they are cheap.
-	out, origTokens, savedTokens, savedPct = h.compressToolOutputs(out, rtkCfg)
+	out, origTokens, savedTokens, savedPct = h.compressToolOutputs(out)
 	if h.TokenSaver.CavemanInputMode() {
 		if next, did := tokensaver.CompressInputMessages(out, h.TokenSaver.CavemanPreserveKeywords()); did {
 			out = next

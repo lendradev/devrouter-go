@@ -21,16 +21,17 @@ import (
 // prompts and the headroom pass depend on the serving model and on the
 // request's own context, and they are cheap, so they stay outside the cache
 // and keep running per attempt.
-func (h *ChatHandler) compressToolOutputs(
-	body []byte,
-	rtkCfg tokensaver.RTKConfig,
-) ([]byte, int, int, int) {
+func (h *ChatHandler) compressToolOutputs(body []byte) ([]byte, int, int, int) {
 	rtkOn := h.TokenSaver.RTKEnabled()
 	dedupOn := h.TokenSaver.DedupEnabled()
 	if !rtkOn && !dedupOn {
 		return body, 0, 0, 0
 	}
 
+	// The configuration is read here rather than by the caller, because a
+	// caller that has neither RTK nor dedup on has no use for it - and
+	// reading it copies two maps.
+	rtkCfg := h.TokenSaver.RTKConfig()
 	key := tokensaver.CompressionCacheKey(body, rtkCfg)
 	if entry, ok := h.CompressionCache.Get(key); ok {
 		// The bytes are the same ones the miss produced, and the accounting

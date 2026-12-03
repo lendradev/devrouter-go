@@ -51,8 +51,8 @@ func TestCompressToolOutputs_SecondCallReturnsTheSameBytes(t *testing.T) {
 	}
 
 	body := compressionTestBody()
-	first, firstOrig, firstSaved, firstPct := h.compressToolOutputs(body, tokensaver.DefaultRTKConfig())
-	second, secondOrig, secondSaved, secondPct := h.compressToolOutputs(body, tokensaver.DefaultRTKConfig())
+	first, firstOrig, firstSaved, firstPct := h.compressToolOutputs(body)
+	second, secondOrig, secondSaved, secondPct := h.compressToolOutputs(body)
 
 	if string(first) != string(second) {
 		t.Fatalf("the cached bytes differ:\nfirst:  %s\nsecond: %s", first, second)
@@ -71,8 +71,8 @@ func TestCompressToolOutputs_DifferentBodyIsNotServedFromTheCache(t *testing.T) 
 	body := compressionTestBody()
 	other := []byte(`{"messages":[{"role":"user","content":"something else entirely"}]}`)
 
-	h.compressToolOutputs(body, tokensaver.DefaultRTKConfig())
-	_, _, _, _ = h.compressToolOutputs(other, tokensaver.DefaultRTKConfig())
+	h.compressToolOutputs(body)
+	_, _, _, _ = h.compressToolOutputs(other)
 
 	if h.CompressionCache.Len() != 2 {
 		t.Errorf("the cache holds %d entries, want 2: a different body must not be folded into the first body's entry", h.CompressionCache.Len())
@@ -86,7 +86,7 @@ func TestCompressToolOutputs_StillCompressesTheBody(t *testing.T) {
 	h.TokenSaver = newRTKTestConfig()
 
 	body := compressionTestBody()
-	out, _, saved, _ := h.compressToolOutputs(body, tokensaver.DefaultRTKConfig())
+	out, _, saved, _ := h.compressToolOutputs(body)
 	if len(out) >= len(body) {
 		t.Errorf("the compressed body is %d bytes, the original %d: nothing was compressed", len(out), len(body))
 	}
@@ -101,7 +101,7 @@ func TestCompressToolOutputs_WorksWithoutACache(t *testing.T) {
 	h.TokenSaver = newRTKTestConfig()
 
 	body := compressionTestBody()
-	out, _, _, _ := h.compressToolOutputs(body, tokensaver.DefaultRTKConfig())
+	out, _, _, _ := h.compressToolOutputs(body)
 	if len(out) >= len(body) {
 		t.Errorf("the compressed body is %d bytes, the original %d: nothing was compressed", len(out), len(body))
 	}
