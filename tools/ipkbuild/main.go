@@ -231,7 +231,7 @@ func (m pkgMeta) stanza(file string, size int64, sum string) string {
 // readMetadata takes the two fields the build must not invent: a placeholder
 // maintainer is a review failure, so both come from the hand-written template.
 func readMetadata(template string) (maintainer, license string) {
-	maintainer = "https://github.com/luqman-v1/devrouter-go"
+	maintainer = "https://github.com/lendradev/devrouter-go"
 	license = "MIT"
 	for _, line := range strings.Split(template, "\n") {
 		switch {

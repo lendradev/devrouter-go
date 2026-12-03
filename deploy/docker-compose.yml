@@ -40,7 +40,7 @@ services:
     networks: [backend]
 
   router:
-    image: ghcr.io/luqman-v1/9router-go:latest
+    image: ghcr.io/lendradev/devrouter-go:latest
     # atau build: . kalau build lokal
     restart: unless-stopped
     depends_on:
@@ -59,7 +59,7 @@ services:
     #   - ~/.9router:/root/.9router:ro
 
   migrate:
-    image: ghcr.io/luqman-v1/9router-go:latest
+    image: ghcr.io/lendradev/devrouter-go:latest
     depends_on:
       db:
         condition: service_healthy

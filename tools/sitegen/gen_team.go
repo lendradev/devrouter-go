@@ -27,7 +27,7 @@ import (
 // so the commit count moves with the repository: a hand-written count is how
 // the page went stale in the first place. The title is the one field no API
 // returns, and the page reads better for it, so it is curated here.
-const ownerLogin = "luqman-v1"
+const ownerLogin = "lendradev"
 
 // ownerTitle is the owner card's byline.
 const ownerTitle = "Backend Engineer with Positive Mental Attitude"

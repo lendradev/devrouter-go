@@ -332,7 +332,7 @@ func imageSize(path string) (int, int, bool) {
 // defaultRepo is the repository the wiki's repository-relative links resolve
 // against. The generator only has one repo to resolve against, so the wiki
 // pages do not need their own.
-const defaultRepo = "luqman-v1/devrouter-go"
+const defaultRepo = "lendradev/devrouter-go"
 
 // tableWrapperAttr marks the element the generator adds around a table.
 const tableWrapperAttr = "data-table-scroll"
