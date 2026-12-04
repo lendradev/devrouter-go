@@ -56,6 +56,15 @@ func isLatinRune(r rune) bool {
 	case unicode.IsSpace(r):
 		return true
 	case unicode.IsPunct(r):
+		// The CJK punctuation is not Latin: it is a comma or a full stop
+		// written in a script that reads from the right, and it has to be
+		// rendered into the Latin one. A fullwidth bracket is the same.
+		if r >= 0x3000 && r <= 0x303F {
+			return false
+		}
+		if r >= 0xFF01 && r <= 0xFF65 {
+			return false
+		}
 		return true
 	case unicode.IsSymbol(r) && r < 0x0370:
 		// Currency and the other pre-Greek symbols. A CJK ideograph is
@@ -65,19 +74,42 @@ func isLatinRune(r rune) bool {
 	return false
 }
 
-// MechanicalRatioThreshold is the share of non-Latin characters a segment
-// has to reach before the model is asked to render it.
+// RendersCleanly reports whether the mechanical pass can render a segment on
+// its own.
 //
-// Below the threshold the segment is rendered mechanically. That is the case
-// where the foreign script is only a stray character or two inside a Latin
-// sentence, and the mechanical pass is the right one: it renders the stray
-// characters and leaves the Latin words around them byte for byte.
+// The mechanical pass is the normal path: it costs nothing, it never
+// rewrites the text around the foreign characters, and for most scripts its
+// output is exactly what a reader needs.
 //
-// The threshold is low on purpose. A mechanical rendering of Chinese puts a
-// space between every syllable, which is right for a whole Chinese sentence
-// and noise for one character in an Indonesian one - so the model, which can
-// see the sentence around it, is asked whenever the segment carries more than
-// a couple of foreign characters.
+// The scripts that space their words - Cyrillic, Arabic, Hebrew, Greek -
+// come out of it perfectly. The scripts that do not - Chinese, Japanese,
+// Korean - come out as one syllable per word, which is readable but not
+// natural: "guan li" is one word written as two. A segment in one of those
+// scripts is the case the model is for, because putting the words back
+// together needs judgment the tables do not have.
+//
+// The model is therefore the fallback, not the main path.
+func RendersCleanly(text string, convention string) bool {
+	// A segment with no foreign letters needs nothing.
+	if !HasNonLatinLetters(text) {
+		return true
+	}
+	// A segment where the foreign characters are a stray few inside Latin
+	// prose is rendered mechanically: the run split keeps the Latin exact.
+	if NonLatinRatio(text) < MechanicalRatioThreshold {
+		return true
+	}
+	// A whole sentence in a script that spaces its words is mechanical too.
+	return scriptSpacesWords(text)
+}
+
+// MechanicalRatioThreshold is the share of non-Latin characters below which
+// a segment is rendered mechanically even in a script that does not space
+// its words.
+//
+// The case is a foreign character that slipped into a Latin sentence: there
+// the mechanical pass is the better one, because a model asked to reproduce
+// the segment would sometimes rewrite the Latin part around it too.
 const MechanicalRatioThreshold = 0.15
 
 // RenderMechanical renders a segment without asking the model.
@@ -92,7 +124,7 @@ const MechanicalRatioThreshold = 0.15
 // a Chinese character that slipped into an Indonesian sentence would come
 // back as a stray syllable with a space on either side, which reads as a
 // typo rather than as a rendering.
-func RenderMechanical(text string) string {
+func RenderMechanical(text string, convention string) string {
 	if !HasNonLatinLetters(text) {
 		return text
 	}
@@ -113,7 +145,7 @@ func RenderMechanical(text string) string {
 			continue
 		}
 		if scriptSpacesWords(run.text) {
-			b.WriteString(Romanize(run.text))
+			b.WriteString(romanizeWith(run.text, convention))
 			continue
 		}
 		b.WriteString(romanizeJoined(run.text))

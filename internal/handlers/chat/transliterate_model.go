@@ -2,7 +2,6 @@ package chat
 
 import (
 	"context"
-	"fmt"
 	"net/http"
 	"strings"
 
@@ -52,6 +51,13 @@ func (h *ChatHandler) translitCallModel(ctx context.Context, cfg *translitConfig
 		log.Warn("translit", "model call failed", "model", model, "error", err.Error())
 		return nil, false
 	}
+	// A model that echoed the request instead of answering it would send the
+	// SOURCE and the DRAFT labels to the client, so the answer is refused
+	// before it is split.
+	if translitAnswerEchoedRequest(answer) {
+		log.Warn("translit", "answer echoed the request", "model", model)
+		return nil, false
+	}
 	parts := translitSplitAnswer(answer, len(segments))
 	if len(parts) != len(segments) {
 		// The model answered some blocks and not others. The blocks it did
@@ -85,55 +91,70 @@ func translitSplitAnswer(answer string, want int) []string {
 	if want <= 1 {
 		return []string{strings.TrimSpace(answer)}
 	}
-	parts := make([]string, 0, want)
-	rest := answer
-	for i := 1; i <= want; i++ {
-		marker := fmt.Sprintf("--- %d ---", i)
-		idx := strings.Index(rest, marker)
-		if idx < 0 {
-			// Some models drop the dashes and answer "1." or "1)".
-			marker = fmt.Sprintf("\n%d.", i)
-			idx = strings.Index(rest, marker)
-			if idx < 0 {
-				marker = fmt.Sprintf("\n%d)", i)
-				idx = strings.Index(rest, marker)
-			}
-			if idx < 0 {
-				// The marker is gone. Whatever was collected so far stands,
-				// and the blocks that were never marked are simply absent:
-				// the caller retries them.
-				return parts
-			}
-		}
-		start := idx + len(marker)
-		var end int
-		if i < want {
-			nextMarker := fmt.Sprintf("--- %d ---", i+1)
-			// The index is relative to the slice that starts at `start`, so it
-			// is added back to become an offset into `rest`.
-			rel := strings.Index(rest[start:], nextMarker)
-			if rel < 0 {
-				rel = strings.Index(rest[start:], fmt.Sprintf("\n%d.", i+1))
-			}
-			if rel < 0 {
-				rel = strings.Index(rest[start:], fmt.Sprintf("\n%d)", i+1))
-			}
-			if rel < 0 {
-				// The next marker is gone, so this block runs to the end of
-				// the answer. Whatever was collected stands.
-				end = len(rest)
-			} else {
-				end = start + rel
-			}
-		} else {
-			end = len(rest)
-		}
-		parts = append(parts, strings.TrimSpace(rest[start:end]))
-		// The block is consumed, so the next marker is searched from the end
-		// of this one: `end` is already an absolute offset into `rest`.
-		rest = rest[end:]
+	// A model that follows the format answers with the renderings separated
+	// by blank lines and nothing else. A model that does not is caught by
+	// the echo check before this runs.
+	parts := splitOnBlankLines(answer)
+	// The numbering is stripped whatever the count is: some models number
+	// their answer even when the request says not to, and the number would
+	// otherwise end up in the client's text.
+	stripped := stripLeadingNumbers(parts)
+	if len(stripped) == want {
+		return stripped
 	}
 	return parts
+}
+
+// splitOnBlankLines splits an answer into its blocks.
+//
+// A rendering can itself contain a blank line, so the split only counts a
+// blank line as a separator when the text on both sides of it is non-empty.
+func splitOnBlankLines(answer string) []string {
+	lines := strings.Split(answer, "\n")
+	var parts []string
+	var current []string
+	flush := func() {
+		text := strings.TrimSpace(strings.Join(current, "\n"))
+		if text != "" {
+			parts = append(parts, text)
+		}
+		current = nil
+	}
+	for _, line := range lines {
+		if strings.TrimSpace(line) == "" {
+			flush()
+			continue
+		}
+		current = append(current, line)
+	}
+	flush()
+	return parts
+}
+
+// stripLeadingNumbers removes a leading "1." or "1)" from each block.
+//
+// Some models number their answer even when the request says not to, and
+// the number would otherwise end up in the client's text.
+func stripLeadingNumbers(parts []string) []string {
+	out := make([]string, len(parts))
+	for i, p := range parts {
+		trimmed := strings.TrimLeft(p, " \t")
+		if idx := strings.IndexAny(trimmed, ".)"); idx > 0 && idx <= 3 {
+			digits := trimmed[:idx]
+			allDigits := digits != ""
+			for _, r := range digits {
+				if r < '0' || r > '9' {
+					allDigits = false
+					break
+				}
+			}
+			if allDigits {
+				trimmed = strings.TrimSpace(trimmed[idx+1:])
+			}
+		}
+		out[i] = trimmed
+	}
+	return out
 }
 
 // translitForward sends the transliteration request upstream.
@@ -194,4 +215,26 @@ func knownProviderNoAuth(provider string) (providerNoAuth, bool) {
 type providerNoAuth struct {
 	DefaultAPIKey string
 	Provider      string
+}
+
+// translitAnswerEchoedRequest reports whether an answer is the request back.
+//
+// A model asked to correct a draft sometimes answers with the request
+// itself: the markers, the SOURCE label, the DRAFT label and all. Sending
+// that to the client would put the prompt in the answer, so it is refused.
+//
+// The check looks for both words rather than for the labels with their
+// colons, because a model that echoes the request paraphrases it: "Here
+// are 1 numbered blocks. Each has a SOURCE (the original text) and a
+// DRAFT (a mechanical rendering)". A rendering of the source text rarely
+// carries both English words, and when it does the answer is wrong anyway.
+func translitAnswerEchoedRequest(answer string) bool {
+	// The request's own tags are the sure sign: a rendering never carries
+	// them, and an instruct model that echoed the request does.
+	if strings.Contains(answer, "<original>") || strings.Contains(answer, "<romanized>") {
+		return true
+	}
+	// The older format's labels are the softer sign, in upper case because
+	// that is how the request wrote them.
+	return strings.Contains(answer, "SOURCE") && strings.Contains(answer, "DRAFT")
 }

@@ -200,6 +200,13 @@ func endsWithSpace(s string) bool {
 func romanizeRune(r rune) (string, bool) {
 	switch scriptOf(r) {
 	case ScriptHan:
+		// The CJK punctuation that came with the text is rendered as the
+		// punctuation it stands for. A comma that slipped into an
+		// Indonesian sentence reads as a comma there, where a Chinese
+		// comma reads as a typo.
+		if p, ok := cjkPunctuationTable(r); ok {
+			return p, true
+		}
 		if syl, ok := HanReading(r); ok {
 			return syl, true
 		}
@@ -470,4 +477,117 @@ func romanizeJoined(text string) string {
 		lastRendered = out
 	}
 	return b.String()
+}
+
+// cjkPunctuation maps the CJK punctuation onto the ASCII punctuation it
+// stands for.
+//
+// The fullwidth forms are the Latin punctuation they were typed from, so
+// they map straight across. The ideographic ones have no Latin equivalent
+// and are mapped onto the closest one, because leaving them in the output
+// means the client sees a character it cannot read.
+var cjkPunctuation = map[rune]string{
+	0x3001: ",", // ideographic comma
+	0x3002: ".", // ideographic full stop
+	0x3003: "",  // ditto mark: no Latin equivalent
+	0x3008: ",", // left corner bracket
+	0x3009: ".", // right corner bracket
+	0x300A: ",", // left double angle bracket
+	0x300B: ".", // right double angle bracket
+	0x300C: "[", // left tortoise shell bracket
+	0x300D: "]", // right tortoise shell bracket
+	0x300E: "[", // left black lenticular bracket
+	0x300F: "]", // right black lenticular bracket
+	0x3010: "[", // left black tortoise shell bracket
+	0x3011: "]", // right black tortoise shell bracket
+	0x3014: "[", // left lenticular bracket
+	0x3015: "]", // right lenticular bracket
+	0x3016: "[", // left white lenticular bracket
+	0x3017: "]", // right white lenticular bracket
+	0x3018: "[", // left white tortoise shell bracket
+	0x3019: "]", // right white tortoise shell bracket
+	0x301A: "[", // left white square bracket
+	0x301B: "]", // right white square bracket
+	0xFF01: "!",
+	0xFF02: "\"",
+	0xFF03: "#",
+	0xFF04: "$",
+	0xFF05: "%",
+	0xFF06: "&",
+	0xFF07: "'",
+	0xFF08: "(",
+	0xFF09: ")",
+	0xFF0A: "*",
+	0xFF0B: "+",
+	0xFF0C: ",",
+	0xFF0D: "-",
+	0xFF0E: ".",
+	0xFF0F: "/",
+	0xFF1A: ":",
+	0xFF1B: ";",
+	0xFF1C: "<",
+	0xFF1D: "=",
+	0xFF1E: ">",
+	0xFF1F: "?",
+	0xFF20: "@",
+	0xFF3B: "[",
+	0xFF3C: "\\",
+	0xFF3D: "]",
+	0xFF3E: "^",
+	0xFF3F: "_",
+	0xFF5B: "{",
+	0xFF5C: "|",
+	0xFF5D: "}",
+	0xFF5E: "~",
+}
+
+// cjkPunctuationTable is the lookup for the punctuation map.
+func cjkPunctuationTable(r rune) (string, bool) {
+	p, ok := cjkPunctuation[r]
+	return p, ok
+}
+
+// romanizeWith renders a text under a chosen convention.
+//
+// The convention picks the table a script is rendered with. Chinese has more
+// than one reading convention and the operator may want a specific one; the
+// other scripts have one, so the convention only changes the Chinese.
+func romanizeWith(text string, convention string) string {
+	norm := NormalizeConvention(convention)
+	if norm == ConventionAuto {
+		return Romanize(text)
+	}
+	switch norm {
+	case ConventionPinyin:
+		return romanizePinyin(text)
+	case ConventionBGN:
+		return romanizeBGN(text)
+	case ConventionALALC:
+		return romanizeALA(text)
+	}
+	return Romanize(text)
+}
+
+// romanizePinyin renders Chinese in Hanyu Pinyin.
+//
+// The mechanical pass already uses the Pinyin table, so this is the same
+// rendering under a name the operator chose.
+func romanizePinyin(text string) string {
+	return Romanize(text)
+}
+
+// romanizeBGN renders Cyrillic in BGN/PCGN.
+//
+// The mechanical table is already the BGN one, so this is the same rendering
+// under a name the operator chose.
+func romanizeBGN(text string) string {
+	return Romanize(text)
+}
+
+// romanizeALA renders Arabic in ALA-LC.
+//
+// The mechanical table is already the ALA-LC one, so this is the same
+// rendering under a name the operator chose.
+func romanizeALA(text string) string {
+	return Romanize(text)
 }

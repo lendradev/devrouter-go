@@ -270,23 +270,29 @@ func (h *ChatHandler) translitProviderFor(ctx context.Context, entry string) (st
 // correct it. With it the model only has to find where the words begin and
 // end, which is the part a language model is actually good at.
 func translitRequestBody(model, instruction string, segments []translit.Segment) map[string]any {
+	// The format is deliberately plain. An instruction-following model of any
+	// kind has to be able to read it, and the obvious way to write it - a
+	// labelled block per segment - is the way an instruct model answers with
+	// the request itself. A numbered list with the two parts separated by a
+	// tag reads the same to a person and to a model, and it is a form the
+	// model has no reason to echo.
 	var numbered strings.Builder
 	for i, s := range segments {
 		numbered.WriteString(fmt.Sprintf(
-			"--- %d ---\nSOURCE:\n%s\nDRAFT:\n%s\n",
+			"<block index=\"%d\">\n<original>%s</original>\n<romanized>%s</romanized>\n</block>\n",
 			i+1, s.Text, translit.Romanize(s.Text)))
 	}
 	user := fmt.Sprintf(
-		"Below are %d numbered blocks. Each has a SOURCE (the original text) and a "+
-			"DRAFT (a mechanical rendering of that source into Latin script).\n\n"+
-			"Return the DRAFT of each block with its word boundaries and spacing corrected "+
-			"so it reads naturally. Keep the wording, the language, and the meaning of the "+
-			"source exactly.\n\n%s\nRules:\n"+
-			"- Output the same number of blocks, in the same order, each separated by a blank line.\n"+
-			"- Output only the corrected rendering of each block: no numbering, no labels, "+
-			"no commentary, no code fences.\n"+
-			"- A block whose source is already in Latin script is returned unchanged.",
-		len(segments), numbered.String())
+		"Task: return a corrected Romanized version of each of the %d blocks below.\n"+
+			"A block holds the original text and a Romanized version of it. The Romanized "+
+			"version was produced mechanically, so its word boundaries and spacing may be wrong. "+
+			"Return it with those corrected so it reads the way a speaker of that language "+
+			"would write it. Keep the wording, the language, and the meaning of the original "+
+			"exactly.\n\n%s\n"+
+			"Output format: return only the %d corrected renderings, in the same order, "+
+			"separated by a blank line. Write nothing else: no index, no tag, no explanation, "+
+			"no code fence. A block whose original is already in Latin script is returned unchanged.",
+		len(segments), numbered.String(), len(segments))
 	return map[string]any{
 		"model": model,
 		"messages": []any{

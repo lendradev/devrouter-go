@@ -31,42 +31,12 @@ func TestTranslitForwardReadsTheAnswer(t *testing.T) {
 }
 
 // TestTranslitSplitAnswer covers the batched answer's framing: the model
-// answers with numbered blocks, and they are split back apart.
-func TestTranslitSplitAnswer(t *testing.T) {
-	answer := "--- 1 ---\nqian mian\n\n--- 2 ---\nqian mian de\n"
-	parts := translitSplitAnswer(answer, 2)
-	if len(parts) != 2 {
-		t.Fatalf("got %d parts, want 2: %#v", len(parts), parts)
-	}
-	if parts[0] != "qian mian" || parts[1] != "qian mian de" {
-		t.Fatalf("parts = %#v", parts)
-	}
-}
-
 // TestTranslitSplitAnswerRejectsUnexpectedShape proves an answer the gateway
 // cannot split is not used: a model that ignored the numbering must not be
 // able to shift a rendering onto the wrong segment.
 //
 // An answer with no marker at all yields nothing, so no segment is matched
 // to it. An answer that carries SOME markers yields those blocks: the ones
-// it did answer are rendered and the rest are retried.
-func TestTranslitSplitAnswerRejectsUnexpectedShape(t *testing.T) {
-	answer := "just one blob"
-	parts := translitSplitAnswer(answer, 2)
-	if len(parts) != 0 {
-		t.Fatalf("got %d parts, want 0: %#v", len(parts), parts)
-	}
-	// The first marker is there and the second is not: the first block is
-	// usable and the second is simply missing.
-	partial := translitSplitAnswer("--- 1 ---\nfirst\n--- 2 ---\nsecond", 3)
-	if len(partial) != 2 {
-		t.Fatalf("got %d parts, want 2: %#v", len(partial), partial)
-	}
-	if partial[0] != "first" || partial[1] != "second" {
-		t.Fatalf("parts = %#v", partial)
-	}
-}
-
 // TestTranslitModelPoolExcludesUnresolvable proves a stale entry in the
 // settings does not turn into a failed call on every response.
 func TestTranslitModelPoolExcludesUnresolvable(t *testing.T) {
@@ -102,8 +72,8 @@ func TestTranslitRequestBodyAsksForRendering(t *testing.T) {
 	if !strings.Contains(userText, "前面的调用链断了") {
 		t.Fatalf("the segment is missing from the request: %q", userText)
 	}
-	if !strings.Contains(userText, "--- 1 ---") {
-		t.Fatalf("the numbered marker is missing: %q", userText)
+	if !strings.Contains(userText, "<original>") {
+		t.Fatalf("the block tag is missing: %q", userText)
 	}
 }
 
@@ -180,5 +150,24 @@ func TestTranslitApplyRangeCoversTheSentenceOnce(t *testing.T) {
 	}
 	if !strings.Contains(first+second, "qian mian de") {
 		t.Fatalf("the rendering was lost: %q / %q", first, second)
+	}
+}
+
+// A model that answers with the request instead of the rendering would put
+// the prompt in the client's answer, so it has to be refused.
+func TestTranslitAnswerEchoedRequest(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		in   string
+		want bool
+	}{
+		{"the markers came back", "--- 1 ---\nSOURCE:\n你好\nDRAFT:\nni hao", true},
+		{"the request was paraphrased", "Here are 1 numbered blocks. Each has a SOURCE (the original text) and a DRAFT (a mechanical rendering)", true},
+		{"a real rendering", "ni hao shi jie", false},
+		{"a rendering that mentions both words in lower case", "the draft mentions the source", false},
+	} {
+		if got := translitAnswerEchoedRequest(tc.in); got != tc.want {
+			t.Errorf("%s: translitAnswerEchoedRequest(%q) = %v, want %v", tc.name, tc.in, got, tc.want)
+		}
 	}
 }

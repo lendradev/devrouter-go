@@ -3,8 +3,8 @@ package chat
 import (
 	"context"
 	"database/sql"
-	"errors"
 	json "encoding/json/v2"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"

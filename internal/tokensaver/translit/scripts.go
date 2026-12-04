@@ -85,6 +85,11 @@ var translatableRanges = []scriptRange{
 	{0x2A700, 0x2EBEF, ScriptHan},      // CJK Ext C-F
 	{0x2F800, 0x2FA1F, ScriptHan},      // CJK Compatibility Supplement
 	{0x30000, 0x3134F, ScriptHan},      // CJK Ext G
+	// The CJK punctuation and the fullwidth forms are translatable: a
+	// Chinese comma that slipped into an Indonesian sentence has to become
+	// a comma, or the client is left with a character it cannot read.
+	{0x3001, 0x303F, ScriptHan}, // CJK symbols and punctuation
+	{0xFF01, 0xFF20, ScriptHan}, // fullwidth forms
 }
 
 // ignorableRanges hold characters that LOOK foreign but carry no letters:
@@ -96,12 +101,14 @@ var translatableRanges = []scriptRange{
 // Only the fullwidth punctuation and digits are.
 func isIgnorable(r rune) bool {
 	switch {
-	case r >= 0xFF01 && r <= 0xFF20: // fullwidth punctuation and digits
-		return true
-	case r == 0x3000: // ideographic space
-		return true
-	case r >= 0x3001 && r <= 0x303F: // CJK punctuation
-		return true
+	// The CJK punctuation and the fullwidth forms are translatable: a
+	// Chinese comma that slipped into an Indonesian sentence has to become
+	// a comma, or the client is left with a character it cannot read. The
+	// generic punctuation rule below would have swallowed them.
+	case r >= 0x3001 && r <= 0x303F:
+		return false
+	case r >= 0xFF01 && r <= 0xFF20:
+		return false
 	case r >= 0xFE10 && r <= 0xFE19: // vertical forms
 		return true
 	case r >= 0xFE30 && r <= 0xFE6F: // CJK compatibility forms

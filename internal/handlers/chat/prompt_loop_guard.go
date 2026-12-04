@@ -54,7 +54,7 @@ type promptLoopTool struct {
 // request stays what it was.
 type promptLoopRequestBody struct {
 	Messages []map[string]any `json:"messages"`
-	Tools    []promptLoopTool  `json:"tools"`
+	Tools    []promptLoopTool `json:"tools"`
 }
 
 // CheckPromptLoopOpenAI inspects an OpenAI Chat Completions history for a

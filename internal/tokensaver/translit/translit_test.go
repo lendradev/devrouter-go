@@ -40,19 +40,38 @@ func TestDetectScripts(t *testing.T) {
 // make a segment translatable: fullwidth punctuation, emoji, box drawing and
 // an ideographic space must not.
 func TestDetectIgnoresDecorativeCharacters(t *testing.T) {
+	// These carry no letters from a script English and Indonesian cannot be
+	// written in, so there is nothing to transliterate.
 	cases := []string{
 		"Hello, world!",
-		"Hello，world！",
-		"Hello\u3000world",
 		"price: 100 ￥",
 		"emoji: 🎉🚀",
 		"box: ┌───┐",
 		"math: ∑ ∫ ≈",
-		"mixed: English ＋ sign",
 	}
 	for _, text := range cases {
 		if ContainsTranslatable(text) {
 			t.Errorf("ContainsTranslatable(%q) = true, want false", text)
+		}
+	}
+}
+
+// TestDetectTransliteratesCjkPunctuation proves the CJK punctuation and the
+// fullwidth forms count as translatable.
+//
+// They carry no letters, but they are not Latin either: a Chinese comma in
+// an Indonesian sentence reads as a typo to whoever sees it, and the whole
+// point of the adapter is that no character the client cannot read is left
+// in the answer.
+func TestDetectTransliteratesCjkPunctuation(t *testing.T) {
+	for _, text := range []string{
+		"Hello\u3001world",
+		"Hello\uff0cworld\uff01",
+		"routes requests\u3001and caches them",
+		"mixed: English \uff0b sign",
+	} {
+		if !ContainsTranslatable(text) {
+			t.Errorf("ContainsTranslatable(%q) = false, want true", text)
 		}
 	}
 }
