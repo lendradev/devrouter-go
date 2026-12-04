@@ -32,6 +32,7 @@ func parseSettings(rawData string) (*SettingsData, bool) {
 	applyProviderStrategies(s, raw)
 	applyProviderThinking(s, raw)
 	applyCapacityAdapters(s, raw)
+	applyTransliteration(s, raw)
 	applyProviderOverrides(s, raw)
 	applySeatAttemptBudget(s, raw)
 	applyComboMemberAttemptCap(s, raw)

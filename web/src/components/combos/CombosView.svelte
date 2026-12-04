@@ -18,7 +18,9 @@
     updateRouterModel,
     updateSmartPolicy,
     type CapacityAdapterState,
-    type ComboStrategyInfo
+    type ComboStrategyInfo,
+    parseTransliterationSettings,
+    type TransliterationState,
   } from './types'
   import SmartPolicyModal from './SmartPolicyModal.svelte'
   import Button from '../../lib/ui/Button.svelte'
@@ -28,6 +30,7 @@
   import CreateComboModal from './CreateComboModal.svelte'
   import ModelPickerModal from './ModelPickerModal.svelte'
   import CapacityAdapterSection from './CapacityAdapterSection.svelte'
+  import TransliterationSection from './TransliterationSection.svelte'
   import ConfirmModal from '../../lib/ui/ConfirmModal.svelte'
   import { copyToClipboard } from '../../lib/clipboard'
   interface Props {
@@ -61,6 +64,10 @@
     vision: { enabled: true, roundRobin: false, models: ['ag/gemini-3.8-flash-high'] },
     audioInput: { enabled: true, roundRobin: false, models: [] },
   })
+  // The transliteration adapter: the pool of models that render a foreign-script
+  // answer in Latin script, and the models and combos whose answers it may
+  // touch. Off until the operator names both.
+  let transliteration = $state<TransliterationState>(parseTransliterationSettings(undefined))
   // Upstream #4576: the inherit option has to name what it inherits, and an
   // inheriting combo still routes with the global mode, so the value has to be
   // here even though nothing else on this page reads it.
@@ -78,7 +85,7 @@
 
   // Model Picker Modal state
   let showModelPicker = $state(false)
-  let modelPickerTarget = $state<'combo' | 'vision' | 'audio' | 'judge' | 'router'>('combo')
+  let modelPickerTarget = $state<'combo' | 'vision' | 'audio' | 'judge' | 'router' | 'translit'>('combo')
   let policyCombo = $state<Combo | null>(null)
 
   // Confirm Delete Modal state (upstream confirmState parity). Carries the ids
@@ -204,6 +211,9 @@
       }
       if (s?.capacityAdapter && typeof s.capacityAdapter === 'object') {
         capacityAdapter = parseCapacityAdapterSettings(s.capacityAdapter as Record<string, unknown>)
+      }
+      if (s?.transliteration && typeof s.transliteration === 'object') {
+        transliteration = parseTransliterationSettings(s.transliteration as Record<string, unknown>)
       }
     } catch (e) {
       console.error('Failed to load settings:', e)
@@ -394,6 +404,14 @@ async function handleSetContextWindow(combo: Combo, contextWindow: number) {
       console.error('Failed to update capacity adapter:', e)
     }
   }
+  async function saveTransliteration(next: TransliterationState) {
+    transliteration = next
+    try {
+      await api.patchSettings({ transliteration: next })
+    } catch (e) {
+      console.error('Failed to update transliteration adapter:', e)
+    }
+  }
 
 
   function openCreateModal() {
@@ -477,7 +495,7 @@ async function handleSetContextWindow(combo: Combo, contextWindow: number) {
     }
   }
 
-  function openModelPicker(target: 'combo' | 'vision' | 'audio' | 'judge' | 'router') {
+  function openModelPicker(target: 'combo' | 'vision' | 'audio' | 'judge' | 'router' | 'translit') {
     modelPickerTarget = target
     showModelPicker = true
   }
@@ -486,6 +504,7 @@ async function handleSetContextWindow(combo: Combo, contextWindow: number) {
     if (modelPickerTarget === 'combo') return modalModels
     if (modelPickerTarget === 'vision') return capacityAdapter.vision.models
     if (modelPickerTarget === 'audio') return capacityAdapter.audioInput.models
+    if (modelPickerTarget === 'translit') return transliteration.models
     if (modelPickerTarget === 'judge') {
       const judge = editingCombo?.name ? comboStrategies[editingCombo.name]?.judgeModel : undefined
       return judge ? [judge] : []
@@ -510,6 +529,11 @@ async function handleSetContextWindow(combo: Combo, contextWindow: number) {
       if (!cur.includes(val)) {
         saveCapacityAdapter({ ...capacityAdapter, audioInput: { ...capacityAdapter.audioInput, models: [...cur, val] } })
       }
+    } else if (modelPickerTarget === 'translit') {
+      const cur = transliteration.models
+      if (!cur.includes(val)) {
+        saveTransliteration({ ...transliteration, models: [...cur, val] })
+      }
     } else if (modelPickerTarget === 'judge' && editingCombo) {
       handleSetJudge(editingCombo.name, val)
       showModelPicker = false
@@ -528,6 +552,9 @@ async function handleSetContextWindow(combo: Combo, contextWindow: number) {
     } else if (modelPickerTarget === 'audio') {
       const cur = capacityAdapter.audioInput.models
       saveCapacityAdapter({ ...capacityAdapter, audioInput: { ...capacityAdapter.audioInput, models: cur.filter((m) => m !== val) } })
+    } else if (modelPickerTarget === 'translit') {
+      const cur = transliteration.models
+      saveTransliteration({ ...transliteration, models: cur.filter((m) => m !== val) })
     } else if (modelPickerTarget === 'judge' && editingCombo) {
       clearJudge(editingCombo.name)
       showModelPicker = false
@@ -763,6 +790,12 @@ async function handleSetContextWindow(combo: Combo, contextWindow: number) {
   <CapacityAdapterSection
     {capacityAdapter}
     onSaveAdapter={saveCapacityAdapter}
+    onOpenModelPicker={openModelPicker}
+  />
+  <!-- Transliteration Adapter Section -->
+  <TransliterationSection
+    {transliteration}
+    onSave={saveTransliteration}
     onOpenModelPicker={openModelPicker}
   />
 </div>

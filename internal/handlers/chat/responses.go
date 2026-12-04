@@ -119,6 +119,14 @@ func (h *ChatHandler) HandleResponses(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// The transliteration adapter, when the operator armed it for this model,
+	// wraps the response so a foreign-script answer is rendered in Latin
+	// script on its way out.
+	if tapW, closeTap := h.installTranslitTap(r.Context(), w, reqBody.Model); tapW != w {
+		w = tapW
+		defer closeTap()
+	}
+
 	ctx := thinking.WithSuffixIntent(h.newResponsesContext(r, modelName, modelInfo, &body), suffixIntent)
 	// The parsed provider preferences ride ctx so the combo fallback loop
 	// can reapply the client's order after the operator's strategy ranked.

@@ -855,3 +855,67 @@ export function displayModelInCombo(model: string, providerNodes?: ProviderNode[
   const display = node?.prefix || provider
   return `${display}/${rest}`
 }
+
+/**
+ * The transliteration adapter's stored state.
+ *
+ * It mirrors the capacity adapter's shape: a pool of models that do the work,
+ * a toggle, and the models the adapter applies to. The difference is that the
+ * pool renders a foreign-script answer in Latin script rather than answering
+ * the request.
+ */
+export interface TransliterationState {
+  enabled: boolean
+  roundRobin: boolean
+  /** Models that may perform the transliteration. Empty means the feature is off. */
+  models: string[]
+  /** Models whose answers may be transliterated. */
+  targetModels: string[]
+  /** Combos whose answers may be transliterated. */
+  targetCombos: string[]
+  /** Romanization convention: auto | pinyin | bgn | ala-lc. */
+  convention: string
+  /** The operator's own instruction for the transliteration model. */
+  instruction: string
+  /** Source phrase to preferred Latin rendering. */
+  glossary: Record<string, string>
+  /** Retries of one segment whose rendering still carries the original script. */
+  maxAttempts: number
+}
+
+/** The romanization conventions the backend accepts. */
+export const TRANSLITERATION_CONVENTIONS = [
+  { value: 'auto', label: 'Auto', hint: 'The conventional romanization of each script' },
+  { value: 'pinyin', label: 'Pinyin', hint: 'Chinese in Hanyu Pinyin, without tones' },
+  { value: 'bgn', label: 'BGN/PCGN', hint: 'Cyrillic in the BGN/PCGN romanization' },
+  { value: 'ala-lc', label: 'ALA-LC', hint: 'Arabic in the ALA-LC table' },
+] as const
+
+/**
+ * Read the transliteration adapter's stored state.
+ *
+ * A missing or malformed block reads as an adapter that is off with no pool:
+ * the feature must never come up on its own, and a broken block must not take
+ * the dashboard down with it.
+ */
+export function parseTransliterationSettings(raw: Record<string, unknown> | undefined): TransliterationState {
+  const t = raw ?? {}
+  const glossary: Record<string, string> = {}
+  const rawGlossary = t.glossary as Record<string, unknown> | undefined
+  if (rawGlossary && typeof rawGlossary === 'object') {
+    for (const [k, v] of Object.entries(rawGlossary)) {
+      if (typeof v === 'string') glossary[k] = v
+    }
+  }
+  return {
+    enabled: t.enabled === true,
+    roundRobin: t.roundRobin === true,
+    models: Array.isArray(t.models) ? (t.models as string[]) : [],
+    targetModels: Array.isArray(t.targetModels) ? (t.targetModels as string[]) : [],
+    targetCombos: Array.isArray(t.targetCombos) ? (t.targetCombos as string[]) : [],
+    convention: typeof t.convention === 'string' ? t.convention : 'auto',
+    instruction: typeof t.instruction === 'string' ? t.instruction : '',
+    glossary,
+    maxAttempts: typeof t.maxAttempts === 'number' ? t.maxAttempts : 0,
+  }
+}

@@ -22,7 +22,7 @@
 
   interface Props {
     isOpen: boolean
-    target: 'combo' | 'vision' | 'audio' | 'judge' | 'router' | 'key'
+    target: 'combo' | 'vision' | 'audio' | 'judge' | 'router' | 'key' | 'translit'
     connections?: ProviderConnection[]
     combos?: Combo[]
     providerNodes?: ProviderNode[]
@@ -155,7 +155,9 @@
                   ? 'Select Judge Model'
                   : target === 'router'
                     ? 'Select System One Router'
-                    : target === 'key'
+                    : target === 'translit'
+                      ? 'Add Transliteration Model'
+                      : target === 'key'
                       ? 'Models this key may call'
                       : 'Add Model to Combo'}
           </h2>

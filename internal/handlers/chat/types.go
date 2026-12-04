@@ -14,6 +14,7 @@ import (
 	"9router/proxy/internal/resilience"
 	"9router/proxy/internal/semanticcache"
 	"9router/proxy/internal/tokensaver"
+	"9router/proxy/internal/tokensaver/translit"
 )
 
 type comboStickyState struct {
@@ -117,6 +118,12 @@ type ChatHandler struct {
 	// SessionAffinity pins client sessions to upstream connection accounts.
 	sessionAffinityMu sync.Mutex
 	SessionAffinity   *SessionAffinityStore
+	// translitCache holds the transliteration renderings. It is process-wide
+	// because a rendering is produced once and then served by every request
+	// that carries the same sentence: a per-request cache would never hit,
+	// and the operator would pay tokens for the same words again and again.
+	translitCacheOnce  sync.Once
+	translitCacheValue *translit.Cache
 }
 
 // Type aliases for shared types

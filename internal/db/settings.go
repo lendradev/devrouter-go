@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
 )
 
@@ -257,7 +258,13 @@ type SettingsData struct {
 	ComboStrategies       map[string]ComboStrategy        `json:"comboStrategies,omitempty"`
 	ProviderStrategies    map[string]ProviderStrategy     `json:"providerStrategies,omitempty"`
 	CapacityAdapter       map[string]CapacityAdapterEntry `json:"capacityAdapter,omitempty"`
-	ProviderOverrides     map[string]ProviderOverrides    `json:"providerOverrides,omitempty"`
+	// Transliteration is the transliteration adapter: the pool of models that
+	// may render a foreign-script answer in Latin script, and the models and
+	// combos whose answers may be touched. It is off unless the operator
+	// named a pool, so a gateway that never heard of the feature behaves
+	// exactly as it did before.
+	Transliteration   *TransliterationAdapter      `json:"transliteration,omitempty"`
+	ProviderOverrides map[string]ProviderOverrides `json:"providerOverrides,omitempty"`
 	// PerModelRateLimit caps requests per model on CUSTOM providers, so one hot
 	// model cannot drain a shared endpoint's quota. Nil means "not configured",
 	// which the resolver reads as the built-in default.
@@ -418,6 +425,7 @@ func cloneSettings(s *SettingsData) *SettingsData {
 	out.ComboStrategies = cloneComboStrategies(s.ComboStrategies)
 	out.ProviderStrategies = cloneProviderStrategies(s.ProviderStrategies)
 	out.CapacityAdapter = cloneCapacityAdapters(s.CapacityAdapter)
+	out.Transliteration = cloneTransliteration(s.Transliteration)
 	out.ProviderOverrides = cloneProviderOverrides(s.ProviderOverrides)
 	out.ProviderThinking = cloneProviderThinking(s.ProviderThinking)
 	out.PerModelRateLimit = clonePerModelRateLimit(s.PerModelRateLimit)
@@ -491,6 +499,25 @@ func cloneCapacityAdapters(m map[string]CapacityAdapterEntry) map[string]Capacit
 		out[k] = v
 	}
 	return out
+}
+
+// cloneTransliteration deep-copies the transliteration adapter block. Every
+// other map in SettingsData is copied here, and this one is no exception: the
+// cached settings value is shared, and a caller that wrote into the glossary
+// it was handed would change the answer every other reader sees.
+func cloneTransliteration(t *TransliterationAdapter) *TransliterationAdapter {
+	if t == nil {
+		return nil
+	}
+	out := *t
+	out.Models = slices.Clone(t.Models)
+	out.TargetModels = slices.Clone(t.TargetModels)
+	out.TargetCombos = slices.Clone(t.TargetCombos)
+	if t.Glossary != nil {
+		out.Glossary = make(map[string]string, len(t.Glossary))
+		maps.Copy(out.Glossary, t.Glossary)
+	}
+	return &out
 }
 
 func cloneProviderOverrides(m map[string]ProviderOverrides) map[string]ProviderOverrides {

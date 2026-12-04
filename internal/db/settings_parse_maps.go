@@ -228,3 +228,62 @@ func applyProviderOverrides(s *SettingsData, raw map[string]any) {
 		s.ProviderOverrides[k] = ov
 	}
 }
+
+// applyTransliteration reads the transliteration adapter block.
+//
+// The settings blob can arrive from a backup import, so a wrong shape is
+// dropped rather than trusted. A block with no pool is stored as no block at
+// all: the feature is off unless the operator named the models that do the
+// transliterating.
+func applyTransliteration(s *SettingsData, raw map[string]any) {
+	vm, ok := raw["transliteration"].(map[string]any)
+	if !ok {
+		return
+	}
+	adapter := &TransliterationAdapter{}
+	if b, ok := vm["enabled"].(bool); ok {
+		adapter.Enabled = b
+	}
+	if b, ok := vm["roundRobin"].(bool); ok {
+		adapter.RoundRobin = b
+	}
+	if v, ok := vm["convention"].(string); ok {
+		adapter.Convention = v
+	}
+	if v, ok := vm["instruction"].(string); ok {
+		adapter.Instruction = v
+	}
+	if n, ok := vm["maxAttempts"].(float64); ok && n > 0 {
+		adapter.MaxAttempts = int(n)
+	}
+	adapter.Models = stringList(vm["models"])
+	adapter.TargetModels = stringList(vm["targetModels"])
+	adapter.TargetCombos = stringList(vm["targetCombos"])
+	adapter.Glossary = stringMap(vm["glossary"])
+	// A pool with no models cannot do anything, so the block is dropped: the
+	// feature stays off rather than sitting enabled with nothing to call.
+	if len(adapter.Models) == 0 {
+		return
+	}
+	s.Transliteration = adapter
+}
+
+// stringList coerces a decoded JSON value into a list of non-empty strings.
+func stringList(v any) []string {
+	list, ok := v.([]any)
+	if !ok {
+		return nil
+	}
+	out := make([]string, 0, len(list))
+	for _, item := range list {
+		s, ok := item.(string)
+		if !ok || s == "" {
+			continue
+		}
+		out = append(out, s)
+	}
+	if len(out) == 0 {
+		return nil
+	}
+	return out
+}

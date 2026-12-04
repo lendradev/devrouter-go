@@ -408,7 +408,7 @@ export function resolveFilteredCombos(
   searchQuery: string,
   target: string
 ): Combo[] {
-  if (target === 'vision' || target === 'audio') {
+  if (target === 'vision' || target === 'audio' || target === 'translit') {
     return []
   }
 

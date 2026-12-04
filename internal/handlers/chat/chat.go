@@ -232,6 +232,15 @@ func (h *ChatHandler) HandleChatCompletions(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
+	// The transliteration adapter, when the operator armed it for this model,
+	// wraps the response so a foreign-script answer is rendered in Latin
+	// script on its way out. The tap buffers the response, so it is installed
+	// before anything is written and closed when the handler returns.
+	if tapW, closeTap := h.installTranslitTap(ctx, w, reqBody.Model); tapW != w {
+		w = tapW
+		defer closeTap()
+	}
+
 	// The caller's key may carry a context ceiling below the model's own
 	// window. It is applied here, once, so every attempt — single model, combo
 	// member, fusion leg — is trimmed by the same rule.
@@ -449,6 +458,14 @@ func (h *ChatHandler) HandleMessages(w http.ResponseWriter, r *http.Request) {
 		log.Error("chat", "resolve model failed", "error", err, "model", reqBody.Model)
 		handlerutil.WriteJSONError(w, http.StatusBadRequest, err.Error())
 		return
+	}
+
+	// The transliteration adapter, when the operator armed it for this model,
+	// wraps the response so a foreign-script answer is rendered in Latin
+	// script on its way out.
+	if tapW, closeTap := h.installTranslitTap(r.Context(), w, reqBody.Model); tapW != w {
+		w = tapW
+		defer closeTap()
 	}
 
 	translateResponse := true

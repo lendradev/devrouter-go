@@ -1,0 +1,116 @@
+package chat
+
+import (
+	"sort"
+)
+
+// The JSON text handling.
+//
+// A response body carries the model's text in named fields, and only that
+// text may be rewritten. The helpers here locate those fields by their wire
+// names and write the rendering back into the same place, so everything else
+// in the body — ids, model names, finish reasons, usage counters — survives
+// untouched.
+//
+// The collection is in DOCUMENT order: Go randomizes map iteration, so an
+// unsorted walk would hand the strings back in a different order on every
+// call, and the writer puts the replacements back by index.
+
+// jsonTextField is one model-visible string inside a decoded response.
+//
+// The map and the key are what let the replacement be written back: the
+// collector hands out where each string lives, and the writer puts the
+// rendering into the same place.
+type jsonTextField struct {
+	// holder is the map the string lives in.
+	holder map[string]any
+	// key is the name the string is stored under.
+	key string
+	// value is the string as it was found.
+	value string
+}
+
+// jsonTextKeys are the field names that carry the model-visible text.
+//
+// They are the text carriers of the three wire formats the gateway serves:
+// the OpenAI Chat Completions delta and message content, the Anthropic
+// content block text, and the Responses output text.
+var jsonTextKeys = []string{"content", "text", "output_text", "delta"}
+
+// jsonTextContainers are the field names whose value holds more text fields.
+//
+// The list is deliberately explicit rather than "every key": a provider's
+// extra fields must survive untouched, and only the text the client reads may
+// be rewritten.
+var jsonTextContainers = []string{
+	"choices", "content", "parts", "output", "messages", "message",
+	"content_block", "response", "delta", "input", "data",
+}
+
+// collectJSONText collects the model-visible strings of a decoded response.
+//
+// The fields are located by their wire names, so a provider's extra fields
+// survive untouched and only the text the client reads is rewritten.
+//
+// The collection is in DOCUMENT order, and the map's members are visited in
+// sorted key order: Go randomizes map iteration, so an unsorted walk would
+// hand the strings back in a different order on every call — and the writer
+// puts the replacements back by index.
+func collectJSONText(doc any) []jsonTextField {
+	var out []jsonTextField
+	collectJSONTextInto(doc, &out)
+	return out
+}
+
+func collectJSONTextInto(v any, out *[]jsonTextField) {
+	switch t := v.(type) {
+	case map[string]any:
+		// The text-bearing fields of the three wire formats.
+		for _, key := range jsonTextKeys {
+			s, ok := t[key].(string)
+			if !ok || s == "" {
+				continue
+			}
+			*out = append(*out, jsonTextField{holder: t, key: key, value: s})
+		}
+		// The containers are walked in sorted key order, so the collection is
+		// stable across calls.
+		//
+		// A key that was already taken as a string is not walked again: the
+		// "content" field carries either a string or a list of blocks, and
+		// walking it twice would collect the same text twice.
+		keys := make([]string, 0, len(jsonTextContainers))
+		for _, key := range jsonTextContainers {
+			if _, ok := t[key]; !ok {
+				continue
+			}
+			if _, isString := t[key].(string); isString {
+				continue
+			}
+			keys = append(keys, key)
+		}
+		sort.Strings(keys)
+		for _, key := range keys {
+			collectJSONTextInto(t[key], out)
+		}
+	case []any:
+		for _, item := range t {
+			collectJSONTextInto(item, out)
+		}
+	}
+}
+
+// setJSONText writes the replacement strings back into a decoded response.
+//
+// The strings are written in the order collectJSONText returned them, which is
+// the document order the collector walked.
+func setJSONText(fields []jsonTextField, values []string) {
+	for i, f := range fields {
+		if i >= len(values) {
+			return
+		}
+		if f.holder != nil {
+			f.holder[f.key] = values[i]
+		}
+	}
+}
