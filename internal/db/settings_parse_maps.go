@@ -260,11 +260,12 @@ func applyTransliteration(s *SettingsData, raw map[string]any) {
 	adapter.TargetModels = stringList(vm["targetModels"])
 	adapter.TargetCombos = stringList(vm["targetCombos"])
 	adapter.Glossary = stringMap(vm["glossary"])
-	// A pool with no models cannot do anything, so the block is dropped: the
-	// feature stays off rather than sitting enabled with nothing to call.
-	if len(adapter.Models) == 0 {
-		return
-	}
+	// The block is kept even with no pool. The operator configures the
+	// adapter before turning it on, and dropping the block here made the
+	// targets they had just picked disappear the moment they saved.
+	//
+	// An adapter with no pool cannot render anything, so it stays dormant on
+	// its own: translitConfigFor refuses it when the pool is empty.
 	s.Transliteration = adapter
 }
 

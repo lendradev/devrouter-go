@@ -86,7 +86,7 @@
 
   <div class="flex flex-col gap-4" class:opacity-50={!transliteration.enabled}>
     <!-- Who renders -->
-    <Card padding="sm" class={!transliteration.enabled ? 'opacity-50' : ''}>
+    <Card padding="sm" class={!transliteration.enabled ? 'opacity-60' : ''}>
       <div class="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div class="flex min-w-0 flex-1 items-start gap-3">
           <div class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-500/10">
@@ -117,7 +117,6 @@
             variant="ghost"
             size="sm"
             onclick={() => onOpenModelPicker('translit')}
-            disabled={!transliteration.enabled}
             title="Add transliteration model"
           >
             Add Model
@@ -133,7 +132,7 @@
     </Card>
 
     <!-- What gets rendered -->
-    <Card padding="sm" class={!transliteration.enabled ? 'opacity-50' : ''}>
+    <Card padding="sm" class={!transliteration.enabled ? 'opacity-60' : ''}>
       <div class="flex min-w-0 flex-col gap-2">
         <div class="flex min-w-0 flex-1 items-start gap-3">
           <div class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-500/10">
@@ -151,7 +150,6 @@
           <Button
             size="sm"
             onclick={() => onOpenModelPicker('translitTarget')}
-            disabled={!transliteration.enabled}
             title="Add a model or combo whose answers may be rendered"
           >
             Add Target
@@ -200,7 +198,7 @@
     </Card>
 
     <!-- Convention and instruction -->
-    <Card padding="sm" class={!transliteration.enabled ? 'opacity-50' : ''}>
+    <Card padding="sm" class={!transliteration.enabled ? 'opacity-60' : ''}>
       <div class="flex flex-col gap-4">
         <div class="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div class="flex min-w-0 flex-1 items-start gap-3">
@@ -247,7 +245,7 @@
     </Card>
 
     <!-- Glossary -->
-    <Card padding="sm" class={!transliteration.enabled ? 'opacity-50' : ''}>
+    <Card padding="sm" class={!transliteration.enabled ? 'opacity-60' : ''}>
       <div class="flex min-w-0 flex-col gap-3">
         <div class="flex min-w-0 flex-1 items-start gap-3">
           <div class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-500/10">
