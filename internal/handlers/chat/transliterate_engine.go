@@ -192,6 +192,16 @@ func (h *ChatHandler) translitSegments(ctx context.Context, cfg *translitConfig,
 		if covered[i] {
 			continue
 		}
+		// A segment that is mostly Latin with a stray foreign character in it
+		// does not need a model. The mechanical pass renders the stray
+		// characters and leaves the rest byte for byte, which is exactly
+		// what the segment needs - and a model handed such a segment would
+		// sometimes rewrite the Latin part around it, splicing the draft's
+		// syllables into a sentence that was already fine.
+		if translit.NonLatinRatio(s.Text) < translit.MechanicalRatioThreshold {
+			rendered[i] = translit.RenderMechanical(s.Text)
+			continue
+		}
 		key := translit.CacheKey(s.Text, convention, model, instruction)
 		entry, ok := cache.Get(key)
 		if ok {

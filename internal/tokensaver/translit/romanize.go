@@ -135,14 +135,12 @@ func Romanize(text string) string {
 			if v := longVowel(lastRendered); v != "" {
 				b.WriteString(v)
 				lastRendered += v
-				lastWasSpace = false
 			}
 			continue
 		}
 		out, ok := romanizeRune(r)
 		if !ok {
 			b.WriteRune(r)
-			lastWasSpace = false
 			continue
 		}
 		// The small tsu is written before the consonant it doubles, so the
@@ -427,4 +425,49 @@ func longVowel(syllable string) string {
 	}
 	// A syllable that ends in a consonant does not lengthen.
 	return ""
+}
+
+// romanizeJoined renders a text whose script does not space its words, with
+// the syllables joined together.
+//
+// Romanize separates every syllable, which is what the model needs as a
+// draft: it can see where the syllables are and put the words back together.
+// Without a model there is nobody to do that, and a stray syllable with a
+// space on either side reads as a typo. So the joined rendering is what the
+// mechanical path uses.
+func romanizeJoined(text string) string {
+	if text == "" {
+		return text
+	}
+	var b strings.Builder
+	b.Grow(len(text) + len(text)/4)
+	lastRendered := ""
+	pendingSmallTsu := false
+	for _, r := range text {
+		if r == '\u30fc' || r == '\uff70' {
+			if v := longVowel(lastRendered); v != "" {
+				b.WriteString(v)
+				lastRendered += v
+			}
+			continue
+		}
+		out, ok := romanizeRune(r)
+		if !ok {
+			b.WriteRune(r)
+			continue
+		}
+		if pendingSmallTsu {
+			if out != "" {
+				b.WriteString(firstConsonant(out))
+			}
+			pendingSmallTsu = false
+		}
+		if r == '\u3063' || r == '\u30c3' {
+			pendingSmallTsu = true
+			continue
+		}
+		b.WriteString(out)
+		lastRendered = out
+	}
+	return b.String()
 }

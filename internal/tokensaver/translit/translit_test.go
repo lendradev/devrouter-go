@@ -362,3 +362,36 @@ func TestDegenerateOutput(t *testing.T) {
 		}
 	}
 }
+
+// A stray foreign character inside an otherwise Latin sentence is mostly
+// Latin, and that is what separates it from a sentence written in another
+// language.
+func TestNonLatinRatio(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		in   string
+		want float64
+	}{
+		{"an Indonesian sentence with one stray character", "pintu masuk bagi model AI器", 1.0 / 27.0},
+		{"a fully Chinese sentence", "你好世界", 1},
+		{"an English sentence", "the gateway routes every request", 0},
+		{"empty", "", 0},
+	} {
+		got := NonLatinRatio(tc.in)
+		if diff := got - tc.want; diff > 0.01 || diff < -0.01 {
+			t.Errorf("%s: NonLatinRatio(%q) = %v, want %v", tc.name, tc.in, got, tc.want)
+		}
+	}
+}
+
+// A sentence with a stray character is rendered mechanically, so the Latin
+// part around it survives untouched.
+func TestRomanizeKeepsTheLatinPartOfAMixedSentence(t *testing.T) {
+	got := Romanize("pintu 器 masuk")
+	if strings.Contains(got, "器") {
+		t.Errorf("the stray character must be rendered, got %q", got)
+	}
+	if !strings.HasPrefix(got, "pintu ") || !strings.Contains(got, "masuk") {
+		t.Errorf("the Latin words must survive, got %q", got)
+	}
+}
