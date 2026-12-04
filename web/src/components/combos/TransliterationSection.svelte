@@ -16,6 +16,7 @@
   for on every response.
 -->
 <script lang="ts">
+  import { X } from 'lucide-svelte'
   import Button from '../../lib/ui/Button.svelte'
   import Card from '../../lib/ui/Card.svelte'
   import Toggle from '../../lib/ui/Toggle.svelte'
@@ -25,7 +26,7 @@
   interface Props {
     transliteration: TransliterationState
     onSave: (next: TransliterationState) => void
-    onOpenModelPicker: (target: 'translit') => void
+    onOpenModelPicker: (target: 'translit' | 'translitTarget') => void
   }
   let { transliteration, onSave, onOpenModelPicker }: Props = $props()
 
@@ -144,18 +145,49 @@
               <span class="text-[10px] text-text-muted">— whose answers may be rendered</span>
             </div>
             <p class="mt-0.5 text-xs text-text-muted">
-              A model or combo that is not listed is served byte for byte. The list is
-              edited on the combo and model pages.
+              A model or combo that is not listed is served byte for byte.
             </p>
           </div>
+          <Button
+            size="sm"
+            onclick={() => onOpenModelPicker('translitTarget')}
+            disabled={!transliteration.enabled}
+            title="Add a model or combo whose answers may be rendered"
+          >
+            Add Target
+          </Button>
         </div>
         {#if hasTargets}
           <div class="flex flex-wrap gap-1.5 pl-11">
-            {#each [...transliteration.targetModels, ...transliteration.targetCombos] as target (target)}
+            {#each transliteration.targetModels as target (target)}
               <span
-                class="rounded-md bg-brand-500/10 px-2 py-0.5 font-mono text-[11px] text-brand-500"
+                class="inline-flex items-center gap-1 rounded-md bg-brand-500/10 px-2 py-0.5 font-mono text-[11px] text-brand-500"
               >
                 {target}
+                <button
+                  type="button"
+                  onclick={() => patch({ targetModels: transliteration.targetModels.filter((m) => m !== target) })}
+                  class="rounded p-0.5 text-brand-500/70 hover:bg-brand-500/10 hover:text-brand-500 cursor-pointer"
+                  title="Remove"
+                >
+                  <X class="w-3 h-3" />
+                </button>
+              </span>
+            {/each}
+            {#each transliteration.targetCombos as target (target)}
+              <span
+                class="inline-flex items-center gap-1 rounded-md bg-success/10 px-2 py-0.5 font-mono text-[11px] text-success-text"
+              >
+                {target}
+                <span class="text-[9px] uppercase tracking-wide opacity-70">combo</span>
+                <button
+                  type="button"
+                  onclick={() => patch({ targetCombos: transliteration.targetCombos.filter((m) => m !== target) })}
+                  class="rounded p-0.5 text-success-text/70 hover:bg-success/10 hover:text-success-text cursor-pointer"
+                  title="Remove"
+                >
+                  <X class="w-3 h-3" />
+                </button>
               </span>
             {/each}
           </div>

@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"strings"
 
+	"9router/proxy/internal/log"
 	"9router/proxy/internal/tokensaver/translit"
 )
 
@@ -110,6 +111,19 @@ func (h *ChatHandler) transliterate(ctx context.Context, cfg *translitConfig, te
 	out.CacheHits = hits
 	if len(reps) > 0 {
 		out.Changed = true
+	}
+	// One line per response that was touched. An operator who enabled the
+	// adapter wants to see it working, and without this there is no way to
+	// tell "the adapter did nothing" from "the adapter is not running".
+	if out.Changed {
+		log.Info("translit", "response transliterated",
+			"scripts", out.Scripts,
+			"segments", len(segs),
+			"replaced", len(out.Replacements),
+			"model_calls", out.ModelCalls,
+			"cache_hits", out.CacheHits,
+			"glossary", glossaryChanged,
+			"pool", strings.Join(cfg.Models, ","))
 	}
 	return out
 }

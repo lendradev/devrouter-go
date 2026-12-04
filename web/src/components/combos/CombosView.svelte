@@ -85,7 +85,7 @@
 
   // Model Picker Modal state
   let showModelPicker = $state(false)
-  let modelPickerTarget = $state<'combo' | 'vision' | 'audio' | 'judge' | 'router' | 'translit'>('combo')
+  let modelPickerTarget = $state<'combo' | 'vision' | 'audio' | 'judge' | 'router' | 'translit' | 'translitTarget'>('combo')
   let policyCombo = $state<Combo | null>(null)
 
   // Confirm Delete Modal state (upstream confirmState parity). Carries the ids
@@ -495,7 +495,7 @@ async function handleSetContextWindow(combo: Combo, contextWindow: number) {
     }
   }
 
-  function openModelPicker(target: 'combo' | 'vision' | 'audio' | 'judge' | 'router' | 'translit') {
+  function openModelPicker(target: 'combo' | 'vision' | 'audio' | 'judge' | 'router' | 'translit' | 'translitTarget') {
     modelPickerTarget = target
     showModelPicker = true
   }
@@ -505,6 +505,9 @@ async function handleSetContextWindow(combo: Combo, contextWindow: number) {
     if (modelPickerTarget === 'vision') return capacityAdapter.vision.models
     if (modelPickerTarget === 'audio') return capacityAdapter.audioInput.models
     if (modelPickerTarget === 'translit') return transliteration.models
+    if (modelPickerTarget === 'translitTarget') {
+      return [...transliteration.targetModels, ...transliteration.targetCombos]
+    }
     if (modelPickerTarget === 'judge') {
       const judge = editingCombo?.name ? comboStrategies[editingCombo.name]?.judgeModel : undefined
       return judge ? [judge] : []
@@ -534,6 +537,22 @@ async function handleSetContextWindow(combo: Combo, contextWindow: number) {
       if (!cur.includes(val)) {
         saveTransliteration({ ...transliteration, models: [...cur, val] })
       }
+    } else if (modelPickerTarget === 'translitTarget') {
+      // A model id and a combo name can look alike, so the picker tells them
+      // apart by which list it came from: a combo is offered by name, and a
+      // model by its provider-prefixed id.
+      const isCombo = combos.some((c) => c.name === val)
+      if (isCombo) {
+        saveTransliteration({
+          ...transliteration,
+          targetCombos: transliteration.targetCombos.filter((m) => m !== val),
+        })
+      } else {
+        saveTransliteration({
+          ...transliteration,
+          targetModels: transliteration.targetModels.filter((m) => m !== val),
+        })
+      }
     } else if (modelPickerTarget === 'judge' && editingCombo) {
       handleSetJudge(editingCombo.name, val)
       showModelPicker = false
@@ -555,6 +574,18 @@ async function handleSetContextWindow(combo: Combo, contextWindow: number) {
     } else if (modelPickerTarget === 'translit') {
       const cur = transliteration.models
       saveTransliteration({ ...transliteration, models: cur.filter((m) => m !== val) })
+    } else if (modelPickerTarget === 'translitTarget') {
+      // A model id and a combo name can look alike, so the picker tells them
+      // apart by which list it came from: a combo is offered by name, and a
+      // model by its provider-prefixed id.
+      const isCombo = combos.some((c) => c.name === val)
+      if (isCombo) {
+        if (!transliteration.targetCombos.includes(val)) {
+          saveTransliteration({ ...transliteration, targetCombos: [...transliteration.targetCombos, val] })
+        }
+      } else if (!transliteration.targetModels.includes(val)) {
+        saveTransliteration({ ...transliteration, targetModels: [...transliteration.targetModels, val] })
+      }
     } else if (modelPickerTarget === 'judge' && editingCombo) {
       clearJudge(editingCombo.name)
       showModelPicker = false

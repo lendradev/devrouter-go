@@ -408,6 +408,9 @@ export function resolveFilteredCombos(
   searchQuery: string,
   target: string
 ): Combo[] {
+  // The transliteration pool names the models that DO the rendering, so the
+  // combo list is empty there. The target list names what may be rendered,
+  // and that includes combos.
   if (target === 'vision' || target === 'audio' || target === 'translit') {
     return []
   }
