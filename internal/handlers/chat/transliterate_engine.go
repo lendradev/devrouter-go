@@ -236,6 +236,13 @@ func (h *ChatHandler) translitSegments(ctx context.Context, cfg *translitConfig,
 				stillMissing = append(stillMissing, idx)
 				continue
 			}
+			// A rendering that fell into a repetition loop is no better than
+			// one that kept the original script: the client gets garbage
+			// either way, so the segment is retried instead of cached.
+			if translit.DegenerateOutput(answer) {
+				stillMissing = append(stillMissing, idx)
+				continue
+			}
 			rendered[idx] = answer
 			cacheKey := translit.CacheKey(segs[idx].Text, convention, model, instruction)
 			cache.Put(cacheKey, &translit.CacheEntry{Rendering: answer, Model: model})

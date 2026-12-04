@@ -340,3 +340,25 @@ func TestRomanizeHandlesTheAwkwardRunes(t *testing.T) {
 		}
 	}
 }
+
+// A model asked to rewrite a short string sometimes falls into a repetition
+// loop. The text is Latin script and carries no original characters, so only
+// an explicit check catches it.
+func TestDegenerateOutput(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		in   string
+		want bool
+	}{
+		{"a repetition loop", "yangmanaged akses ke IFEIFEIFEIFEIFEIFEIFEIFEIFEIFEIFEIFE", true},
+		{"the same word over and over", "bisa bisa bisa bisa bisa bisa bisa bisa", true},
+		{"a two-word phrase over and over", "kontrol akses kontrol akses kontrol akses", true},
+		{"ordinary prose", "Gateway AI adalah lapisan penghubung yang mengatur akses ke berbagai model AI", false},
+		{"ordinary prose with a repeated word", "the model model answers the model in the model way", false},
+		{"empty", "", true},
+	} {
+		if got := DegenerateOutput(tc.in); got != tc.want {
+			t.Errorf("%s: DegenerateOutput(%q) = %v, want %v", tc.name, tc.in, got, tc.want)
+		}
+	}
+}

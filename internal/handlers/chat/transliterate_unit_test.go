@@ -46,11 +46,24 @@ func TestTranslitSplitAnswer(t *testing.T) {
 // TestTranslitSplitAnswerRejectsUnexpectedShape proves an answer the gateway
 // cannot split is not used: a model that ignored the numbering must not be
 // able to shift a rendering onto the wrong segment.
+//
+// An answer with no marker at all yields nothing, so no segment is matched
+// to it. An answer that carries SOME markers yields those blocks: the ones
+// it did answer are rendered and the rest are retried.
 func TestTranslitSplitAnswerRejectsUnexpectedShape(t *testing.T) {
 	answer := "just one blob"
 	parts := translitSplitAnswer(answer, 2)
-	if len(parts) != 1 {
-		t.Fatalf("got %d parts, want 1: %#v", len(parts), parts)
+	if len(parts) != 0 {
+		t.Fatalf("got %d parts, want 0: %#v", len(parts), parts)
+	}
+	// The first marker is there and the second is not: the first block is
+	// usable and the second is simply missing.
+	partial := translitSplitAnswer("--- 1 ---\nfirst\n--- 2 ---\nsecond", 3)
+	if len(partial) != 2 {
+		t.Fatalf("got %d parts, want 2: %#v", len(partial), partial)
+	}
+	if partial[0] != "first" || partial[1] != "second" {
+		t.Fatalf("parts = %#v", partial)
 	}
 }
 

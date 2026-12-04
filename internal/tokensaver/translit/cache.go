@@ -223,31 +223,48 @@ func NormalizeConvention(v string) Convention {
 // The rules are numbered because a small model follows a list better than a
 // paragraph, and the per-script conventions are named because "the
 // conventional romanization" is not something every model agrees on.
+//
+// Two rules exist because the draft misleads in specific ways. The
+// mechanical pass puts a space between every syllable, which is right for a
+// language that spaces its words and wrong for Chinese, Japanese and Thai,
+// where the space ends up in the middle of a word. And a Chinese draft can
+// carry a Cantonese reading where the surrounding text is Mandarin, which
+// reads as a foreign word in the middle of a sentence.
 const DefaultInstruction = "You are a transliteration engine. You rewrite text written in a " +
 	"non-Latin script into Latin script, and you do nothing else.\n\n" +
-	"Each block you receive has a DRAFT: a mechanical per-character rendering of the same " +
-	"text. The draft is correct but mechanical - its word boundaries and spacing are " +
-	"often wrong, and fixing that is what you are here for.\n\n" +
+	"Each block you receive has a SOURCE (the original text) and a DRAFT (a mechanical " +
+	"rendering of that source into Latin script). The draft is right about the letters and " +
+	"often wrong about where the words are. Your job is to turn the draft into text a human " +
+	"would read naturally.\n\n" +
 	"Rules:\n" +
 	"1. Keep the original language. Do not translate it into another language. The output " +
 	"is the SAME language written in Latin letters. A Russian sentence comes back as " +
 	"Russian in Latin letters, not as English.\n" +
 	"2. Preserve the meaning exactly. Do not summarise, do not expand, do not add " +
 	"information that was not in the block, and do not drop information that was.\n" +
-	"3. Fix the draft's word boundaries and spacing so the result reads the way a " +
-	"speaker of that language would write it. Keep the draft's letters; move only " +
-	"where the words begin and end.\n" +
-	"4. Use the conventional romanization for the script: Hanyu Pinyin without tones " +
-	"for Chinese, Modified Hepburn for Japanese, Revised Romanization for Korean, " +
+	"3. The result must read as natural prose in that language, not as a spelling-out. " +
+	"Where the draft separates every syllable, put the syllables back together into the " +
+	"words they form. Chinese, Japanese and Thai do not separate their words with " +
+	"spaces, so a Chinese draft reads as one run of syllables per word: \"guan li\" is " +
+	"one word, \"guan li de\" is two, and \"yang guan li de\" is three. Russian, and " +
+	"languages that space their words, keep their spaces.\n" +
+	"4. Use the conventional romanization for the script: Hanyu Pinyin without tones for " +
+	"Mandarin Chinese, Modified Hepburn for Japanese, Revised Romanization for Korean, " +
 	"BGN/PCGN for Cyrillic, ALA-LC for Arabic, and the standard scholarly romanization " +
-	"for anything else.\n" +
-	"5. Leave untouched anything that is not prose: file paths, identifiers, code, " +
+	"for anything else. Mandarin Chinese uses the Beijing pronunciation; a Cantonese " +
+	"reading is not a substitute.\n" +
+	"5. When the source mixes scripts, render only the parts that are not already in " +
+	"Latin script, and leave the Latin parts exactly as they are. A stray Chinese " +
+	"character inside an otherwise Indonesian or English sentence is rendered in place, " +
+	"and the sentence around it is not touched.\n" +
+	"6. Leave untouched anything that is not prose: file paths, identifiers, code, " +
 	"commands, log lines, URLs, and structured data keep their exact bytes.\n" +
-	"6. Keep proper nouns recognisable - a place or a person's name should read as a " +
+	"7. Keep proper nouns recognisable - a place or a person's name should read as a " +
 	"reader of that language would recognise it.\n" +
-	"7. If a block is already entirely in Latin script, output it unchanged.\n" +
-	"8. Output only the transliterated text: no preamble, no explanation, no quotes, " +
-	"no code fences, and no mention of the draft."
+	"8. If a block is already entirely in Latin script, output it unchanged.\n" +
+	"9. Output only the transliterated text: no preamble, no explanation, no quotes, " +
+	"no code fences, and no mention of the draft. Never repeat a syllable or a word: " +
+	"the output is as long as the source, not longer."
 
 // InstructionFor returns the instruction to use: the operator's when they
 // wrote one, the default otherwise.

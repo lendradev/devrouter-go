@@ -54,13 +54,17 @@ func (h *ChatHandler) translitCallModel(ctx context.Context, cfg *translitConfig
 	}
 	parts := translitSplitAnswer(answer, len(segments))
 	if len(parts) != len(segments) {
-		// A model that answered in an unexpected shape cannot be trusted to
-		// have rendered every segment, so nothing from it is used.
+		// The model answered some blocks and not others. The blocks it did
+		// answer are usable, so they are kept and only the missing ones are
+		// retried: throwing the whole answer away would send a segment that
+		// WAS rendered back to the caller in its original script.
 		log.Warn("translit", "answer shape unexpected", "model", model, "blocks", len(parts), "want", len(segments))
-		return nil, false
 	}
 	out := make(map[int]string, len(segments))
 	for i, idx := range order {
+		if i >= len(parts) {
+			continue
+		}
 		out[idx] = parts[i]
 	}
 	return out, true
@@ -71,6 +75,12 @@ func (h *ChatHandler) translitCallModel(ctx context.Context, cfg *translitConfig
 // The model is asked to repeat the numbered markers, and the split looks for
 // them. A model that ignored the numbering and answered with one blob cannot
 // be split reliably, so the answer is treated as a single block.
+//
+// A partial answer is split as far as it goes: a model that answered blocks
+// one and two but dropped the marker for block three leaves the first two
+// usable. Throwing the whole answer away because one marker is missing
+// would send a segment that WAS rendered back to the caller in its original
+// script.
 func translitSplitAnswer(answer string, want int) []string {
 	if want <= 1 {
 		return []string{strings.TrimSpace(answer)}
@@ -89,7 +99,10 @@ func translitSplitAnswer(answer string, want int) []string {
 				idx = strings.Index(rest, marker)
 			}
 			if idx < 0 {
-				return []string{strings.TrimSpace(answer)}
+				// The marker is gone. Whatever was collected so far stands,
+				// and the blocks that were never marked are simply absent:
+				// the caller retries them.
+				return parts
 			}
 		}
 		start := idx + len(marker)
@@ -106,9 +119,12 @@ func translitSplitAnswer(answer string, want int) []string {
 				rel = strings.Index(rest[start:], fmt.Sprintf("\n%d)", i+1))
 			}
 			if rel < 0 {
-				return []string{strings.TrimSpace(answer)}
+				// The next marker is gone, so this block runs to the end of
+				// the answer. Whatever was collected stands.
+				end = len(rest)
+			} else {
+				end = start + rel
 			}
-			end = start + rel
 		} else {
 			end = len(rest)
 		}
