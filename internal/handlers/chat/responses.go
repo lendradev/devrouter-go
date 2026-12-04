@@ -112,6 +112,12 @@ func (h *ChatHandler) HandleResponses(w http.ResponseWriter, r *http.Request) {
 	if !h.enforceModelAccess(w, r, modelName) {
 		return
 	}
+	// A prompt repeated five times in a row is answered by the gateway
+	// instead of being forwarded. The check runs after the access gate and
+	// with the request memo in place, so the settings row is read once.
+	if h.CheckPromptLoopResponses(w, r.Context(), body, reqBody.Model, reqBody.Stream) {
+		return
+	}
 	modelInfo, err := h.resolveModelForRequest(r.Context(), prefs, modelName)
 	if err != nil {
 		log.Error("chat", "resolve model failed", "error", err, "model", reqBody.Model)

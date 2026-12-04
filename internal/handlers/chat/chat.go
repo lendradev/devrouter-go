@@ -116,6 +116,17 @@ func (h *ChatHandler) HandleChatCompletions(w http.ResponseWriter, r *http.Reque
 	// keepalive traffic never reaches a provider, so it is not an access
 	// request — and before resolveModel, so a denied model never reaches
 	// connection selection.
+	// A prompt repeated five times in a row is a client that lost track of
+	// what it sent, and the fifth turn is answered by the gateway instead of
+	// being forwarded. A Claude Code client is told to run /compact, because
+	// that is the repair it knows.
+	//
+	// The check runs here, after the access gate and with the request memo in
+	// place: the guard reads the settings row, and the memo is what keeps
+	// that to one read per request.
+	if h.CheckPromptLoopOpenAI(w, r.Context(), body, reqBody.Model, reqBody.Stream) {
+		return
+	}
 	if !h.enforceModelAccess(w, r, modelName) {
 		return
 	}
@@ -436,6 +447,17 @@ func (h *ChatHandler) HandleMessages(w http.ResponseWriter, r *http.Request) {
 	// so the gate sees them.
 	r = r.WithContext(withRequestMemos(r.Context()))
 	if !h.enforceModelAccess(w, r, modelName) {
+		return
+	}
+	// A prompt repeated five times in a row is a client that lost track of
+	// what it sent, and the fifth turn is answered by the gateway instead of
+	// being forwarded. A Claude Code client is told to run /compact, because
+	// that is the repair it knows.
+	//
+	// The check runs after the access gate and with the request memo in
+	// place: the guard reads the settings row, and the memo is what keeps
+	// that to one read per request.
+	if h.CheckPromptLoopClaude(w, r.Context(), body, reqBody.Model, reqBody.Stream) {
 		return
 	}
 

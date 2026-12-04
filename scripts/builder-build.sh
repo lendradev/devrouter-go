@@ -87,7 +87,7 @@ ssh -o BatchMode=yes "$REMOTE" "docker run --rm \
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=256m,mode=1777 \
   -e HOME=/work/out -e GOCACHE=/work/out/gocache -e GOTMPDIR=/work/out/gotmp \
   -e GOMODCACHE=/gomodcache \
-  -v $REMOTE_MODCACHE:/gomodcache:rw \
+  -v $REMOTE_MODCACHE:/gomodcache:rw,z \
   -e GOFLAGS=-mod=mod -e GOPROXY=https://proxy.golang.org,direct \
   -e GOMAXPROCS=2 \
   -v $REMOTE_WORK/src:/work/src:rw \

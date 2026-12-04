@@ -38,6 +38,7 @@ func parseSettings(rawData string) (*SettingsData, bool) {
 	applyComboMemberAttemptCap(s, raw)
 	applyTotalRequestTimeout(s, raw)
 	applyPerModelRateLimit(s, raw)
+	applyPromptLoopGuard(s, raw)
 	applyCodexPlanOrder(s, raw)
 	return s, true
 }
@@ -81,6 +82,15 @@ func applyPerModelRateLimit(s *SettingsData, raw map[string]any) {
 		}
 	}
 	s.PerModelRateLimit = cfg
+}
+
+// applyPromptLoopGuard reads the repeated-prompt guard switch. An absent key
+// leaves the guard off, so a gateway that never heard of it behaves exactly as
+// it did before.
+func applyPromptLoopGuard(s *SettingsData, raw map[string]any) {
+	if v, ok := raw["promptLoopGuardEnabled"].(bool); ok {
+		s.PromptLoopGuardEnabled = v
+	}
 }
 
 // applyTotalRequestTimeout reads the end-to-end request bound. A negative value

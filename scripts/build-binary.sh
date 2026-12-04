@@ -30,7 +30,7 @@ docker run --rm --name "sbx-devrouter-bin-$$" --user "$(id -u):$(id -g)" \
   -e HOME=/tmp -e GOCACHE=/tmp/gc -e GOMODCACHE=/gomodcache \
   -e GOFLAGS=-mod=mod -e GOPROXY=https://proxy.golang.org,direct \
   -e GOMAXPROCS="$CPUS" \
-  -v "$MODCACHE:/gomodcache" \
+  -v "$MODCACHE:/gomodcache:z" \
   -v "$PROJECT_DIR:/work/src:ro" \
   -v "$(dirname "$OUT"):/work/out:rw" \
   -w /work/src "$IMAGE" \

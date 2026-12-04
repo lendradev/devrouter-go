@@ -269,7 +269,13 @@ type SettingsData struct {
 	// model cannot drain a shared endpoint's quota. Nil means "not configured",
 	// which the resolver reads as the built-in default.
 	PerModelRateLimit   *PerModelRateLimitSettings `json:"perModelRateLimit,omitempty"`
-	EnableObservability bool                       `json:"enableObservability"`
+	// PromptLoopGuardEnabled arms the repeated-prompt guard: the gateway
+	// answers a turn whose history ends in five identical prompts instead of
+	// forwarding it. Off by default, because a false positive stops a turn
+	// that would have worked and only the operator can judge that risk for
+	// their own traffic.
+	PromptLoopGuardEnabled bool                       `json:"promptLoopGuardEnabled,omitempty"`
+	EnableObservability    bool                       `json:"enableObservability"`
 	ObservabilityMode   string                     `json:"observabilityMode,omitempty"`
 	RetentionDays       int                        `json:"retentionDays,omitempty"`
 	MaxRequestRecords   int                        `json:"maxRequestRecords,omitempty"`

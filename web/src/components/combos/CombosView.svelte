@@ -545,12 +545,12 @@ async function handleSetContextWindow(combo: Combo, contextWindow: number) {
       if (isCombo) {
         saveTransliteration({
           ...transliteration,
-          targetCombos: transliteration.targetCombos.filter((m) => m !== val),
+          targetCombos: [...transliteration.targetCombos, val],
         })
       } else {
         saveTransliteration({
           ...transliteration,
-          targetModels: transliteration.targetModels.filter((m) => m !== val),
+          targetModels: [...transliteration.targetModels, val],
         })
       }
     } else if (modelPickerTarget === 'judge' && editingCombo) {
@@ -580,11 +580,15 @@ async function handleSetContextWindow(combo: Combo, contextWindow: number) {
       // model by its provider-prefixed id.
       const isCombo = combos.some((c) => c.name === val)
       if (isCombo) {
-        if (!transliteration.targetCombos.includes(val)) {
-          saveTransliteration({ ...transliteration, targetCombos: [...transliteration.targetCombos, val] })
-        }
-      } else if (!transliteration.targetModels.includes(val)) {
-        saveTransliteration({ ...transliteration, targetModels: [...transliteration.targetModels, val] })
+        saveTransliteration({
+          ...transliteration,
+          targetCombos: transliteration.targetCombos.filter((m) => m !== val),
+        })
+      } else {
+        saveTransliteration({
+          ...transliteration,
+          targetModels: transliteration.targetModels.filter((m) => m !== val),
+        })
       }
     } else if (modelPickerTarget === 'judge' && editingCombo) {
       clearJudge(editingCombo.name)

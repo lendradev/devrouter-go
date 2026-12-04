@@ -53,7 +53,7 @@ docker run -d --rm --name "$NAME" --network "$NET" \
   --memory 2g --cpus "$CPUS" --pids-limit 512 \
   --tmpfs /work:rw,exec,nosuid,nodev,size=1g,mode=1777 \
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=2g,mode=1777 \
-  -v "$MODCACHE:/go/pkg/mod" \
+  -v "$MODCACHE:/go/pkg/mod:z" \
   -e HOME=/work -e GOCACHE=/work/.gocache -e GOMODCACHE=/go/pkg/mod -e GOFLAGS=-mod=mod \
   -e GOPROXY=https://proxy.golang.org,direct \
   -e GOMAXPROCS="$CPUS" \
