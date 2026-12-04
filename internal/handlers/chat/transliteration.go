@@ -262,16 +262,30 @@ func (h *ChatHandler) translitProviderFor(ctx context.Context, entry string) (st
 // The prompt asks for a rendering, not a translation. That distinction is the
 // whole point: a model that "helpfully" turned a Russian sentence into English
 // would destroy the content, which is a different feature.
+//
+// Every block carries its mechanical draft. The draft is what a naive
+// per-character romanization produces: the right letters, in the wrong places.
+// Without it the model has to romanize from scratch, and it does that worse
+// than the table does - a wrong word boundary is baked in before anybody can
+// correct it. With it the model only has to find where the words begin and
+// end, which is the part a language model is actually good at.
 func translitRequestBody(model, instruction string, segments []translit.Segment) map[string]any {
 	var numbered strings.Builder
 	for i, s := range segments {
-		numbered.WriteString(fmt.Sprintf("--- %d ---\n%s\n", i+1, s.Text))
+		numbered.WriteString(fmt.Sprintf(
+			"--- %d ---\nSOURCE:\n%s\nDRAFT:\n%s\n",
+			i+1, s.Text, translit.Romanize(s.Text)))
 	}
 	user := fmt.Sprintf(
-		"Transliterate each of the %d numbered blocks below into Latin script.\n\n%s\nRules:\n"+
+		"Below are %d numbered blocks. Each has a SOURCE (the original text) and a "+
+			"DRAFT (a mechanical rendering of that source into Latin script).\n\n"+
+			"Return the DRAFT of each block with its word boundaries and spacing corrected "+
+			"so it reads naturally. Keep the wording, the language, and the meaning of the "+
+			"source exactly.\n\n%s\nRules:\n"+
 			"- Output the same number of blocks, in the same order, each separated by a blank line.\n"+
-			"- Keep every block's meaning in its original language. Do not translate.\n"+
-			"- Output nothing else: no numbering, no commentary, no code fences.",
+			"- Output only the corrected rendering of each block: no numbering, no labels, "+
+			"no commentary, no code fences.\n"+
+			"- A block whose source is already in Latin script is returned unchanged.",
 		len(segments), numbered.String())
 	return map[string]any{
 		"model": model,

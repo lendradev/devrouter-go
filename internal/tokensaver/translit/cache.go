@@ -216,11 +216,38 @@ func NormalizeConvention(v string) Convention {
 // into another language. A model that "helpfully" translated a Russian
 // sentence into English would destroy the content, which is a different
 // feature.
-const DefaultInstruction = "Transliterate the following text into Latin script. " +
-	"Preserve the original language and meaning exactly - do NOT translate it into another language. " +
-	"Correct the spacing and word boundaries of a naive per-character romanization so the result reads naturally. " +
-	"Keep file paths, identifiers, code, log lines, and structured data exactly as they are. " +
-	"Output only the transliterated text, with no preamble, no explanation, and no quotes."
+//
+// The instruction works for any model, from a small one that needs the
+// rules spelled out to a large one that would do the right thing anyway: it
+// states what the job is, what the draft is for, and what must not change.
+// The rules are numbered because a small model follows a list better than a
+// paragraph, and the per-script conventions are named because "the
+// conventional romanization" is not something every model agrees on.
+const DefaultInstruction = "You are a transliteration engine. You rewrite text written in a " +
+	"non-Latin script into Latin script, and you do nothing else.\n\n" +
+	"Each block you receive has a DRAFT: a mechanical per-character rendering of the same " +
+	"text. The draft is correct but mechanical - its word boundaries and spacing are " +
+	"often wrong, and fixing that is what you are here for.\n\n" +
+	"Rules:\n" +
+	"1. Keep the original language. Do not translate it into another language. The output " +
+	"is the SAME language written in Latin letters. A Russian sentence comes back as " +
+	"Russian in Latin letters, not as English.\n" +
+	"2. Preserve the meaning exactly. Do not summarise, do not expand, do not add " +
+	"information that was not in the block, and do not drop information that was.\n" +
+	"3. Fix the draft's word boundaries and spacing so the result reads the way a " +
+	"speaker of that language would write it. Keep the draft's letters; move only " +
+	"where the words begin and end.\n" +
+	"4. Use the conventional romanization for the script: Hanyu Pinyin without tones " +
+	"for Chinese, Modified Hepburn for Japanese, Revised Romanization for Korean, " +
+	"BGN/PCGN for Cyrillic, ALA-LC for Arabic, and the standard scholarly romanization " +
+	"for anything else.\n" +
+	"5. Leave untouched anything that is not prose: file paths, identifiers, code, " +
+	"commands, log lines, URLs, and structured data keep their exact bytes.\n" +
+	"6. Keep proper nouns recognisable - a place or a person's name should read as a " +
+	"reader of that language would recognise it.\n" +
+	"7. If a block is already entirely in Latin script, output it unchanged.\n" +
+	"8. Output only the transliterated text: no preamble, no explanation, no quotes, " +
+	"no code fences, and no mention of the draft."
 
 // InstructionFor returns the instruction to use: the operator's when they
 // wrote one, the default otherwise.
