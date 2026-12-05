@@ -144,9 +144,9 @@ Thai, Georgian, Armenian) dan deteksi prose vs code vs identifier.
 
 ---
 
-## 6a. Empat kebocoran yang ditemukan lewat live test
+## 6a. Lima kebocoran yang ditemukan lewat live test
 
-Keempat bug ini tidak terlihat dari unit test. Semuanya ketemu waktu
+Kelima bug ini tidak terlihat dari unit test. Semuanya ketemu waktu
 adapter diuji terhadap gateway yang **berjalan**, dengan prompt yang
 memang memicu upstream keluar dari Latin script.
 
@@ -156,16 +156,55 @@ memang memicu upstream keluar dari Latin script.
 | 2 | Blok `thinking` / `reasoning_content` sampai ke client apa adanya | Field reasoning tidak ada di daftar text carrier, jadi tidak pernah dikumpulkan | Field reasoning dikumpulkan; thinking yang dirender kehilangan signature-nya (signature menutupi teks asli, jadi tidak berlaku lagi) |
 | 3 | Paragraf Mandarin diklasifikasi `identifier` lalu **di-skip utuh** | `looksLikeProse` menghitung field Mandarin sebagai bukan kata: `、` (U+3001) dan `。` (U+3002) itu kategori Unicode `Po`, jadi pola "run of letters" menolaknya. Rasio kata jatuh, dan satu token path-like (`TCP/UDP`) membuat paragraf itu identifier | Field yang membawa huruf dari script tak terbaca dihitung sebagai kata; gate-nya berubah dari "apakah ini prose" menjadi "apakah segmen ini boleh dirender" |
 | 4 | Jawaban dari **semantic cache** sampai ke client apa adanya | Lookup cache ada di awal handler, sebelum tap dipasang. Cache hit menulis body langsung ke client | Tap dipasang sebelum body cache ditulis |
+| 5 | Jawaban Mandarin di dalam ```text fence sampai ke client apa adanya | `Classify` menganggap setiap fence sebagai kode, dan kode tidak pernah disentuh | Fence yang menamai bahasa program tetap kode; fence yang menamai teks atau data jadi prose dan dirender |
 
 Bug #4 paling berbahaya: cache-nya persisten, jadi entry yang disimpan
 sebelum adapter dinyalakan terus melayani body yang tidak dirender. Dan
 cache miss (prompt unik) tidak bocor — jadi leak-nya intermiten dan
 mirip bug rendering.
 
+Bug #5 punya bentuk yang sama: model yang dijawab dalam bahasa Mandarin
+menaruh jawabannya di dalam fence, dan fence selalu berarti "kode" bagi
+klasifier.
+
 **Cara membedakannya:** kalau setiap segmen yang dirender benar tapi
 byte-nya tetap sampai ke client, yang salah bukan render-nya tapi
 jalur mana yang melayani respons. Cek log: `semantic cache hit` +
 durasi submilidetik = respons tidak pernah lewat renderer.
+
+### Fence: kode atau teks?
+
+Aturan yang dipakai sekarang:
+
+| Label fence | Dianggap | Contoh |
+|---|---|---|
+| Bahasa program | kode, tidak disentuh | `go`, `rust`, `python`, `js`, `ts`, `java`, `c#`, `cpp`, `sql` |
+| Format data | kode, tidak disentuh | `yaml`, `json`, `toml`, `csv`, `diff` — program membacanya, jadi nilainya bagian dari program |
+| Teks | teks, dirender | `text`, `plaintext`, `console`, `markdown`, `log` |
+| Tidak dikenal | teks, dirender | `foobar`, `mystery` — lebih aman merender blok yang tak terbaca daripada membekukan program |
+| Tanpa label | decided by isi | ada tanda kode = kode; tidak ada = rasio script asing |
+
+Daftar bahasa program diambil dari highlight.js, Linguist, dan Pygments,
+dengan alias yang benar-benar dipakai orang (`js`, `ts`, `py`, `rb`, `rs`,
+`sh`, `yml`, `golang`, `c++`, `cs`, `kt`, `ps1`). Bahasa yang sering muncul
+di survei (JavaScript, Python, TypeScript, Go, Java, C#, C, C++, Rust,
+Kotlin, Ruby, PHP, Shell) diletakkan pertama.
+
+**Query `sql` adalah kode, file `yaml` adalah data.** Alasannya konkret: query
+itu dijalankan, jadi string Mandarin di dalamnya bagian dari statement yang
+akan dieksekusi; file YAML dibaca, jadi nilainya konten yang dilihat user.
+
+Fence **tanpa label** diputuskan oleh isi, bukan rasio saja. Program
+membawa tanda kode (kurung kurawal, titik koma, keyword) dan jawaban tidak.
+Rasio saja tidak bisa membedakan keduanya: program yang string-nya semua
+Mandarin melewati ambang mana pun yang dilewati jawaban Mandarin. Yang
+diperiksa lebih dulu adalah tanda kodenya; rasio hanya dipakai kalau tidak
+ada tanda kode sama sekali.
+
+Trade-off yang diketahui: fence **tanpa label** tanpa tanda kode, dengan > 40%
+script asing, dianggap teks dan dirender. Kalau program asli seperti itu
+diubah, nilainya berbeda — tapi programnya tetap jalan, dan program tanpa
+tanda kode yang 40%-nya Mandarin adalah kode yang jarang ada.
 
 ---
 

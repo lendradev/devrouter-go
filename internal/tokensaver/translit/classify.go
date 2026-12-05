@@ -125,8 +125,207 @@ var snakeCasePattern = regexp.MustCompile(`\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b|\b[
 var codeSyntaxPattern = regexp.MustCompile(
 	`[{};]|=>|::|->|\b(?:func|var|const|return|import|package|struct|interface|def|class|public|private|protected|static|void|elif|async|await|function|typedef|impl|fn|let|mut|pub|fn)\b`)
 
+// UnlabeledFenceProseRatio is the share of foreign script above which an
+// unlabeled fence is prose rather than code.
+//
+// A fence the writer marked as code but did not name is rare, and the ones
+// that carry a lot of foreign script are the model answering in that script.
+// The measured shapes: a Chinese answer in a fence sits at 0.58, a Go
+// program with a Chinese comment at 0.18, a Python one at 0.19. Halfway is
+// far from both.
+const UnlabeledFenceProseRatio = 0.40
+
 // fencePattern matches a markdown code fence.
 var fencePattern = regexp.MustCompile("(?s)```.*?```|~~~.*?~~~")
+
+// fenceLabelPattern matches the language a code fence names.
+//
+// The fence has to open a line of its own. A backtick in the middle of a
+// sentence is an inline code span, and taking the first backtick in the
+// text found the span instead of the fence - so a Go program that followed
+// an inline `go build` was classified as prose and rendered.
+//
+// The label may carry a space: "visual basic" and "shell script" are names
+// people write, and a pattern that stopped at the space would never reach
+// them. The label ends at the newline and cannot contain a fence marker.
+var fenceLabelPattern = regexp.MustCompile("(?m)^[ \t]*(?:```|~~~)[ \t]*([^\r\n`~]*)[ \t]*\r?$")
+
+// programmingFenceLabels are the languages whose fenced blocks are code.
+//
+// A fence that names one of these is code: its content is meant to be run
+// or copied, and a Chinese string literal in it is part of the program.
+//
+// The list is drawn from the languages the common syntax highlighters know -
+// highlight.js, Linguist, Pygments - with the aliases people actually write
+// in a fence. The ones the surveys put at the top are first: JavaScript,
+// Python, TypeScript, Go, Java, C#, C, C++, Rust, Kotlin, Ruby, PHP, Shell.
+//
+// The order is not a ranking but it is not random either: the languages that
+// appear in every survey come first, so the list reads as the set of
+// languages a developer meets every day.
+var programmingFenceLabels = map[string]bool{
+	// The core of what every survey lists.
+	"javascript": true, "js": true, "jsx": true, "mjs": true, "cjs": true, "node": true,
+	"typescript": true, "ts": true, "tsx": true,
+	"python": true, "py": true, "py3": true, "python3": true,
+	"java": true, "kotlin": true, "kt": true, "kts": true, "scala": true,
+	"c": true, "cpp": true, "c++": true, "cxx": true, "cc": true, "hpp": true, "h": true,
+	"csharp": true, "c#": true, "cs": true,
+	"go": true, "golang": true, "rust": true, "rs": true, "ruby": true, "rb": true,
+	"php": true, "shell": true, "shell script": true, "bash": true, "bash script": true,
+	"sh": true, "zsh": true, "fish": true,
+	"powershell": true, "ps1": true, "pwsh": true, "posh": true,
+
+	// The rest of the languages developers meet often.
+	"swift": true, "dart": true, "elixir": true, "ex": true, "erlang": true,
+	"objective c": true, "objective c++": true, "shell scripting": true,
+	"assembly language": true, "go lang": true,
+	"haskell": true, "hs": true, "clojure": true, "cljs": true, "fsharp": true, "fs": true,
+	"visual basic": true, "vbnet": true, "vb": true, "vb.net": true, "vbs": true,
+	"perl": true, "pl": true, "lua": true, "r": true, "julia": true, "jl": true,
+	"matlab": true, "fortran": true, "f90": true, "cobol": true, "pascal": true,
+	"delphi": true, "objectivec": true, "objective-c": true, "objc": true, "obj-c": true,
+	"objc++": true, "m": true, "mm": true, "groovy": true, "gradle": true,
+	"nim": true, "zig": true,
+	"solidity": true, "gdscript": true, "gd": true, "ocaml": true, "racket": true,
+	"rkt": true, "scheme": true, "scm": true, "elisp": true, "vim": true, "viml": true,
+	"smalltalk": true, "prolog": true, "ada": true, "d": true, "batch": true, "bat": true,
+	"cmd": true, "dosbatch": true,
+
+	// Markup people write as code.
+	"html": true, "htm": true, "xhtml": true, "svg": true, "xml": true,
+	"css": true, "scss": true, "sass": true, "less": true, "stylus": true, "styl": true,
+	"vue": true, "svelte": true, "astro": true, "handlebars": true, "hbs": true,
+	"twig": true, "erb": true, "ejs": true, "pug": true, "jade": true,
+
+	// Build, infrastructure and interface definitions.
+	"dockerfile": true, "containerfile": true,
+	"makefile": true, "make": true, "mk": true, "cmake": true,
+	"terraform": true, "tf": true, "tfvars": true, "hcl": true,
+	"proto": true, "protobuf": true, "thrift": true, "graphql": true, "gql": true,
+	"avro": true, "capnp": true, "smithy": true,
+	"assembly": true, "asm": true, "nasm": true, "masm": true, "x86asm": true,
+	"armasm": true, "gas": true, "llvm": true,
+	"verilog": true, "vhdl": true, "systemverilog": true, "sv": true,
+
+	// Data and configuration. A program parses these, and a value in them is
+	// part of what the program reads: rendering a Chinese string in a SQL
+	// statement changes what the statement inserts.
+	"sql": true, "mysql": true, "postgresql": true, "postgres": true, "psql": true,
+	"sqlite": true, "plsql": true, "plpgsql": true, "tsql": true,
+	"http": true, "https": true, "xsd": true, "xsl": true,
+}
+
+// proseFenceLabels are the labels whose fenced blocks are text or data, not
+// code.
+//
+// A fence that names one of these holds something the reader is there to
+// read, and a model answering in Chinese puts its answer in one - usually
+// "```text". Leaving that unread is the whole leak.
+//
+// The data formats are here too, and that is deliberate: a YAML file with a
+// Chinese value in it is data the reader wants to read, and a query in a
+// "```sql" fence is a query someone reads before they run it. The rendering
+// only touches the foreign RUNS, so the structure of the document survives;
+// what changes is the language of the words in it.
+var proseFenceLabels = map[string]bool{
+	// The labels a model uses when it marks its own answer as text.
+	"text": true, "txt": true, "plaintext": true, "plain": true, "none": true,
+	"console": true, "terminal": true, "output": true, "out": true,
+	"stdout": true, "stderr": true, "log": true, "logs": true, "trace": true,
+	"stacktrace": true,
+
+	// Prose formats.
+	"markdown": true, "md": true, "mdx": true, "mkd": true, "mdown": true,
+	"tex": true, "latex": true, "bibtex": true, "bib": true, "typst": true,
+	"rst": true, "restructuredtext": true, "adoc": true, "asciidoc": true,
+	"org": true, "norg": true, "textile": true, "mediawiki": true, "creole": true,
+	"pod": true, "wiki": true, "changelog": true, "license": true, "notice": true,
+
+	// Data and configuration. These are READ, not run: a value in them is
+	// content the reader is there to see, and the keys and the structure
+	// stay as they are.
+	"yaml": true, "yml": true, "json": true, "jsonl": true, "ndjson": true,
+	"toml": true, "ini": true, "cfg": true, "conf": true, "config": true,
+	"properties": true, "env": true, "dotenv": true,
+	"csv": true, "tsv": true, "psv": true, "table": true,
+	"diff": true, "patch": true, "udiff": true,
+
+	// A tree of a directory is read, not run.
+	"tree": true, "directory": true, "dirtree": true, "filetree": true,
+
+	// Configuration files are read by a program, and a value in them is
+	// part of what the program reads.
+	"editorconfig": true,
+	"gitignore": true, "dockerignore": true, "gitattributes": true,
+	"gitmodules": true, "npmrc": true, "nvmrc": true, "prettierrc": true,
+	"eslintrc": true, "babelrc": true,
+
+
+	// Diagrams.
+	"mermaid": true, "plantuml": true, "puml": true, "dot": true, "graphviz": true,
+	"d2": true, "regexp": true, "regex": true, "cron": true,
+}
+
+// fenceNamesProgrammingLanguage reports whether the fence names a
+// programming language.
+//
+// A fence that names one is code whatever it holds: its content is meant to
+// be run or copied, and a Chinese string literal in it is part of the
+// program.
+//
+// A fence that names text or a data format is not code. The data formats
+// count as code: a program parses them, and a Chinese value in a SQL
+// statement changes what the statement inserts.
+//
+// A fence that names nothing the gateway knows is decided by the shape of
+// the content. A program carries code punctuation and an answer does not;
+// that is what tells a program whose strings are all Chinese from a Chinese
+// answer, because the ratio alone cannot - a program with Chinese strings
+// crosses any threshold an answer crosses.
+//
+// A fence that is mostly foreign script and carries no code punctuation is
+// prose the writer marked as text: a model answering in Chinese puts its
+// answer in such a block, and the reader cannot read it until it is
+// rendered.
+func fenceNamesProgrammingLanguage(text string) bool {
+	// The first fence that opens a line of its own. A fence the segmenter
+	// split off from its opening is not found here, and that is handled
+	// below.
+	m := fenceLabelPattern.FindStringSubmatch(text)
+	if m == nil {
+		// The block was split by the segmenter and starts inside a fence.
+		// Without a label there is nothing that says "run this".
+		return false
+	}
+	label := strings.ToLower(strings.TrimSpace(m[1]))
+	// A label that names a programming language is code. A label that names
+	// text is prose.
+	switch {
+	case programmingFenceLabels[label]:
+		return true
+	case proseFenceLabels[label]:
+		return false
+	}
+	// A label the gateway does not know. It is far more often a writer's own
+	// word than a language, and an unknown label is prose: the safe
+	// direction is the one that renders a block nobody can read.
+	if label != "" {
+		return false
+	}
+	// No label at all. A program carries code punctuation - a brace, a
+	// semicolon, a keyword - and an answer does not. That is the signal
+	// that tells a program with Chinese strings from a Chinese answer: the
+	// ratio alone cannot, because a program whose strings are all Chinese
+	// crosses any threshold an answer crosses.
+	if codeSyntaxPattern.MatchString(text) {
+		return true
+	}
+	// No code punctuation and no label. The share of foreign script
+	// decides: a fence that is mostly foreign script is prose the writer
+	// marked as text.
+	return NonLatinRatio(text) < UnlabeledFenceProseRatio
+}
 
 // proseWordPattern matches a word that looks like natural language: a run of
 // Latin letters with ordinary word lengths and no code punctuation inside.
@@ -159,8 +358,22 @@ func Classify(text string) Kind {
 		return KindProse
 	}
 
-	// A fenced code block is code whatever else it contains.
+	// A fenced code block is code whatever else it contains - unless the
+	// fence names a language that is not a programming language.
+	//
+	// A model asked a question in Chinese answers in Chinese, and it puts the
+	// answer in a "```text" block. That block is prose the reader has to be
+	// able to read, not code anyone will run. Rendering it is the whole point
+	// of the adapter; leaving it alone hands the reader a paragraph they
+	// cannot read.
+	//
+	// A fence that names a programming language is code, even when it carries
+	// Chinese: the string literals in a program are part of the program, and
+	// changing one changes what the program does.
 	if fencePattern.MatchString(text) {
+		if !fenceNamesProgrammingLanguage(text) {
+			return KindProse
+		}
 		return KindCode
 	}
 

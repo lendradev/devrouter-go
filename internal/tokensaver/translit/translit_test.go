@@ -567,3 +567,168 @@ func TestFullwidthPunctuationIsDetected(t *testing.T) {
 		t.Error("the fullwidth comma was not detected as translatable")
 	}
 }
+
+// A fence that holds prose is prose, whatever the writer called the fence.
+//
+// A model asked a question in Chinese answers in Chinese, and it puts the
+// answer in a "```text" block. That block is text the reader has to be able
+// to read, not code anyone will run.
+func TestClassifyTreatsProseFencesAsProse(t *testing.T) {
+	proseFence := "```text\n网络地址转换(NAT)协议\n\n定义:\nNAT 位于私有网络与公网的边界(通常在路由器或网关上)。它在转发 IP 数据包时,\n改写 IP 地址与端口号,把内部私有地址映射为公网地址。\n```"
+	if got := Classify(proseFence); got != KindProse {
+		t.Errorf("a prose fence = %v, want prose", got)
+	}
+	if got := Classify("```markdown\n这是**粗体**文字。\n```"); got != KindProse {
+		t.Errorf("a markdown fence = %v, want prose", got)
+	}
+}
+
+// A fence that names a programming language is code, even when it carries
+// Chinese: the string literals in a program are part of the program.
+func TestClassifyKeepsProgrammingFencesAsCode(t *testing.T) {
+	for _, in := range []string{
+		"```go\nfunc main() {\n\tfmt.Println(\"你好世界\")\n}\n```",
+		"```python\ndef main():\n    print(\"你好\")\n```",
+		"```js\nconsole.log(\"你好\")\n```",
+	} {
+		if got := Classify(in); got != KindCode {
+			t.Errorf("Classify(%q) = %v, want code", in, got)
+		}
+	}
+}
+
+// An unlabeled fence that is mostly foreign script is prose: the writer
+// marked it as text without saying more.
+func TestClassifyTreatsAForeignUnlabeledFenceAsProse(t *testing.T) {
+	fence := "```\n网络地址转换协议定义位于私有网络与公网的边界通常在路由器或网关上它在转发数据包时改写地址与端口号把内部私有地址映射为公网地址\n```"
+	if got := Classify(fence); got != KindProse {
+		t.Errorf("a foreign unlabeled fence = %v, want prose", got)
+	}
+}
+
+// An unlabeled fence that is mostly Latin with a foreign comment is code:
+// rendering it would change what the program does.
+func TestClassifyKeepsALatinUnlabeledFenceAsCode(t *testing.T) {
+	fence := "```\nfunction main() {\n  // 这是一条注释\n  console.log(\"hello world\");\n}\n```"
+	if got := Classify(fence); got != KindCode {
+		t.Errorf("a Latin unlabeled fence = %v, want code", got)
+	}
+}
+
+// No character the reader cannot read may survive a render, not even in a
+// prose fence.
+func TestRomanizeRemovesForeignScriptFromAProseFence(t *testing.T) {
+	fence := "```text\n网络地址转换(NAT)协议\n\n定义:\nNAT 位于私有网络与公网的边界(通常在路由器或网关上)。\n```"
+	segs := Split(fence)
+	out := RomanizeSegments(segs)
+	for _, r := range out {
+		if scriptOf(r) != ScriptUnknown {
+			t.Fatalf("a foreign character survived the render: %q in %q", r, out)
+		}
+	}
+}
+
+// The languages a fence names decide whether its content is code or text.
+//
+// The list has to cover the languages developers actually write in a fence,
+// with the aliases they use, because a fence the gateway does not recognise
+// falls back to prose and gets rendered.
+func TestClassifyKnowsTheCommonFenceLanguages(t *testing.T) {
+	for _, label := range []string{
+		"go", "golang", "rust", "rs", "python", "py", "py3", "javascript", "js",
+		"jsx", "mjs", "typescript", "ts", "tsx", "java", "kotlin", "kt", "scala",
+		"c", "cpp", "c++", "cxx", "csharp", "c#", "cs", "ruby", "rb", "php",
+		"swift", "dart", "elixir", "erlang", "haskell", "hs", "clojure", "fsharp",
+		"fs", "lua", "r", "julia", "jl", "perl", "pl", "matlab", "fortran",
+		"objective-c", "objc", "groovy", "nim", "zig", "solidity", "gdscript",
+		"bash", "sh", "zsh", "fish", "powershell", "ps1", "pwsh", "batch", "bat",
+		"visual basic", "vbnet", "vb", "html", "css", "scss", "less", "vue",
+		"svelte", "astro", "handlebars", "hbs", "twig", "erb", "ejs", "pug",
+		"dockerfile", "containerfile", "makefile", "make", "cmake", "terraform",
+		"tf", "hcl", "proto", "protobuf", "thrift", "graphql", "gql", "asm",
+		"nasm", "llvm", "verilog", "vhdl", "systemverilog", "sv", "xml", "svg",
+		"sql", "mysql", "postgres", "psql", "sqlite", "plsql", "tsql",
+		"shell script", "bash script", "m", "mm",
+	} {
+		if !programmingFenceLabels[label] {
+			t.Errorf("the language %q is not in the programming list", label)
+		}
+	}
+}
+
+// The labels that mean text are not code.
+//
+// The data formats are NOT in this list: a program parses a YAML file or a SQL
+// statement, and a Chinese value in them is part of what the program reads.
+func TestClassifyKnowsTheProseFenceLabels(t *testing.T) {
+	for _, label := range []string{
+		"text", "txt", "plaintext", "plain", "console", "terminal", "output",
+		"log", "markdown", "md", "mdx", "tex", "latex", "bibtex", "rst", "adoc",
+		"org", "tree",
+		"editorconfig",
+		"gitignore", "mermaid", "plantuml", "dot", "graphviz", "cron",
+	} {
+		if !proseFenceLabels[label] {
+			t.Errorf("the label %q is not in the prose list", label)
+		}
+		if programmingFenceLabels[label] {
+			t.Errorf("the label %q is in both lists", label)
+		}
+	}
+}
+
+// A fence the gateway does not know is treated as prose: the safe direction
+// is the one that renders a block nobody can read.
+func TestClassifyTreatsAnUnknownFenceLabelAsProse(t *testing.T) {
+	for _, label := range []string{"foobar", "mystery", "xyz", "ini-adalah-blok", "pycon", "bzl"} {
+		in := "```" + label + "\n网络地址转换协议定义位于私有网络与公网的边界通常在路由器或网关上\n```"
+		if got := Classify(in); got != KindProse {
+			t.Errorf("the unknown label %q = %v, want prose", label, got)
+		}
+	}
+}
+
+// A label with a space in it is a language, not a mistake: "visual basic"
+// and "shell script" are names people write.
+func TestClassifyReadsALabelWithASpace(t *testing.T) {
+	if got := Classify("```visual basic\nDim 你好 As String\n```"); got != KindCode {
+		t.Errorf("a label with a space = %v, want code", got)
+	}
+	if got := Classify("```shell script\n你好\necho hi\n```"); got != KindCode {
+		t.Errorf("a shell script fence = %v, want code", got)
+	}
+}
+
+// A fence that does not open the block still counts: the label of the first
+// fence in the text decides.
+func TestClassifyFindsTheFenceAfterAParagraph(t *testing.T) {
+	in := "Here is the program:\n\n```go\nfunc main() {\n\tfmt.Println(\"你好\")\n}\n```"
+	if got := Classify(in); got != KindCode {
+		t.Errorf("a fence after a paragraph = %v, want code", got)
+	}
+}
+
+// A SQL fence is CODE: the query is run, and a Chinese string literal in it
+// is part of the statement. Rendering it would change what it inserts.
+//
+// The data formats are the other way round: a YAML file or a JSON document
+// is READ, so a Chinese value in it is content the reader is there to see.
+func TestClassifyTreatsQueriesAsCodeAndDataAsProse(t *testing.T) {
+	for _, in := range []string{
+		"```sql\nINSERT INTO greetings (message) VALUES ('你好世界');\n```",
+		"```mysql\nSELECT * FROM greetings WHERE message = '你好世界';\n```",
+	} {
+		if got := Classify(in); got != KindCode {
+			t.Errorf("Classify(%q) = %v, want code", in, got)
+		}
+	}
+	for _, in := range []string{
+		"```yaml\nnama: 你好世界\nport: 8080\n```",
+		"```json\n{\"name\": \"你好世界\"}\n```",
+		"```toml\ntitle = \"你好世界\"\n```",
+	} {
+		if got := Classify(in); got != KindProse {
+			t.Errorf("Classify(%q) = %v, want prose", in, got)
+		}
+	}
+}

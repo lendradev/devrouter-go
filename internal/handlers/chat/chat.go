@@ -221,11 +221,20 @@ func (h *ChatHandler) HandleChatCompletions(w http.ResponseWriter, r *http.Reque
 	if !reqBody.Stream && h.PromptCache != nil && h.TokenSaver != nil && h.TokenSaver.PromptCacheEnabled() {
 		if key, ok := promptcache.HashRequest(reqBody.Model, body, steer); ok {
 			if entry, hit := h.PromptCache.Get(key); hit {
-				w.Header().Set("Content-Type", entry.ContentType)
-				w.Header().Set("X-Cache", "HIT")
-				w.Header().Set("X-Prompt-Cache", "exact")
-				w.WriteHeader(entry.StatusCode)
-				_, _ = w.Write(entry.Body)
+				// The cached answer goes through the tap when the adapter
+				// is armed for this model, for the same reason the semantic
+				// cache does: a cached answer is a response like any other,
+				// and it may carry a foreign script.
+				out := w
+				if tapW, closeTap := h.installTranslitTap(ctx, w, reqBody.Model); tapW != w {
+					out = tapW
+					defer closeTap()
+				}
+				out.Header().Set("Content-Type", entry.ContentType)
+				out.Header().Set("X-Cache", "HIT")
+				out.Header().Set("X-Prompt-Cache", "exact")
+				out.WriteHeader(entry.StatusCode)
+				_, _ = out.Write(entry.Body)
 				log.Info("chat", "prompt cache hit", "model", reqBody.Model, "bytes", len(entry.Body))
 				return
 			}

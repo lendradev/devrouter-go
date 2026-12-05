@@ -1,13 +1,16 @@
 package chat
 
 import (
+	"bytes"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
 
 	"9router/proxy/internal/db"
+	"9router/proxy/internal/handlers/shared"
 	"9router/proxy/internal/promptcache"
 	"9router/proxy/internal/providers"
 	"9router/proxy/internal/resilience"
@@ -340,12 +343,12 @@ func TestPromptCacheServesIdenticalRequest(t *testing.T) {
 	h, _ := newResilienceTestHandler(t)
 	h.PromptCache = promptcache.New(10, time.Minute)
 
-	body := []byte(`{"model":"gpt-5","messages":[{"role":"user","content":"hello"}],"stream":false}`)
-	key, ok := promptcache.HashRequest("gpt-5", body, nil)
+	body := []byte(`{"model":"gpt-4o","messages":[{"role":"user","content":"hello"}],"stream":false}`)
+	key, ok := promptcache.HashRequest("gpt-4o", body, nil)
 	if !ok {
 		t.Fatal("HashRequest rejected a valid body")
 	}
-	h.PromptCache.Set(key, "gpt-5", "application/json", http.StatusOK, []byte(`{"ok":true}`), false)
+	h.PromptCache.Set(key, "gpt-4o", "application/json", http.StatusOK, []byte(`{"ok":true}`), false)
 
 	entry, hit := h.PromptCache.Get(key)
 	if !hit {
@@ -385,4 +388,53 @@ func TestPromptCacheNilHandlerSafe(t *testing.T) {
 		t.Fatal("test setup failed")
 	}
 	_ = httptest.NewRecorder()
+}
+
+// A cached answer goes through the transliteration adapter when the operator
+// armed the model.
+//
+// The prompt cache answers without touching a provider, and it answers
+// BEFORE the adapter is installed - so a cached answer that carried a
+// foreign script reached the client unreadable. The same shape as the
+// semantic cache, and the same fix: the tap is installed before the cached
+// body is written.
+func TestPromptCacheHitIsTransliterated(t *testing.T) {
+	database, cleanup := setupChatTestDB(t)
+	t.Cleanup(cleanup)
+	settingsJSON := `{"transliteration":{"enabled":true,"models":["openai/gpt-4o-mini"],"targetModels":["gpt-4o"],"convention":"auto"}}`
+	if _, err := database.Exec(`INSERT INTO settings (id, data) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET data = excluded.data`, settingsJSON); err != nil {
+		t.Fatalf("failed to seed settings: %v", err)
+	}
+	h := NewChatHandler(db.NewRepo(database))
+	h.PromptCache = promptcache.New(10, time.Minute)
+	// The prompt cache only answers when the token saver has it turned on.
+	h.TokenSaver = &shared.TokenSaverConfig{}
+	h.TokenSaver.SetPromptCache(true)
+	body := []byte(`{"model":"gpt-4o","messages":[{"role":"user","content":"hello"}],"stream":false}`)
+	key, ok := promptcache.HashRequest("gpt-4o", body, nil)
+	if !ok {
+		t.Fatal("HashRequest rejected a valid body")
+	}
+	// The cached answer carries Chinese, the way an upstream that slipped
+	// into another script would leave it.
+	h.PromptCache.Set(key, "gpt-4o", "application/json", http.StatusOK,
+		[]byte(`{"choices":[{"message":{"role":"assistant","content":"你好世界"}}]}`), false)
+
+	rec := httptest.NewRecorder()
+	req := httptest.NewRequest(http.MethodPost, "/v1/chat/completions", bytes.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	h.HandleChatCompletions(rec, req)
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected status 200, got %d", rec.Code)
+	}
+	got := rec.Body.String()
+	for _, r := range got {
+		if r > 127 {
+			t.Fatalf("the cached answer still carries a foreign character: %q", got)
+		}
+	}
+	if !strings.Contains(got, "nihaoshijie") {
+		t.Errorf("the cached answer was not romanized: %q", got)
+	}
 }
