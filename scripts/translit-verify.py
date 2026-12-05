@@ -96,23 +96,28 @@ def scan_sse(key, model, prompt, max_tokens=16000):
 def main():
     key = api_key()
     model = sys.argv[1] if len(sys.argv) > 1 else "claude-sonnet-5-5"
+    # The leak is intermittent: it depends on where the upstream happened to
+    # put the foreign characters, so one clean run proves nothing. The rounds
+    # argument says how many times to repeat.
+    rounds = int(sys.argv[2]) if len(sys.argv) > 2 else 1
     failures = 0
-    print(f"model: {model}\n")
-    for label, prompt in PROMPTS:
-        print(f"--- {label} ---")
-        for mode, fn in (("json", scan_json), ("sse", scan_sse)):
-            headers, blocks, extra = fn(key, model, prompt)
-            tl = headers.get("X-9router-Transliterated") or headers.get("x-9router-transliterated")
-            print(f"  {mode}: transliterated={tl or '-'} stop={extra}")
-            for name, (text, hits) in blocks.items():
-                if not text:
-                    continue
-                flag = "OK " if hits == 0 else "LEAK"
-                if hits:
-                    failures += 1
-                sample = "".join(CJK.findall(text))[:40]
-                print(f"    {flag} {name:<10} len={len(text):<6} cjk={hits:<4} {sample}")
-        print()
+    print(f"model: {model}  rounds: {rounds}\n")
+    for r in range(rounds):
+        for label, prompt in PROMPTS:
+            print(f"--- {label} (round {r + 1}) ---")
+            for mode, fn in (("json", scan_json), ("sse", scan_sse)):
+                headers, blocks, extra = fn(key, model, prompt)
+                tl = headers.get("X-9router-Transliterated") or headers.get("x-9router-transliterated")
+                print(f"  {mode}: transliterated={tl or '-'} stop={extra}")
+                for name, (text, hits) in blocks.items():
+                    if not text:
+                        continue
+                    flag = "OK " if hits == 0 else "LEAK"
+                    if hits:
+                        failures += 1
+                    sample = "".join(CJK.findall(text))[:40]
+                    print(f"    {flag} {name:<10} len={len(text):<6} cjk={hits:<4} {sample}")
+            print()
     print("RESULT:", "FAIL - foreign script reached the client" if failures else
           "PASS - no foreign script in any path")
     return 1 if failures else 0
