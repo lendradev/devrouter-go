@@ -157,6 +157,7 @@ memang memicu upstream keluar dari Latin script.
 | 3 | Paragraf Mandarin diklasifikasi `identifier` lalu **di-skip utuh** | `looksLikeProse` menghitung field Mandarin sebagai bukan kata: `、` (U+3001) dan `。` (U+3002) itu kategori Unicode `Po`, jadi pola "run of letters" menolaknya. Rasio kata jatuh, dan satu token path-like (`TCP/UDP`) membuat paragraf itu identifier | Field yang membawa huruf dari script tak terbaca dihitung sebagai kata; gate-nya berubah dari "apakah ini prose" menjadi "apakah segmen ini boleh dirender" |
 | 4 | Jawaban dari **semantic cache** sampai ke client apa adanya | Lookup cache ada di awal handler, sebelum tap dipasang. Cache hit menulis body langsung ke client | Tap dipasang sebelum body cache ditulis |
 | 5 | Jawaban Mandarin di dalam ```text fence sampai ke client apa adanya | `Classify` menganggap setiap fence sebagai kode, dan kode tidak pernah disentuh | Fence yang menamai bahasa program tetap kode; fence yang menamai teks atau data jadi prose dan dirender |
+| 6 | Jawaban Mandarin bocor di jalur streaming Responses | Stream Responses mengirim jawabannya dua kali: sekali sebagai delta, sekali sebagai event "done" yang membawa seluruh jawaban. Keduanya dikoleksi, jadi jawabannya terhitung dua kali dan semua offset setelah delta bergeser — rendering ditulis terhadap offset yang salah, dan script aslinya selamat di respons | Event yang mengulang teks yang sudah dikirim stream tidak lagi dikoleksi sebagai teks baru |
 
 Bug #4 paling berbahaya: cache-nya persisten, jadi entry yang disimpan
 sebelum adapter dinyalakan terus melayani body yang tidak dirender. Dan
@@ -166,6 +167,12 @@ mirip bug rendering.
 Bug #5 punya bentuk yang sama: model yang dijawab dalam bahasa Mandarin
 menaruh jawabannya di dalam fence, dan fence selalu berarti "kode" bagi
 klasifier.
+
+Bug #6 paling senyap: leak-nya muncul **satu dari dua belas** request, dan
+semua segmen yang dirender terlihat benar. Yang salah bukan render-nya tapi
+**offset**-nya: teks yang diulang membuat hitungan byte bergeser, jadi
+rendering ditulis di tempat yang salah dan script aslinya tetap di
+respons.
 
 **Cara membedakannya:** kalau setiap segmen yang dirender benar tapi
 byte-nya tetap sampai ke client, yang salah bukan render-nya tapi
