@@ -414,3 +414,29 @@ func TestRomanizeKeepsTheLatinPartOfAMixedSentence(t *testing.T) {
 		t.Errorf("the Latin words must survive, got %q", got)
 	}
 }
+
+// A sentence with no punctuation in it must still be cut, or it becomes one
+// enormous cache entry that never hits.
+func TestSplitSentencesCapsTheLength(t *testing.T) {
+	long := strings.Repeat("word ", 200)
+	sentences := SplitSentences(long)
+	if len(sentences) < 2 {
+		t.Fatalf("a long sentence must be cut, got %d", len(sentences))
+	}
+	for _, s := range sentences {
+		if len(s.text) > MaxSentenceLength {
+			t.Errorf("a piece is %d long, over the %d budget", len(s.text), MaxSentenceLength)
+		}
+	}
+}
+
+// The cut must not break a word in half, and the offsets must stay exact.
+func TestSplitSentencesCutKeepsTheOffsets(t *testing.T) {
+	long := strings.Repeat("alpha beta ", 100)
+	sentences := SplitSentences(long)
+	for _, s := range sentences {
+		if long[s.start:s.end] != s.text {
+			t.Fatalf("the offset range does not match the text: %q vs %q", long[s.start:s.end], s.text)
+		}
+	}
+}

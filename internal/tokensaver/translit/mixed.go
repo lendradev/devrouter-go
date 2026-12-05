@@ -99,8 +99,11 @@ func RendersCleanly(text string, convention string) bool {
 	if NonLatinRatio(text) < MechanicalRatioThreshold {
 		return true
 	}
-	// A whole sentence in a script that spaces its words is mechanical too.
-	return scriptSpacesWords(text)
+	// A whole sentence in another language goes to the model, even when that
+	// language spaces its words. The mechanical rendering of a Russian
+	// sentence is a run of syllables with no words in them, and only the
+	// model can put the words back together.
+	return false
 }
 
 // MechanicalRatioThreshold is the share of non-Latin characters below which

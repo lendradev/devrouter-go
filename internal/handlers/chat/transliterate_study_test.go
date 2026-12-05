@@ -38,20 +38,7 @@ type studyCase struct {
 // an ordinary Latin sentence, or in a language whose words are separated by
 // spaces. The mechanical stage handles all of them.
 var mechanicalStudies = []studyCase{
-	{
-		name:           "a Russian sentence in a Latin conversation",
-		source:         "\u041f\u0440\u043e\u0432\u0435\u0440\u043a\u0430 \u043d\u0435 \u043f\u0440\u043e\u0439\u0434\u0435\u043d\u0430, \u043f\u043e\u0442\u043e\u043c\u0443 \u0447\u0442\u043e \u0441\u0435\u0440\u0432\u0435\u0440 \u043d\u0435 \u043e\u0442\u0432\u0435\u0447\u0430\u0435\u0442",
-		wantMechanical: true,
-		want:           []string{"Proverka", "server"},
-		forbidden:      []string{"\u041f\u0440\u043e\u0432\u0435\u0440\u043a\u0430"},
-	},
-	{
-		name:           "an Arabic sentence",
-		source:         "\u0645\u0631\u062d\u0628\u0627 \u0628\u0627\u0644\u0639\u0627\u0644\u0645",
-		wantMechanical: true,
-		want:           []string{"marhaba"},
-		forbidden:      []string{"\u0645\u0631\u062d\u0628\u0627"},
-	},
+
 	{
 		name:           "one stray Chinese character in an Indonesian sentence",
 		source:         "AI gateway adalah lapisan penghubung antara aplikasi dan model AI\u5668, yang mengatur akses ke API",
@@ -65,13 +52,6 @@ var mechanicalStudies = []studyCase{
 		want:           []string{"routes requests", "caches them"},
 		forbidden:      []string{"、"},
 	},
-	{
-		name:           "a Greek sentence",
-		source:         "\u0395\u03bb\u03bb\u03ac\u03b4\u03b1 \u03b5\u03af\u03bd\u03b1\u03b9 \u03bc\u03b9\u03b1 \u03c7\u03c9\u03c1\u03b1",
-		wantMechanical: true,
-		want:           []string{"Ellada"},
-		forbidden:      []string{"\u0395\u03bb\u03bb\u03ac\u03b4\u03b1"},
-	},
 }
 
 // The study cases for the model stage.
@@ -81,6 +61,24 @@ var mechanicalStudies = []studyCase{
 // natural, and putting the words back together needs judgment, so these
 // are the segments the model is called for.
 var modelStudies = []studyCase{
+	{
+		name:           "a Russian sentence",
+		source:         "\u041f\u0440\u043e\u0432\u0435\u0440\u043a\u0430 \u043d\u0435 \u043f\u0440\u043e\u0439\u0434\u0435\u043d\u0430, \u043f\u043e\u0442\u043e\u043c\u0443 \u0447\u0442\u043e \u0441\u0435\u0440\u0432\u0435\u0440 \u043d\u0435 \u043e\u0442\u0432\u0435\u0447\u0430\u0435\u0442",
+		wantMechanical: false,
+		want:           []string{"Proverka"},
+	},
+	{
+		name:           "an Arabic sentence",
+		source:         "\u0645\u0631\u062d\u0628\u0627 \u0628\u0627\u0644\u0639\u0627\u0644\u0645",
+		wantMechanical: false,
+		want:           []string{"marhaba"},
+	},
+	{
+		name:           "a Greek sentence",
+		source:         "\u0395\u03bb\u03bb\u03ac\u03b4\u03b1 \u03b5\u03af\u03bd\u03b1\u03b9 \u03bc\u03b9\u03b1 \u03c7\u03c9\u03c1\u03b1",
+		wantMechanical: false,
+		want:           []string{"Ellada"},
+	},
 	{
 		name:           "a Chinese sentence",
 		source:         "\u524d\u9762\u7684\u8c03\u7528\u94fe\u65ad\u4e86",
@@ -282,5 +280,68 @@ func TestTranslitStudyJSONShape(t *testing.T) {
 	}
 	if !strings.Contains(string(raw), "Translatable") && !strings.Contains(string(raw), "translatable") {
 		t.Errorf("the segment shape changed: %s", raw)
+	}
+}
+
+// TestTranslitStudySentenceSegments proves the segments are sentences, so the
+// cache is keyed on something that repeats.
+//
+// A paragraph is not a unit that repeats: the same sentence inside a slightly
+// different paragraph is a different key, so it costs a model call every
+// time it appears. A sentence is.
+func TestTranslitStudySentenceSegments(t *testing.T) {
+	text := "\u041f\u0440\u043e\u0432\u0435\u0440\u043a\u0430 \u043d\u0435 \u043f\u0440\u043e\u0439\u0434\u0435\u043d\u0430. " +
+		"\u041f\u043e\u0442\u043e\u043c\u0443 \u0447\u0442\u043e \u0441\u0435\u0440\u0432\u0435\u0440 \u043d\u0435 \u043e\u0442\u0432\u0435\u0447\u0430\u0435\u0442."
+	segs := translit.Split(text)
+	if len(segs) != 2 {
+		t.Fatalf("expected two sentences, got %d: %#v", len(segs), segs)
+	}
+	// The offsets must be exact, or a replacement would swallow the space
+	// between the sentences.
+	for _, seg := range segs {
+		if got := text[seg.Start:seg.End]; got != seg.Text {
+			t.Errorf("the offset range does not match the text: %q vs %q", got, seg.Text)
+		}
+	}
+}
+
+// TestTranslitStudyAbbreviationDoesNotSplit proves an abbreviation does not
+// end a sentence.
+//
+// "e.g." ends in a dot, and a sentence broken there is two halves that mean
+// nothing.
+func TestTranslitStudyAbbreviationDoesNotSplit(t *testing.T) {
+	text := "the gateway handles routing, e.g. when a model is busy. It retries the call."
+	segs := translit.Split(text)
+	if len(segs) != 2 {
+		t.Fatalf("expected two sentences, got %d: %#v", len(segs), segs)
+	}
+	if !strings.Contains(segs[0].Text, "e.g.") {
+		t.Errorf("the abbreviation must stay with its sentence: %q", segs[0].Text)
+	}
+}
+
+// TestTranslitStudyFragmentIsMerged proves a piece with no sentence
+// punctuation of its own is merged with the sentence after it.
+//
+// A wrapped line or a list item that carries no full stop is a fragment, and
+// a fragment on its own gives the model no context. A complete sentence
+// stands alone even when it is short: merging it would put two sentences
+// back into one segment, which is what the sentence split was for.
+func TestTranslitStudyFragmentIsMerged(t *testing.T) {
+	text := "Gateway AI adalah lapisan penghubung\nantara aplikasi dan model AI."
+	segs := translit.Split(text)
+	if len(segs) != 1 {
+		t.Fatalf("the fragment must be merged, got %d: %#v", len(segs), segs)
+	}
+}
+
+// TestTranslitStudyShortCompleteSentenceStandsAlone proves a short sentence
+// is still a sentence.
+func TestTranslitStudyShortCompleteSentenceStandsAlone(t *testing.T) {
+	text := "Ya. Gateway AI adalah lapisan penghubung antara aplikasi dan model AI."
+	segs := translit.Split(text)
+	if len(segs) != 2 {
+		t.Fatalf("the short sentence must stand alone, got %d: %#v", len(segs), segs)
 	}
 }

@@ -105,7 +105,8 @@ func (h *ChatHandler) transliterate(ctx context.Context, cfg *translitConfig, te
 
 	// CACHE then MODEL, per segment. The cache is consulted first, so a
 	// segment that was rendered before costs nothing now.
-	reps, calls, hits := h.translitSegments(ctx, cfg, segs, glossarySpans)
+	stats := &translitStats{}
+	reps, calls, hits := h.translitSegmentsWithStats(ctx, cfg, segs, glossarySpans, stats)
 	out.Replacements = append(glossarySpansAsReplacements(segs, glossarySpans), reps...)
 	out.ModelCalls = calls
 	out.CacheHits = hits
@@ -115,6 +116,10 @@ func (h *ChatHandler) transliterate(ctx context.Context, cfg *translitConfig, te
 	// One line per response that was touched. An operator who enabled the
 	// adapter wants to see it working, and without this there is no way to
 	// tell "the adapter did nothing" from "the adapter is not running".
+	//
+	// The stage counters are in the line because which stage answered is the
+	// first thing an operator asks when the output looks wrong: a segment
+	// the tables answered reads differently from one the model answered.
 	if out.Changed {
 		log.Info("translit", "response transliterated",
 			"scripts", out.Scripts,
@@ -122,6 +127,9 @@ func (h *ChatHandler) transliterate(ctx context.Context, cfg *translitConfig, te
 			"replaced", len(out.Replacements),
 			"model_calls", out.ModelCalls,
 			"cache_hits", out.CacheHits,
+			"model_rendered", stats.Model,
+			"table_rendered", stats.Mechanical,
+			"table_fallback", stats.Fallback,
 			"glossary", glossaryChanged,
 			"pool", strings.Join(cfg.Models, ","))
 	}
@@ -162,6 +170,26 @@ func glossarySpansAsReplacements(segs []translit.Segment, spans []translit.Gloss
 // of a whole paragraph reads worse than the original script for a reader who
 // knows the script.
 func (h *ChatHandler) translitSegments(ctx context.Context, cfg *translitConfig, segs []translit.Segment, glossary []translit.GlossarySpan) ([]translit.Replacement, int, int) {
+	stats := &translitStats{}
+	reps, calls, hits := h.translitSegmentsWithStats(ctx, cfg, segs, glossary, stats)
+	return reps, calls, hits
+}
+
+// translitStats counts what each stage did, so the log can say which one
+// answered.
+type translitStats struct {
+	// Mechanical is the segments the tables answered.
+	Mechanical int
+	// Fallback is the segments the model could not answer and the tables
+	// answered instead.
+	Fallback int
+	// Model is the segments the model answered.
+	Model int
+}
+
+// translitSegmentsWithStats resolves every segment, using the cache first and
+// the model only for what the cache does not hold.
+func (h *ChatHandler) translitSegmentsWithStats(ctx context.Context, cfg *translitConfig, segs []translit.Segment, glossary []translit.GlossarySpan, stats *translitStats) ([]translit.Replacement, int, int) {
 	cache := h.translitCache()
 	instruction := cfg.Instruction
 	convention := string(cfg.Convention)
@@ -192,17 +220,19 @@ func (h *ChatHandler) translitSegments(ctx context.Context, cfg *translitConfig,
 		if covered[i] {
 			continue
 		}
-		// MECHANICAL FIRST. The tables render a segment without a model at
-		// all, which costs nothing and cannot rewrite the text around the
-		// foreign characters. That is the normal path.
+		// A STRAY LEAK inside a Latin sentence is the one case the tables
+		// handle better than a model. The mechanical pass renders the
+		// foreign runs and leaves the Latin ones byte for byte, while a
+		// model asked to reproduce the sentence sometimes rewrites the
+		// Latin around the stray character too.
 		//
-		// The model is the fallback, not the main path: it is called only
-		// for a segment the mechanical pass cannot render properly, which is
-		// a sentence written in a language that does not space its words.
-		// There the word boundaries need judgment, and that is what a
-		// language model is for.
+		// Everything else - a sentence written in another language - goes to
+		// the model. The mechanical rendering of such a sentence is a run of
+		// syllables with no words in them, and the tables cannot know where
+		// one word ends and the next begins.
 		if translit.RendersCleanly(s.Text, convention) {
 			rendered[i] = translit.RenderMechanical(s.Text, convention)
+			stats.Mechanical++
 			continue
 		}
 		key := translit.CacheKey(s.Text, convention, model, instruction)
@@ -257,10 +287,24 @@ func (h *ChatHandler) translitSegments(ctx context.Context, cfg *translitConfig,
 				continue
 			}
 			rendered[idx] = answer
+			stats.Model++
 			cacheKey := translit.CacheKey(segs[idx].Text, convention, model, instruction)
 			cache.Put(cacheKey, &translit.CacheEntry{Rendering: answer, Model: model})
 		}
 		missing = stillMissing
+	}
+	// FALLBACK. A segment the model could not answer - the pool was
+	// unreachable, every attempt failed, or the answer was degenerate - is
+	// served from the tables. It is a rough rendering, but it is Latin script
+	// and it carries the original wording, which is more than the original
+	// script would.
+	for _, idx := range missing {
+		text := segs[idx].Text
+		if _, ok := rendered[idx]; ok {
+			continue
+		}
+		rendered[idx] = translit.RenderMechanical(text, convention)
+		stats.Fallback++
 	}
 	return translitBuildReplacements(segs, rendered), calls, hits
 }

@@ -55,7 +55,17 @@ func Split(text string) []Segment {
 	if len(blocks) == 0 {
 		return nil
 	}
-	merged := mergeProse(blocks)
+	// A prose block is cut into sentences before anything else looks at it.
+	//
+	// The cache is keyed on the segment, so a segment that is a whole
+	// paragraph misses whenever the same sentence appears in a slightly
+	// different paragraph. A sentence is the unit that repeats.
+	// The sentences are cut first. The merge afterwards only joins the
+	// pieces that are not sentences - a list item or a heading that has no
+	// sentence punctuation of its own - so two sentences never end up in one
+	// segment again.
+	merged := splitProseIntoSentences(blocks)
+	merged = mergeProse(merged)
 	out := make([]Segment, 0, len(merged))
 	for _, b := range merged {
 		scripts := ScriptsIn(b.text)
@@ -226,6 +236,11 @@ func mergeProse(blocks []block) []block {
 		}
 		prev := out[len(out)-1]
 		mergeable := Classify(prev.text) == KindProse && Classify(b.text) == KindProse &&
+			// A sentence stands alone. Only a piece that carries no sentence
+			// punctuation of its own - a heading, a list item - is joined with
+			// its neighbour, because on its own it is too short to be
+			// rendered.
+			!endsWithSentenceMark(prev.text) &&
 			len(prev.text)+len(b.text)+1 <= MergeSize &&
 			// The blocks must be adjacent: the gap between them is part of the
 			// original and is not part of either block.
@@ -319,4 +334,39 @@ func ApplyRange(text string, reps []Replacement, start, end int) string {
 		b.WriteString(text[pos:end])
 	}
 	return b.String()
+}
+
+// splitProseIntoSentences cuts the prose blocks into sentences.
+//
+// A block that is not prose is left whole: a code block, an identifier, a
+// log line and structured data each have their own boundaries, and cutting
+// them apart would break them.
+//
+// The sentences are merged back where a sentence is too short to be rendered
+// on its own.
+func splitProseIntoSentences(blocks []block) []block {
+	out := make([]block, 0, len(blocks))
+	for _, b := range blocks {
+		if Classify(b.text) != KindProse {
+			out = append(out, b)
+			continue
+		}
+		sentences := SplitSentences(b.text)
+		if len(sentences) == 0 {
+			out = append(out, b)
+			continue
+		}
+		// The sentence offsets are relative to the block, so they are
+		// shifted onto the original.
+		shifted := make([]block, 0, len(sentences))
+		for _, sent := range sentences {
+			shifted = append(shifted, block{
+				text:  sent.text,
+				start: b.start + sent.start,
+				end:   b.start + sent.end,
+			})
+		}
+		out = append(out, mergeShortSentences(shifted)...)
+	}
+	return out
 }
