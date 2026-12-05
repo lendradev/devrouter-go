@@ -263,3 +263,66 @@ func TestTranslitSSEFrameWithOneTextField(t *testing.T) {
 		t.Errorf("the rendering was not written: %s", got)
 	}
 }
+
+// A stream event that repeats the whole text is not new text.
+//
+// The Responses stream sends the answer as deltas and then repeats it whole
+// in a "done" event. Collecting both counted the answer twice, and the
+// offsets after the deltas were wrong - which is how a foreign character
+// reached the client through the streaming path.
+func TestTranslitIgnoresRepeatingDoneEvents(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		payload string
+		want    string
+	}{
+		{
+			"the output text delta",
+			`{"type":"response.output_text.delta","delta":"你好世界"}`,
+			"你好世界",
+		},
+		{
+			"the output text done repeats it",
+			`{"type":"response.output_text.done","text":"你好世界"}`,
+			"",
+		},
+		{
+			"the reasoning delta",
+			`{"type":"response.reasoning_summary_text.delta","delta":"内部设备"}`,
+			"内部设备",
+		},
+		{
+			"the reasoning done repeats it",
+			`{"type":"response.reasoning_summary_text.done","text":"内部设备"}`,
+			"",
+		},
+		{
+			"the content part done carries nothing",
+			`{"type":"response.content_part.done","item_id":"i1"}`,
+			"",
+		},
+	} {
+		text, _ := ssePayloadTextParts([]byte(tc.payload))
+		if text != tc.want {
+			t.Errorf("%s: ssePayloadTextParts = %q, want %q", tc.name, text, tc.want)
+		}
+	}
+}
+
+// The whole stream of the Responses shape is collected once, not twice.
+func TestTranslitCollectsAResponsesStreamOnce(t *testing.T) {
+	events := []string{
+		`{"type":"response.output_text.delta","delta":"前面"}`,
+		`{"type":"response.output_text.delta","delta":"的调用"}`,
+		`{"type":"response.output_text.done","text":"前面的调用"}`,
+		`{"type":"response.completed","response":{"output":[]}}`,
+	}
+	var joined string
+	for _, e := range events {
+		text, _ := ssePayloadTextParts([]byte(e))
+		joined += text
+	}
+	if joined != "前面的调用" {
+		t.Errorf("the stream text = %q, want it once", joined)
+	}
+}

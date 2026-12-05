@@ -1,6 +1,7 @@
 package chat
 
 import (
+	"fmt"
 	"sort"
 )
 
@@ -28,6 +29,9 @@ type jsonTextField struct {
 	key string
 	// value is the string as it was found.
 	value string
+	// path is where the field was found, for the log line that says which
+	// fields the adapter saw.
+	path string
 }
 
 // jsonTextKeys are the field names that carry the model-visible text.
@@ -77,15 +81,29 @@ func collectJSONText(doc any) []jsonTextField {
 }
 
 func collectJSONTextInto(v any, out *[]jsonTextField) {
+	collectJSONTextIntoPath(v, out, "")
+}
+
+func collectJSONTextIntoPath(v any, out *[]jsonTextField, path string) {
 	switch t := v.(type) {
 	case map[string]any:
+		// An event that repeats the whole text is not a new piece of text.
+		//
+		// The Responses stream sends the answer twice: once as deltas, and
+		// once at the end as a "done" event carrying the whole answer. Both
+		// were collected, so the answer was counted twice and the offsets
+		// after the deltas were wrong - which is how a foreign character
+		// reached the client through the streaming path.
+		if isRepeatingDoneEvent(t) {
+			return
+		}
 		// The text-bearing fields of the three wire formats.
 		for _, key := range jsonTextKeys {
 			s, ok := t[key].(string)
 			if !ok || s == "" {
 				continue
 			}
-			*out = append(*out, jsonTextField{holder: t, key: key, value: s})
+			*out = append(*out, jsonTextField{holder: t, key: key, value: s, path: path + "." + key})
 		}
 		// The containers are walked in sorted key order, so the collection is
 		// stable across calls.
@@ -105,13 +123,44 @@ func collectJSONTextInto(v any, out *[]jsonTextField) {
 		}
 		sort.Strings(keys)
 		for _, key := range keys {
-			collectJSONTextInto(t[key], out)
+			collectJSONTextIntoPath(t[key], out, path+"."+key)
 		}
 	case []any:
-		for _, item := range t {
-			collectJSONTextInto(item, out)
+		for i, item := range t {
+			collectJSONTextIntoPath(item, out, fmt.Sprintf("%s[%d]", path, i))
 		}
 	}
+}
+
+// repeatingDoneEventTypes are the events that carry the whole text of a
+// stream element after the deltas that already carried it.
+//
+// The Responses stream sends the answer as deltas and then repeats it whole
+// in a "done" event, the same for the reasoning summary. Collecting the done
+// event as if it were new text counts the answer twice.
+var repeatingDoneEventTypes = map[string]bool{
+	"response.output_text.done":               true,
+	"response.reasoning_summary_text.done":    true,
+	"response.content_part.done":              true,
+	"response.output_item.done":               true,
+	"response.reasoning_summary_part.done":    true,
+	"response.reasoning_text.done":            true,
+	"content_block_delta.done":                true,
+}
+
+// isRepeatingDoneEvent reports whether the payload repeats text the stream
+// has already sent.
+//
+// Only the Responses events are listed. The Anthropic Messages stream sends
+// a "content_block_stop" with no text at all, so there is nothing to repeat
+// there, and the Chat Completions stream sends a final chunk whose content
+// is empty.
+func isRepeatingDoneEvent(doc map[string]any) bool {
+	eventType, _ := doc["type"].(string)
+	if eventType == "" {
+		return false
+	}
+	return repeatingDoneEventTypes[eventType]
 }
 
 // setJSONText writes the replacement strings back into a decoded response.
