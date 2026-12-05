@@ -534,3 +534,36 @@ func TestRomanizeLeavesNoForeignScriptInAnySegment(t *testing.T) {
 		}
 	}
 }
+
+// The fullwidth comma and the fullwidth full stop are punctuation, and they
+// are transliterated.
+//
+// The fullwidth forms start at 0xFF01, and the comma and the full stop sit
+// at 0xFF0C and 0xFF0E - BELOW that. A range written as 0xFF01-0xFF20
+// looks like the fullwidth block but stops before the two most common
+// characters in it, and they were treated as ignorable decoration: they
+// were never rendered and the detector never saw them.
+func TestFullwidthPunctuationIsTransliterated(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		in   string
+		want string
+	}{
+		{"the fullwidth comma", "，", ","},
+		{"the fullwidth full stop", "．", "."},
+		{"a Chinese sentence with them", "常见应用，协议转换器。", "chang jian ying yong, xie yi zhuan huan qi."},
+	} {
+		got := Romanize(tc.in)
+		if got != tc.want {
+			t.Errorf("%s: Romanize(%q) = %q, want %q", tc.name, tc.in, got, tc.want)
+		}
+	}
+}
+
+// A fullwidth comma makes the text translatable: a sentence that is nothing
+// but fullwidth punctuation still has to be rendered.
+func TestFullwidthPunctuationIsDetected(t *testing.T) {
+	if !ContainsTranslatable("，") {
+		t.Error("the fullwidth comma was not detected as translatable")
+	}
+}

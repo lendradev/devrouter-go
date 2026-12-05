@@ -96,31 +96,25 @@ start() {
   exit 1
 }
 
-# stop halts the instance and removes the scratch directory. The binary is
-# kept unless KEEP_BINARY is set, because building it again costs minutes
-# and it is the one file in the scratch directory that is not state.
+# stop halts the instance and removes the scratch state.
+#
+# The binary is kept. Building it costs minutes and it is not state: the
+# database copy is the state, and that is what has to go.
 stop() {
   if [ -f "$LAB_DIR/lab.pid" ]; then
     kill "$(cat "$LAB_DIR/lab.pid")" 2>/dev/null || true
     rm -f "$LAB_DIR/lab.pid"
   fi
-  if [ "${KEEP_BINARY:-}" = "1" ]; then
-    # The binary is the one file worth keeping: building it again costs
-    # minutes and it is not state.
-    for entry in "$LAB_DIR"/* "$LAB_DIR"/.[!.]*; do
-      [ -e "$entry" ] || continue
-      if [ "$(basename "$entry")" = "devrouter-go" ]; then
-        continue
-      fi
-      rm -rf "$entry"
-    done
-    echo "lab stopped, scratch state removed (binary kept)"
-    return 0
-  fi
-  # The scratch directory goes with it: the database copy must not outlive
-  # the run that made it.
-  rm -rf "$LAB_DIR"
-  echo "lab stopped, scratch directory removed"
+  # The binary is the one file worth keeping: building it again costs
+  # minutes and it is not state.
+  for entry in "$LAB_DIR"/* "$LAB_DIR"/.[!.]*; do
+    [ -e "$entry" ] || continue
+    if [ "$(basename "$entry")" = "devrouter-go" ]; then
+      continue
+    fi
+    rm -rf "$entry"
+  done
+  echo "lab stopped, scratch state removed (binary kept at $LAB_BINARY)"
 }
 
 case "${1:-}" in

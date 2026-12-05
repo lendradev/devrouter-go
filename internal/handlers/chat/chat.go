@@ -180,11 +180,21 @@ func (h *ChatHandler) HandleChatCompletions(w http.ResponseWriter, r *http.Reque
 		var openAIReq translator.OpenAIRequest
 		if err := json.Unmarshal(body, &openAIReq); err == nil {
 			if entry, score, hit := h.SemanticCache.Lookup(ctx, &openAIReq); hit {
-				w.Header().Set("Content-Type", entry.ContentType)
-				w.Header().Set("X-Cache", "HIT")
-				w.Header().Set("X-Semantic-Similarity", fmt.Sprintf("%.4f", score))
-				w.WriteHeader(http.StatusOK)
-				w.Write(entry.ResponseBody)
+				// The cached answer is written THROUGH the tap when the
+				// adapter is armed for this model. A cached answer is a
+				// response like any other: it may carry a foreign script,
+				// and a client that never sees the adapter would be handed
+				// characters it cannot read.
+				out := w
+				if tapW, closeTap := h.installTranslitTap(ctx, w, reqBody.Model); tapW != w {
+					out = tapW
+					defer closeTap()
+				}
+				out.Header().Set("Content-Type", entry.ContentType)
+				out.Header().Set("X-Cache", "HIT")
+				out.Header().Set("X-Semantic-Similarity", fmt.Sprintf("%.4f", score))
+				out.WriteHeader(http.StatusOK)
+				out.Write(entry.ResponseBody)
 				log.Info("chat", "semantic cache hit", "model", reqBody.Model, "similarity", fmt.Sprintf("%.4f", score))
 				return
 			}

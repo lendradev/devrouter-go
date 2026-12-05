@@ -182,6 +182,13 @@ func Romanize(text string) string {
 func needsSyllableSpace(r rune) bool {
 	switch scriptOf(r) {
 	case ScriptHan, ScriptHiragana, ScriptKatakana, ScriptHangul:
+		// The CJK punctuation is written in the same script as the words
+		// around it, so the script alone does not say whether it is a
+		// syllable. Punctuation is not a syllable, and a separator in front
+		// of it puts the comma a space away from the word it belongs to.
+		if _, isPunct := cjkPunctuationTable(r); isPunct {
+			return false
+		}
 		return true
 	default:
 		return false
