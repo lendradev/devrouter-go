@@ -275,7 +275,7 @@ func RomanizeSegments(segs []Segment) string {
 	}
 	var b strings.Builder
 	for _, s := range segs {
-		if !s.Translatable || !s.Kind.Translatable() {
+		if !s.Translatable || !s.Kind.MayBeRendered(s.Text) {
 			b.WriteString(s.Text)
 			continue
 		}

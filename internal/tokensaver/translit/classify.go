@@ -3,6 +3,7 @@ package translit
 import (
 	"regexp"
 	"strings"
+	"unicode"
 )
 
 // Kind is what a block of text IS, which decides whether it may be
@@ -46,6 +47,35 @@ func (k Kind) String() string {
 
 // Translatable reports whether a kind of text may be romanized.
 func (k Kind) Translatable() bool { return k == KindProse }
+
+// MayBeRendered reports whether a segment of this kind may be romanized when
+// it carries letters from a script the reader cannot read.
+//
+// The rule is the same for every kind: a code block, an identifier, a log
+// line and structured data are left untouched, because their bytes are
+// meaningful and a rendering would break them. But when such a segment
+// carries a letter from a script the reader cannot read at all, leaving it
+// alone means handing the reader a character they cannot read - and the
+// whole point of the adapter is that no such character reaches the client.
+//
+// So the answer is yes, with one exception: code stays byte for byte. Code
+// is the one thing a reader may be expected to read as it is, and a
+// rendering would break it.
+//
+// An identifier in a Latin script is untouched: the reader can read it, and
+// changing it would break whatever refers to it. The rendering of a
+// segment that does carry foreign letters only touches the foreign runs;
+// the Latin bytes around them are copied through unchanged, so an
+// identifier like `HTTP/WebSocket` keeps its shape.
+func (k Kind) MayBeRendered(text string) bool {
+	if k == KindProse {
+		return true
+	}
+	if k == KindCode {
+		return false
+	}
+	return ContainsTranslatable(text)
+}
 
 // The classifier's signals. They are all local heuristics: no model call, so
 // detection and classification cost zero tokens.
@@ -201,6 +231,25 @@ func looksLikeProse(text string) bool {
 		}
 		if proseWordPattern.MatchString(f) || proseTextPattern.MatchString(f) {
 			words++
+			continue
+		}
+		// A word written in a script that is not Latin. The word may mix
+		// scripts and it may end in its own script's punctuation: the Chinese
+		// ideographic comma and full stop are Unicode punctuation, and the
+		// trim above only removes the ASCII ones.
+		//
+		// The test is whether the field carries a foreign LETTER anywhere in
+		// it, not whether it starts with one. A Chinese field often starts
+		// with a Latin acronym - "NAT、代理网关、协议转换器" - and a rule that
+		// only looked at the first character would miss it, and the field
+		// would not count towards the ratio.
+		//
+		// Without this, a Chinese paragraph was counted as having no words at
+		// all, the ratio fell below the threshold, and the paragraph read as
+		// an identifier: one path-like token in it was enough to have the
+		// whole paragraph skipped, and the Chinese in it reached the client.
+		if hasForeignLetters(f) {
+			words++
 		}
 	}
 	// Short fragments (a command line, a single path) are never prose.
@@ -212,4 +261,28 @@ func looksLikeProse(text string) bool {
 			!codeSyntaxPattern.MatchString(text) && !pathLikePattern.MatchString(text)
 	}
 	return float64(words)/float64(len(fields)) >= 0.6
+}
+
+// hasForeignLetters reports whether a text carries a LETTER from a script
+// that is not Latin.
+//
+// A field that merely carries foreign PUNCTUATION is not a word in that
+// script. The CJK punctuation is translatable - a Chinese comma that
+// slipped into an Indonesian sentence has to become a comma - but it is
+// still punctuation, and a field that holds nothing but punctuation is not
+// a word.
+func hasForeignLetters(text string) bool {
+	for _, r := range text {
+		if r < 0x80 {
+			continue
+		}
+		if scriptOf(r) == ScriptUnknown {
+			continue
+		}
+		if unicode.Is(unicode.Punct, r) || unicode.Is(unicode.Space, r) {
+			continue
+		}
+		return true
+	}
+	return false
 }

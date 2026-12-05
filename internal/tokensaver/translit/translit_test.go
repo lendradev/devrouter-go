@@ -440,3 +440,97 @@ func TestSplitSentencesCutKeepsTheOffsets(t *testing.T) {
 		}
 	}
 }
+
+// A Chinese paragraph is prose, and one path-like token in it must not make
+// the whole paragraph read as an identifier.
+//
+// This is the case that leaked: the paragraph carried `TCP/UDP`, the
+// classifier called it an identifier, and the whole paragraph - Chinese and
+// all - was skipped, so the Chinese reached the client unread.
+func TestClassifyRecognisesChineseProse(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		in   string
+		want Kind
+	}{
+		{
+			"a Chinese sentence with an ideographic comma",
+			"常见应用包括代理网关、协议转换器，以及不同协议之间的适配。",
+			KindProse,
+		},
+		{
+			"a Chinese paragraph with a path-like token",
+			"常见应用包括 NAT、代理网关、协议转换器，以及 HTTP、WebSocket、TCP/UDP 之间的适配。qi youshi shi tigao butong xitong zhijian de hu caozuo xing.",
+			KindProse,
+		},
+		{
+			"a Chinese sentence with no Latin in it",
+			"说明上述内容按协议转换理解若原意是代理或转换机制会有所不同",
+			KindProse,
+		},
+		{
+			"a Chinese sentence with an ideographic full stop",
+			"网络地址转换是一种网络层地址转换技术。网关在私有网络出口将设备内网和端口映射为公网地址。",
+			KindProse,
+		},
+	} {
+		if got := Classify(tc.in); got != tc.want {
+			t.Errorf("%s: Classify = %v, want %v", tc.name, got, tc.want)
+		}
+	}
+}
+
+// The kinds that must NOT be touched, even when they carry Chinese.
+func TestClassifyKeepsCodeAndDataAsItIs(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		in   string
+		want Kind
+	}{
+		{"a fenced code block with Chinese in it", "```go\nfmt.Println(\"你好世界\")\n```", KindCode},
+		{"a JSON document with Chinese in it", "{\"name\":\"你好世界\",\"id\":1}", KindStructured},
+		{"a Latin path", "internal/tokensaver/translit/classify.go", KindIdentifier},
+		{"a Latin URL", "https://example.com/path/to/file", KindIdentifier},
+		{"an ordinary Latin sentence", "the gateway routes every request to the model that fits it best", KindProse},
+	} {
+		if got := Classify(tc.in); got != tc.want {
+			t.Errorf("%s: Classify = %v, want %v", tc.name, got, tc.want)
+		}
+	}
+}
+
+// A segment the reader cannot read must be rendered whatever it was
+// classified as. An identifier in a Latin script is untouched; one that
+// carries Chinese is rendered.
+func TestMayBeRenderedFollowsTheReadersAbilityToRead(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		kind Kind
+		text string
+		want bool
+	}{
+		{"prose", KindProse, "hello", true},
+		{"a Latin identifier", KindIdentifier, "internal/foo.go", false},
+		{"an identifier with Chinese in it", KindIdentifier, "配置项/你好", true},
+		{"a log line with Chinese in it", KindLog, "2026-01-01 启动失败：你好", true},
+		{"structured data with Chinese in it", KindStructured, "{\"名称\":\"你好\"}", true},
+		{"code with Chinese in it", KindCode, "```\n你好\n```", false},
+	} {
+		if got := tc.kind.MayBeRendered(tc.text); got != tc.want {
+			t.Errorf("%s: MayBeRendered = %v, want %v", tc.name, got, tc.want)
+		}
+	}
+}
+
+// No character the reader cannot read may survive a render, whatever the
+// shape of the text it came in.
+func TestRomanizeLeavesNoForeignScriptInAnySegment(t *testing.T) {
+	text := "常见应用包括 NAT、代理网关、协议转换器，以及 HTTP、WebSocket、TCP/UDP 之间的适配。qi youshi shi tigao butong xitong zhijian de hu caozuo xing; quedian shi zengjia chuli yanchi."
+	segs := Split(text)
+	out := RomanizeSegments(segs)
+	for _, r := range out {
+		if scriptOf(r) != ScriptUnknown {
+			t.Fatalf("a foreign character survived the render: %q in %q", r, out)
+		}
+	}
+}

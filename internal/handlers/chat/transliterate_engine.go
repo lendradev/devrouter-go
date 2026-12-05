@@ -214,7 +214,7 @@ func (h *ChatHandler) translitSegmentsWithStats(ctx context.Context, cfg *transl
 	var missing []int
 	hits := 0
 	for i, s := range segs {
-		if !s.Translatable || !s.Kind.Translatable() {
+		if !s.Translatable || !s.Kind.MayBeRendered(s.Text) {
 			continue
 		}
 		if covered[i] {
