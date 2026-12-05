@@ -239,15 +239,19 @@ func (t *translitTap) rewriteStream(body []byte) []byte {
 	type frame struct {
 		prefix []byte
 		fields [][]byte
-		text   string
+		// text is the frame's text, and parts is the same text split over the
+		// text fields it was taken from. A frame usually has one text field,
+		// and then the two are the same string.
+		text  string
+		parts []string
 	}
 	frames := make([]frame, 0, len(events))
 	var allText []string
 	for _, ev := range events {
 		prefix, fields := splitSSEEvent(ev)
 		payload := bytes.Join(fields, []byte("\n"))
-		text := ssePayloadText(payload)
-		frames = append(frames, frame{prefix: prefix, fields: fields, text: text})
+		text, parts := ssePayloadTextParts(payload)
+		frames = append(frames, frame{prefix: prefix, fields: fields, text: text, parts: parts})
 		allText = append(allText, text)
 	}
 	joined := strings.Join(allText, "")
@@ -271,7 +275,7 @@ func (t *translitTap) rewriteStream(body []byte) []byte {
 			out.WriteString("\n")
 			continue
 		}
-		payload := replaceSSEPayloadText(f.fields, parts[i])
+		payload := replaceSSEPayloadText(f.fields, f.parts, parts[i])
 		out.Write(f.prefix)
 		out.WriteString("data: ")
 		out.Write(payload)

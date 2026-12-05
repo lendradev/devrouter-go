@@ -230,3 +230,36 @@ func TestTranslitUnchangedThinkingKeepsItsSignature(t *testing.T) {
 		t.Errorf("the signature was dropped from an unchanged block: %#v", holder)
 	}
 }
+
+// A frame that carries more than one text field must get the rendering
+// distributed over the fields, by their original lengths.
+//
+// Writing the whole rendering into the first field emptied the second one,
+// and the answer the client read was only half of what the model said.
+func TestTranslitSSEFrameWithTwoTextFields(t *testing.T) {
+	fields := [][]byte{[]byte(`{"content":"AAAA","text":"BBBB"}`)}
+	original := []string{"AAAA", "BBBB"}
+	got := replaceSSEPayloadText(fields, original, "one two three four")
+	var doc map[string]any
+	if err := json.Unmarshal(got, &doc); err != nil {
+		t.Fatalf("unmarshal: %v", err)
+	}
+	content, _ := doc["content"].(string)
+	text, _ := doc["text"].(string)
+	if content == "" || text == "" {
+		t.Fatalf("a field was emptied: %#v", doc)
+	}
+	if content+text != "one two three four" {
+		t.Errorf("the rendering was not distributed: %q + %q", content, text)
+	}
+}
+
+// A frame with one text field gets the whole rendering. This is the case
+// that every real Anthropic and OpenAI frame hits.
+func TestTranslitSSEFrameWithOneTextField(t *testing.T) {
+	fields := [][]byte{[]byte(`{"delta":{"type":"text_delta","text":"hello"}}`)}
+	got := replaceSSEPayloadText(fields, []string{"hello"}, "qian mian")
+	if !strings.Contains(string(got), "qian mian") {
+		t.Errorf("the rendering was not written: %s", got)
+	}
+}
