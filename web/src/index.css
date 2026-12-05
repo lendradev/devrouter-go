@@ -151,6 +151,19 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+/* Native <select> popups are painted by the browser, not by the page: the
+ * closed field follows the theme tokens, but the list that opens under it
+ * keeps the browser's own light background. Two things pull it along — the
+ * popup follows the control's color-scheme, and the list follows the colors
+ * on <option>. Both read the same tokens as the rest of the dashboard, so the
+ * popup is dark in dark mode and stays light in light mode. */
+select {
+  color-scheme: inherit;
+}
+select option {
+  background-color: var(--app-surface);
+  color: var(--app-text-main);
+}
 
 /* Tap target: brings a control's hit area to the 44x44px thumb minimum
  * without changing its drawn size (R-03, antislop-layoutmobile). An icon
