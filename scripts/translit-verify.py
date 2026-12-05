@@ -12,13 +12,14 @@ The API key is read from the gateway's own key table at run time. It is
 never written into this script and never printed.
 """
 import json
+import os
 import re
 import subprocess
 import sys
 import urllib.request
 
 CJK = re.compile(r"[一-鿿㐀-䶿぀-ヿ가-힯]")
-BASE = "http://127.0.0.1:20130"
+BASE = os.environ.get("TRANSIT_BASE_URL", "http://127.0.0.1:20130")
 
 PROMPTS = [
     ("indonesian", "Jelaskan lengkap apa itu machine learning: definisi, cara kerja, jenis-jenisnya, contoh penerapan di industri, dan tantangan utama. Jawab dalam bahasa Indonesia."),

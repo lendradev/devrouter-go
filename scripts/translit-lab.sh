@@ -127,6 +127,39 @@ case "${1:-}" in
   up) start ;;
   down) stop ;;
   build) "$PROJECT_DIR/scripts/build-binary.sh" "$LAB_BINARY" ;;
+  # enable turns the transliteration adapter on in the LAB database only.
+  # The live gateway's database is never touched by this script: the lab
+  # runs on its own copy in its own scratch directory.
+  enable)
+    shift
+    pool="${1:-wildyai/minimax-m2.7}"
+    targets="${2:-claude-haiku-4-5,claude-sonnet-5-5}"
+    python3 - "$LAB_DIR/db/data.sqlite" "$pool" "$targets" <<'PY'
+import json,sqlite3,sys
+db,pool,targets=sys.argv[1],sys.argv[2],sys.argv[3]
+con=sqlite3.connect(db)
+row=con.execute("select data from settings where id=1").fetchone()
+data=json.loads(row[0]) if row else {}
+data["transliteration"]={
+    "enabled": True,
+    "models": pool.split(","),
+    "targetCombos": targets.split(","),
+    "targetModels": [],
+    "convention": "auto",
+    "roundRobin": True,
+}
+con.execute("insert or replace into settings (id, data) values (1, ?)", (json.dumps(data),))
+con.commit()
+print("transliteration enabled in the lab database:", json.dumps(data["transliteration"]))
+PY
+    ;;
+  # verify runs the study-case check against the lab instance.
+  verify)
+    shift
+    rounds="${1:-1}"
+    TRANSIT_BASE_URL="$LAB_URL" python3 "$PROJECT_DIR/scripts/translit-verify.py" claude-sonnet-5-5 "$rounds"
+    TRANSIT_BASE_URL="$LAB_URL" python3 "$PROJECT_DIR/scripts/translit-verify-openai.py" claude-sonnet-5-5 "$rounds"
+    ;;
   test)
     shift
     body=$(python3 -c "
@@ -141,7 +174,7 @@ print(json.dumps({'model':'claude-haiku-4-5','max_tokens':250,'messages':[{'role
     DATA_DIR="$LAB_DIR" PORT="$LAB_PORT" LAB_URL="$LAB_URL" LAB_KEY="$LAB_KEY" bash
     ;;
   *)
-    echo "usage: $0 {up|down|build|test|shell}" >&2
+    echo "usage: $0 {up|down|build|enable [pool] [targets]|verify [rounds]|test|shell}" >&2
     exit 1
     ;;
 esac
