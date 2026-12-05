@@ -37,14 +37,18 @@ def api_key():
     return out
 
 
+# The timeout is generous on purpose. A slow upstream answers in minutes,
+# and a request that times out is a slow request, not a leak: the run must
+# report it and continue rather than abort and lose every later check.
+REQUEST_TIMEOUT = int(os.environ.get("TRANSIT_TIMEOUT", "600"))
+
+
 def post(path, payload, key, stream=False):
     req = urllib.request.Request(
         BASE + path, data=json.dumps(payload).encode(),
         headers={"x-api-key": key, "content-type": "application/json",
                  "accept": "text/event-stream"})
-    if stream:
-        return urllib.request.urlopen(req, timeout=180)
-    return urllib.request.urlopen(req, timeout=180)
+    return urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT)
 
 
 def scan_json(key, model, prompt, max_tokens=16000):
@@ -107,7 +111,13 @@ def main():
         for label, prompt in PROMPTS:
             print(f"--- {label} (round {r + 1}) ---")
             for mode, fn in (("json", scan_json), ("sse", scan_sse)):
-                headers, blocks, extra = fn(key, model, prompt)
+                try:
+                    headers, blocks, extra = fn(key, model, prompt)
+                except Exception as exc:
+                    # A request that failed is not a leak, and it must not
+                    # take the rest of the run with it.
+                    print(f"  {mode}: ERROR {type(exc).__name__}: {exc}")
+                    continue
                 tl = headers.get("X-9router-Transliterated") or headers.get("x-9router-transliterated")
                 print(f"  {mode}: transliterated={tl or '-'} stop={extra}")
                 for name, (text, hits) in blocks.items():

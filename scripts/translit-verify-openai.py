@@ -23,6 +23,10 @@ import urllib.request
 
 CJK = re.compile(r"[一-鿿㐀-䶿぀-ヿ가-힯]")
 BASE = os.environ.get("TRANSIT_BASE_URL", "http://127.0.0.1:20130")
+
+# A slow upstream answers in minutes. A request that times out is a slow
+# request, not a leak: the run reports it and continues.
+REQUEST_TIMEOUT = int(os.environ.get("TRANSIT_TIMEOUT", "600"))
 MODEL = sys.argv[1] if len(sys.argv) > 1 else "claude-sonnet-5-5"
 ROUNDS = int(sys.argv[2]) if len(sys.argv) > 2 else 2
 
@@ -58,7 +62,7 @@ def scan_json(path, payload, key):
     req = urllib.request.Request(
         BASE + path, data=json.dumps(payload).encode(),
         headers={"x-api-key": key, "content-type": "application/json"})
-    with urllib.request.urlopen(req, timeout=200) as r:
+    with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT) as r:
         headers = dict(r.headers)
         doc = json.loads(r.read())
     answer, reasoning = [], []
@@ -87,7 +91,7 @@ def scan_sse(path, payload, key):
         BASE + path, data=json.dumps(payload).encode(),
         headers={"x-api-key": key, "content-type": "application/json",
                  "accept": "text/event-stream"})
-    with urllib.request.urlopen(req, timeout=200) as r:
+    with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT) as r:
         headers = dict(r.headers)
         chunks = []
         for raw in r:
