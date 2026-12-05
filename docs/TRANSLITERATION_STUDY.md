@@ -144,6 +144,31 @@ Thai, Georgian, Armenian) dan deteksi prose vs code vs identifier.
 
 ---
 
+## 6a. Empat kebocoran yang ditemukan lewat live test
+
+Keempat bug ini tidak terlihat dari unit test. Semuanya ketemu waktu
+adapter diuji terhadap gateway yang **berjalan**, dengan prompt yang
+memang memicu upstream keluar dari Latin script.
+
+| # | Gejala | Akar masalah | Perbaikan |
+|---|---|---|---|
+| 1 | Kalimat yang melintasi dua frame SSE muncul dua kali: sekali sebagai rendering, sekali sebagai script asli | `ApplyRange` melewati replacement yang dimulai sebelum range, tapi tetap menyalin byte asli span itu ke frame berikutnya | Span yang sudah dirender tidak disalin lagi ke range berikutnya |
+| 2 | Blok `thinking` / `reasoning_content` sampai ke client apa adanya | Field reasoning tidak ada di daftar text carrier, jadi tidak pernah dikumpulkan | Field reasoning dikumpulkan; thinking yang dirender kehilangan signature-nya (signature menutupi teks asli, jadi tidak berlaku lagi) |
+| 3 | Paragraf Mandarin diklasifikasi `identifier` lalu **di-skip utuh** | `looksLikeProse` menghitung field Mandarin sebagai bukan kata: `、` (U+3001) dan `。` (U+3002) itu kategori Unicode `Po`, jadi pola "run of letters" menolaknya. Rasio kata jatuh, dan satu token path-like (`TCP/UDP`) membuat paragraf itu identifier | Field yang membawa huruf dari script tak terbaca dihitung sebagai kata; gate-nya berubah dari "apakah ini prose" menjadi "apakah segmen ini boleh dirender" |
+| 4 | Jawaban dari **semantic cache** sampai ke client apa adanya | Lookup cache ada di awal handler, sebelum tap dipasang. Cache hit menulis body langsung ke client | Tap dipasang sebelum body cache ditulis |
+
+Bug #4 paling berbahaya: cache-nya persisten, jadi entry yang disimpan
+sebelum adapter dinyalakan terus melayani body yang tidak dirender. Dan
+cache miss (prompt unik) tidak bocor — jadi leak-nya intermiten dan
+mirip bug rendering.
+
+**Cara membedakannya:** kalau setiap segmen yang dirender benar tapi
+byte-nya tetap sampai ke client, yang salah bukan render-nya tapi
+jalur mana yang melayani respons. Cek log: `semantic cache hit` +
+durasi submilidetik = respons tidak pernah lewat renderer.
+
+---
+
 ## 7. Cara menguji manual
 
 > **Database asli devrouter tidak boleh disentuh.** Selalu pakai lab terisolasi.
@@ -155,19 +180,29 @@ LAB_KEY=<api-key> ./scripts/translit-lab.sh build
 # 2. Nyalakan instance terisolasi (copy DB ke /tmp, port 20131)
 LAB_KEY=<api-key> ./scripts/translit-lab.sh up
 
-# 3. Jalankan studi kasus terhadap instance lab
-LAB_KEY=<api-key> ./scripts/translit-lab.sh test "<prompt yang memicu>CJK"
+# 3. Nyalakan adapter di DB LAB saja (DB live tidak tersentuh)
+LAB_KEY=<api-key> ./scripts/translit-lab.sh enable "<pool>" "<target combo>"
 
-# 4. Lihat baris log translit
+# 4. Verifikasi SEMUA jalur yang bisa dibaca client
+LAB_KEY=<api-key> ./scripts/translit-lab.sh verify 2
+
+# 5. Lihat baris log translit
 grep translit /tmp/devrouter-lab/logs/lab.log
 
-# 5. Hapus SEMUA jejak
+# 6. Hapus SEMUA jejak
 LAB_KEY=<api-key> ./scripts/translit-lab.sh down
 ```
 
-`down` menghapus `/tmp/devrouter-lab` seluruhnya, termasuk copy database.
-`LAB_KEY` dibaca dari environment, tidak pernah ditulis ke file — API key di
-dalam script berarti API key di dalam git history.
+`verify` menjalankan dua skrip: `scripts/translit-verify.py` (Anthropic
+Messages) dan `scripts/translit-verify-openai.py` (OpenAI Chat Completions
+dan Responses). Keduanya menghitung karakter non-Latin di setiap blok yang
+bisa dibaca client — jawaban, reasoning, dan delta-nya — di format streaming
+dan non-streaming. Skrip keluar non-zero kalau ada yang bocor.
+
+`down` menghapus state scratch tapi **mempertahankan binary** (binary bukan
+state, dan build-nya memakan menit). `LAB_KEY` dibaca dari environment,
+tidak pernah ditulis ke file — API key di dalam script berarti API key di
+dalam git history.
 
 Baris log yang dicari:
 
