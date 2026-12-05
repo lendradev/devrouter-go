@@ -308,6 +308,12 @@ type Replacement struct {
 // A replacement that overlaps the range is applied whole to the range that
 // contains its start, and skipped by the ranges that follow it: a sentence
 // that straddles two frames is rendered once, in the frame it starts in.
+//
+// The part of a replacement's span that falls in a LATER range is not
+// copied there either. The rendering was already written whole into the
+// earlier range, so writing the original bytes again would put the text
+// that was replaced back into the response - which is exactly how a foreign
+// script reached the client through the streaming path.
 func ApplyRange(text string, reps []Replacement, start, end int) string {
 	var b strings.Builder
 	pos := start
@@ -317,7 +323,17 @@ func ApplyRange(text string, reps []Replacement, start, end int) string {
 		}
 		if r.Start < pos {
 			// The replacement began in an earlier range, so it is not applied
-			// again here.
+			// again here - and the part of its span that falls in this range
+			// is not written either. The rendering already carries it.
+			//
+			// The span that is skipped starts where the earlier range's
+			// rendering ended, so the text after it is still copied.
+			if r.End > pos {
+				pos = r.End
+				if pos > end {
+					pos = end
+				}
+			}
 			continue
 		}
 		if r.Start > end {

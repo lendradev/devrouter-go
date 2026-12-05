@@ -171,3 +171,62 @@ func TestTranslitAnswerEchoedRequest(t *testing.T) {
 		}
 	}
 }
+
+// A thinking block is model-visible output: a client that displays the
+// reasoning would show the unrendered script. The block must be rewritten
+// like any other text.
+func TestTranslitCollectsTheThinkingText(t *testing.T) {
+	doc := map[string]any{
+		"content": []any{
+			map[string]any{
+				"type":      "thinking",
+				"thinking":  "前面的调用链断了",
+				"signature": "ErUBCkYIBxgCKkBk0IlDbz...",
+			},
+			map[string]any{
+				"type": "text",
+				"text": "前面的调用链断了",
+			},
+		},
+	}
+	fields := collectJSONText(doc)
+	if len(fields) != 2 {
+		t.Fatalf("expected the thinking and the text, got %d: %#v", len(fields), fields)
+	}
+	if fields[0].key != "thinking" {
+		t.Errorf("the thinking text was not collected first: %#v", fields[0])
+	}
+}
+
+// A rendered thinking block loses its signature: the signature covers the
+// text the upstream produced, and a rendering is not that text any more.
+func TestTranslitRenderedThinkingLosesItsSignature(t *testing.T) {
+	holder := map[string]any{
+		"type":      "thinking",
+		"thinking":  "前面的调用链断了",
+		"signature": "ErUBCkYIBxgCKkBk0IlDbz...",
+	}
+	fields := []jsonTextField{{holder: holder, key: "thinking", value: "前面的调用链断了"}}
+	setJSONText(fields, []string{"qian mian de diao yong lian duan le"})
+	if _, ok := holder["signature"]; ok {
+		t.Errorf("the stale signature was kept: %#v", holder)
+	}
+	if holder["thinking"] != "qian mian de diao yong lian duan le" {
+		t.Errorf("the rendering was not written: %#v", holder)
+	}
+}
+
+// An untouched thinking block keeps its signature. The signature is only
+// dropped when the text was actually rewritten.
+func TestTranslitUnchangedThinkingKeepsItsSignature(t *testing.T) {
+	holder := map[string]any{
+		"type":      "thinking",
+		"thinking":  "前面的调用链断了",
+		"signature": "ErUBCkYIBxgCKkBk0IlDbz...",
+	}
+	fields := []jsonTextField{{holder: holder, key: "thinking", value: "前面的调用链断了"}}
+	setJSONText(fields, []string{"前面的调用链断了"})
+	if _, ok := holder["signature"]; !ok {
+		t.Errorf("the signature was dropped from an unchanged block: %#v", holder)
+	}
+}

@@ -35,7 +35,21 @@ type jsonTextField struct {
 // They are the text carriers of the three wire formats the gateway serves:
 // the OpenAI Chat Completions delta and message content, the Anthropic
 // content block text, and the Responses output text.
-var jsonTextKeys = []string{"content", "text", "output_text", "delta"}
+//
+// The reasoning fields are in the list because the reasoning text is
+// model-visible output too: a thinking block that slipped into a foreign
+// script reaches the client through exactly the same path as the answer, and
+// a client that displays the reasoning would show the unrendered script.
+//
+// The Anthropic thinking block is a special case. Its text is signed, and a
+// rendering does not match the signature any more. A thinking block whose
+// signature the gateway cannot validate is left alone rather than rewritten,
+// because a rewritten thinking block is a block the upstream will refuse on
+// the next turn.
+var jsonTextKeys = []string{
+	"content", "text", "output_text", "delta",
+	"thinking", "reasoning_content", "reasoning",
+}
 
 // jsonTextContainers are the field names whose value holds more text fields.
 //
@@ -104,6 +118,13 @@ func collectJSONTextInto(v any, out *[]jsonTextField) {
 //
 // The strings are written in the order collectJSONText returned them, which is
 // the document order the collector walked.
+//
+// A rendered thinking block loses its signature. The signature covers the
+// text the upstream produced, and a rendering is not that text any more, so
+// keeping the signature would hand the upstream a block whose signature does
+// not match its content. An unsigned thinking block is dropped by the
+// upstream's own rules, which is the safe outcome: the reasoning is not
+// replayed, but the turn is not refused either.
 func setJSONText(fields []jsonTextField, values []string) {
 	for i, f := range fields {
 		if i >= len(values) {
@@ -111,6 +132,9 @@ func setJSONText(fields []jsonTextField, values []string) {
 		}
 		if f.holder != nil {
 			f.holder[f.key] = values[i]
+			if f.key == "thinking" && values[i] != f.value {
+				delete(f.holder, "signature")
+			}
 		}
 	}
 }
